@@ -96,3 +96,7 @@ Exact main 58fee0db51f5415a77a7b2612dda0e2ec7b4f79c Android CI #699 and private 
 ## EC-I09E execution evidence
 
 Exact main b194e6a9acebf83a9b928d246a48c183a2f32f48 CI #701, signing #87 and instrumentation #11 succeeded. Run 46125551518 job 140919236172 logged all 24 case IDs PASS. [Receipt](evidence/retention-storage-run-46125551518.json) preserves log and artifact metadata, not independent archive verification. E06 component/store acceptance passed within isolated synthetic fixture and mirrored callback scope; live UI reset/consent still outstanding. E08 open. Next EC-I10 shared transport acceptance; no production activation.
+
+## EC-I10B.4 — Runtime instrumentation trigger correction
+
+Main 5901ce40f0ed2df064cdc79e12b9a2467316e26a passed Android #711 and signing #92 but did not trigger instrumentation: the push path filter excluded runtime sources. Expand main-only path filters to shared security/privacy/transport/protocol and debug application Kotlin source trees. The workflow remains read-only, disposable Preview, same-signer, no private signing secrets, no release activation. This workflow change itself triggers the next acceptance run after merge. Prior 24/24 receipt remains valid; shared TLS authorization remains unverified. The zero-output wrap correction is a hypothesis requiring Android verification.
