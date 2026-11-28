@@ -7,6 +7,11 @@ on:
       - 'scripts/emulator_identity_qa.py'
       - 'scripts/tests/test_emulator_identity_qa.py'
       - 'app/src/androidTest/**'
+      - 'app/src/main/java/com/edenpractical/comms/security/**'
+      - 'app/src/main/java/com/edenpractical/comms/privacy/**'
+      - 'app/src/main/java/com/edenpractical/comms/transport/**'
+      - 'app/src/main/java/com/edenpractical/comms/protocol/**'
+      - 'app/src/debug/java/com/edenpractical/comms/**'
       - 'app/build.gradle.kts'
   workflow_dispatch:
 permissions:
