@@ -589,6 +589,66 @@ class IdentityContinuityTest {
         check(!channel.beginLiveVoice())
     }
 
+    @Test fun verifyIncompleteVoiceDisposal() {
+        guardedContext()
+        val codec = com.edenpractical.comms.protocol.DebugLanVoiceWireCodec
+        val partial = ByteArray(codec.PCM_BYTES) { 0x55.toByte() }
+        val fresh = ByteArray(codec.PCM_BYTES) { 0x23.toByte() }
+        val interrupted = com.edenpractical.comms.protocol.DebugLanVoiceAssembler()
+        val malformed = com.edenpractical.comms.protocol.DebugLanVoiceAssembler()
+        val replacement = com.edenpractical.comms.protocol.DebugLanVoiceAssembler()
+        // Test APK only: inspect the exact owned array, not a copied snapshot.
+        // This is a scoped JVM array check, not a whole-process erasure claim.
+        val field = com.edenpractical.comms.protocol.DebugLanVoiceAssembler::class.java
+            .getDeclaredField("data").apply { isAccessible = true }
+        fun buffer(a: com.edenpractical.comms.protocol.DebugLanVoiceAssembler) =
+            field.get(a) as ByteArray
+        fun accept(a: com.edenpractical.comms.protocol.DebugLanVoiceAssembler,
+                   f: com.edenpractical.comms.protocol.DebugLanVoiceWireCodec.Frame): ByteArray? =
+            try { a.accept(f) } finally { f.clear() }
+        fun reject(a: com.edenpractical.comms.protocol.DebugLanVoiceAssembler,
+                   f: com.edenpractical.comms.protocol.DebugLanVoiceWireCodec.Frame) {
+            try {
+                val unexpected = accept(a, f)
+                unexpected?.fill(0)
+                error("Unexpected assembler acceptance")
+            } catch (_: com.edenpractical.comms.protocol.TestPacketException) {
+                check(buffer(a).all { it == 0.toByte() })
+            }
+        }
+        try {
+            for (a in listOf(interrupted, malformed)) {
+                check(accept(a, codec.start(1L)) == null)
+                check(accept(a, codec.data(1L, 0, partial)) == null)
+                val owned = buffer(a)
+                check(owned.size == codec.MAX_PCM_BYTES)
+                check(owned.take(codec.PCM_BYTES).all { it == 0x55.toByte() })
+                check(owned.drop(codec.PCM_BYTES).all { it == 0.toByte() })
+                if (a === interrupted) a.clear()
+                else reject(a, codec.data(1L, 2, partial)) // Missing sequence 1.
+                check(buffer(a) === owned && owned.all { it == 0.toByte() })
+                reject(a, codec.end(1L, 1))
+                reject(a, codec.start(2L))
+                reject(a, codec.data(1L, 1, partial))
+            }
+            // A new assembler has independent state; old continuation cannot
+            // complete on the invalidated objects, and a fresh turn is exact.
+            check(buffer(replacement).all { it == 0.toByte() })
+            check(buffer(replacement) !== buffer(interrupted))
+            check(accept(replacement, codec.start(1L)) == null)
+            check(accept(replacement, codec.data(1L, 0, fresh)) == null)
+            val clip = checkNotNull(accept(replacement, codec.end(1L, 1)))
+            try { check(clip.contentEquals(fresh)) } finally { clip.fill(0) }
+            check(buffer(replacement).all { it == 0.toByte() })
+        } finally {
+            interrupted.clear()
+            malformed.clear()
+            replacement.clear()
+            partial.fill(0)
+            fresh.fill(0)
+        }
+    }
+
     private fun verifyInterruptedVoice(
         engine: javax.net.ssl.SSLEngine,
         wireIn: java.io.InputStream,
