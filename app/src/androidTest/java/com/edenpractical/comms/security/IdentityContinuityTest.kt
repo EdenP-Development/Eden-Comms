@@ -377,6 +377,8 @@ class IdentityContinuityTest {
 
     @Test fun verifySharedStreamOneSecondVoice() = verifySharedStream(false, true, true, pacedVoice = true, pacedFrames = 50)
 
+    @Test fun verifySharedStreamMaxVoice() = verifySharedStream(false, true, true, pacedVoice = true, pacedFrames = 150)
+
     private fun verifySharedStream(exerciseText: Boolean, exerciseVoice: Boolean = false, reliability: Boolean = false, contention: Boolean = false, canceledFloor: Boolean = false, pacedVoice: Boolean = false, pacedFrames: Int = 25) {
         guardedContext()
         var qaPhase = "identity"
@@ -702,6 +704,9 @@ class IdentityContinuityTest {
                     // Pace synthetic capture; no retry or silent dropping on queue pressure.
                     if (pacedVoice) Thread.sleep(20)
                 }
+                // Reject overflow while the current turn is still active.
+                if (frames == com.edenpractical.comms.protocol.DebugLanVoiceWireCodec.MAX_FRAMES)
+                    check(!channel.offerLiveVoiceFrame(pcm))
                 check(channel.finishLiveVoice())
                 check(!channel.offerLiveVoiceFrame(pcm))
                 check(!channel.beginLiveVoice())
@@ -749,6 +754,9 @@ class IdentityContinuityTest {
                         // Pace synthetic capture; no retry or silent dropping on queue pressure.
                         if (pacedVoice) Thread.sleep(20)
                     }
+                    // Reject overflow while the current turn is still active.
+                    if (frames == com.edenpractical.comms.protocol.DebugLanVoiceWireCodec.MAX_FRAMES)
+                        check(!channel.offerLiveVoiceFrame(pcm))
                     check(channel.finishLiveVoice())
                     var wrote = false
                     var confirmed = false
