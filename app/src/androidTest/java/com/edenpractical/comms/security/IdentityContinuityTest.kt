@@ -379,7 +379,9 @@ class IdentityContinuityTest {
 
     @Test fun verifySharedStreamMaxVoice() = verifySharedStream(false, true, true, pacedVoice = true, pacedFrames = 150)
 
-    private fun verifySharedStream(exerciseText: Boolean, exerciseVoice: Boolean = false, reliability: Boolean = false, contention: Boolean = false, canceledFloor: Boolean = false, pacedVoice: Boolean = false, pacedFrames: Int = 25) {
+    @Test fun verifySharedStreamInterruptedVoice() = verifySharedStream(false, true, interruptedVoice = true)
+
+    private fun verifySharedStream(exerciseText: Boolean, exerciseVoice: Boolean = false, reliability: Boolean = false, contention: Boolean = false, canceledFloor: Boolean = false, pacedVoice: Boolean = false, pacedFrames: Int = 25, interruptedVoice: Boolean = false) {
         guardedContext()
         var qaPhase = "identity"
         val host = checkNotNull(AndroidKeystoreIdentity().existing())
@@ -447,7 +449,8 @@ class IdentityContinuityTest {
                                                 check(bothDecided.count == 0L)
                                                 admitted.incrementAndGet()
                                                 if (exerciseText) verifyApprovedText(engine, wireIn, wireOut, socket, input.hostRole, textCompleted)
-                                                if (exerciseVoice) verifyApprovedVoice(engine, wireIn, wireOut, socket, input.hostRole, textCompleted, reliability, contention, hostFloorHeld, joinerDenied, hostFloorReleased, canceledFloor, joinerCanceled, pacedVoice, pacedFrames)
+                                                if (interruptedVoice) verifyInterruptedVoice(engine, wireIn, wireOut, socket, input.hostRole, textCompleted)
+                                                else if (exerciseVoice) verifyApprovedVoice(engine, wireIn, wireOut, socket, input.hostRole, textCompleted, reliability, contention, hostFloorHeld, joinerDenied, hostFloorReleased, canceledFloor, joinerCanceled, pacedVoice, pacedFrames)
                                             }
                                         ) { decision ->
                                             requested.countDown()
@@ -584,6 +587,74 @@ class IdentityContinuityTest {
         }
         check(!channel.offerText(mine))
         check(!channel.beginLiveVoice())
+    }
+
+    private fun verifyInterruptedVoice(
+        engine: javax.net.ssl.SSLEngine,
+        wireIn: java.io.InputStream,
+        wireOut: java.io.OutputStream,
+        socket: java.net.Socket,
+        hostRole: Boolean,
+        bothCompleted: java.util.concurrent.CountDownLatch
+    ) {
+        val pcm = ByteArray(com.edenpractical.comms.protocol.DebugLanVoiceWireCodec.PCM_BYTES) { (it % 127).toByte() }
+        val events = java.util.concurrent.LinkedBlockingQueue<com.edenpractical.comms.bluetooth.DebugBluetoothApprovedTextChannel.Event>(16)
+        val channel = com.edenpractical.comms.bluetooth.DebugBluetoothApprovedTextChannel(
+            engine, wireIn, wireOut, hostRole
+        ) { event -> check(events.offer(event)) }
+        val reader = java.util.concurrent.Executors.newSingleThreadExecutor()
+        val task = reader.submit {
+            try {
+                channel.runUntilClosed()
+            } catch (e: java.io.IOException) {
+                // Socket loss is expected; a read timeout is not.
+                check(e !is java.net.SocketTimeoutException)
+            }
+        }
+        fun next() = checkNotNull(events.poll(5, java.util.concurrent.TimeUnit.SECONDS))
+        try {
+            check(next() === com.edenpractical.comms.bluetooth.DebugBluetoothApprovedTextChannel.Event.Ready)
+            if (hostRole) {
+                val start = next() as com.edenpractical.comms.bluetooth.DebugBluetoothApprovedTextChannel.Event.LiveVoiceFrame
+                check(start.kind == com.edenpractical.comms.protocol.DebugLanVoiceWireCodec.Kind.START && start.pcm.isEmpty())
+                val data = next() as com.edenpractical.comms.bluetooth.DebugBluetoothApprovedTextChannel.Event.LiveVoiceFrame
+                try {
+                    check(data.kind == com.edenpractical.comms.protocol.DebugLanVoiceWireCodec.Kind.DATA && data.pcm.contentEquals(pcm))
+                } finally { data.pcm.fill(0) }
+                // Abort the actual socket after receiving DATA, before END.
+                socket.close()
+            } else {
+                check(channel.requestVoiceFloor() == com.edenpractical.comms.transport.DebugLanVoiceFloor.Ask.PENDING)
+                check(next() === com.edenpractical.comms.bluetooth.DebugBluetoothApprovedTextChannel.Event.FloorGranted)
+                check(channel.beginLiveVoice())
+                check(channel.offerLiveVoiceFrame(pcm))
+                // Deliberately never submit END; peer closes after receiving DATA.
+            }
+            task.get(5, java.util.concurrent.TimeUnit.SECONDS)
+            check(channel.requestVoiceFloor() == com.edenpractical.comms.transport.DebugLanVoiceFloor.Ask.BUSY)
+            check(!channel.beginLiveVoice())
+            check(!channel.offerLiveVoiceFrame(pcm))
+            check(!channel.finishLiveVoice())
+            check(!channel.offerVoiceClip(pcm))
+            check(!channel.offerText("QA disconnected"))
+            // Neither endpoint may report a completed turn after this partial exchange.
+            check(events.all { it === com.edenpractical.comms.bluetooth.DebugBluetoothApprovedTextChannel.Event.Failed })
+            bothCompleted.countDown()
+            check(bothCompleted.await(10, java.util.concurrent.TimeUnit.SECONDS))
+        } finally {
+            channel.close()
+            socket.close()
+            reader.shutdownNow()
+            pcm.fill(0)
+            events.forEach { event ->
+                when (event) {
+                    is com.edenpractical.comms.bluetooth.DebugBluetoothApprovedTextChannel.Event.LiveVoiceFrame -> event.pcm.fill(0)
+                    is com.edenpractical.comms.bluetooth.DebugBluetoothApprovedTextChannel.Event.VoiceReceived -> event.pcm.fill(0)
+                    else -> Unit
+                }
+            }
+            events.clear()
+        }
     }
 
     private fun verifyApprovedVoice(
