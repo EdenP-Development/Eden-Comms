@@ -37,7 +37,7 @@ class InstrumentationIdentityTest(unittest.TestCase):
             ("session_fresh_attempt", "verifyFreshAttemptRejectsOldModelApproval"),
             ("session_decline_peer", "verifyDeclineAndDifferentPeerModel"),
         ))
-        self.assertEqual(qa.POST_UPGRADE[-7:], (
+        self.assertEqual(qa.POST_UPGRADE[-8:], (
             ('history_corruption', 'verifyHistoryCorruption'),
             ('history_missing_key', 'verifyHistoryMissingKey'),
             ('peer_corruption', 'verifyPeerCorruption'),
