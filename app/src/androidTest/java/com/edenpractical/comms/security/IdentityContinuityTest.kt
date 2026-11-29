@@ -371,7 +371,9 @@ class IdentityContinuityTest {
 
     @Test fun verifySharedStreamFloorContention() = verifySharedStream(false, true, true, true)
 
-    private fun verifySharedStream(exerciseText: Boolean, exerciseVoice: Boolean = false, reliability: Boolean = false, contention: Boolean = false) {
+    @Test fun verifySharedStreamCanceledFloor() = verifySharedStream(false, true, true, canceledFloor = true)
+
+    private fun verifySharedStream(exerciseText: Boolean, exerciseVoice: Boolean = false, reliability: Boolean = false, contention: Boolean = false, canceledFloor: Boolean = false) {
         guardedContext()
         var qaPhase = "identity"
         val host = checkNotNull(AndroidKeystoreIdentity().existing())
@@ -412,6 +414,7 @@ class IdentityContinuityTest {
                 val hostFloorHeld = java.util.concurrent.CountDownLatch(1)
                 val joinerDenied = java.util.concurrent.CountDownLatch(1)
                 val hostFloorReleased = java.util.concurrent.CountDownLatch(1)
+                val joinerCanceled = java.util.concurrent.CountDownLatch(1)
                 val hostStage = java.util.concurrent.atomic.AtomicReference("START")
                 val joinStage = java.util.concurrent.atomic.AtomicReference("START")
                 val requested = java.util.concurrent.CountDownLatch(2)
@@ -438,7 +441,7 @@ class IdentityContinuityTest {
                                                 check(bothDecided.count == 0L)
                                                 admitted.incrementAndGet()
                                                 if (exerciseText) verifyApprovedText(engine, wireIn, wireOut, socket, input.hostRole, textCompleted)
-                                                if (exerciseVoice) verifyApprovedVoice(engine, wireIn, wireOut, socket, input.hostRole, textCompleted, reliability, contention, hostFloorHeld, joinerDenied, hostFloorReleased)
+                                                if (exerciseVoice) verifyApprovedVoice(engine, wireIn, wireOut, socket, input.hostRole, textCompleted, reliability, contention, hostFloorHeld, joinerDenied, hostFloorReleased, canceledFloor, joinerCanceled)
                                             }
                                         ) { decision ->
                                             requested.countDown()
@@ -588,7 +591,9 @@ class IdentityContinuityTest {
         contention: Boolean,
         hostFloorHeld: java.util.concurrent.CountDownLatch,
         joinerDenied: java.util.concurrent.CountDownLatch,
-        hostFloorReleased: java.util.concurrent.CountDownLatch
+        hostFloorReleased: java.util.concurrent.CountDownLatch,
+        canceledFloor: Boolean,
+        joinerCanceled: java.util.concurrent.CountDownLatch
     ) {
         val pcm = ByteArray(com.edenpractical.comms.protocol.DebugLanVoiceWireCodec.PCM_BYTES) {
             (it % 127).toByte()
@@ -604,6 +609,10 @@ class IdentityContinuityTest {
         val closing = java.util.concurrent.atomic.AtomicBoolean(false)
         val task = reader.submit {
             try {
+                // Only delay the host application reader, after bilateral TLS consent.
+                // This guarantees cancellation precedes delivery of the first GRANT.
+                if (canceledFloor && hostRole)
+                    check(joinerCanceled.await(5, java.util.concurrent.TimeUnit.SECONDS))
                 channel.runUntilClosed()
                 check(closing.get())
             } catch (error: java.io.IOException) {
@@ -633,6 +642,30 @@ class IdentityContinuityTest {
         try {
             check(next() === com.edenpractical.comms.bluetooth.DebugBluetoothApprovedTextChannel.Event.Ready)
             check(!channel.beginLiveVoice())
+            if (canceledFloor) {
+                if (hostRole) {
+                    val barrier = next() as com.edenpractical.comms.bluetooth.DebugBluetoothApprovedTextChannel.Event.Received
+                    check(barrier.text == "QA canceled floor")
+                    // REQUEST, CANCEL and text have been processed in wire order.
+                    // Do not acquire the floor here: the retry can arrive immediately.
+                } else {
+                    check(channel.requestVoiceFloor() == com.edenpractical.comms.transport.DebugLanVoiceFloor.Ask.PENDING)
+                    channel.cancelUnstartedVoiceFloor()
+                    check(!channel.beginLiveVoice())
+                    check(!channel.offerLiveVoiceFrame(pcm))
+                    check(!channel.offerVoiceClip(pcm))
+                    joinerCanceled.countDown()
+                    check(channel.offerText("QA canceled floor"))
+                    val written = next() as com.edenpractical.comms.bluetooth.DebugBluetoothApprovedTextChannel.Event.Written
+                    val ack = next() as com.edenpractical.comms.bluetooth.DebugBluetoothApprovedTextChannel.Event.Acknowledged
+                    check(written.text == "QA canceled floor" && written.id == ack.id)
+                    // Host's GRANT precedes this ACK on the same encrypted stream.
+                    // An erroneous FloorGranted callback would fail the event assertions.
+                    check(!channel.beginLiveVoice())
+                    check(!channel.offerLiveVoiceFrame(pcm))
+                    check(!channel.offerVoiceClip(pcm))
+                }
+            }
             if (contention) {
                 if (hostRole) {
                     check(channel.requestVoiceFloor() == com.edenpractical.comms.transport.DebugLanVoiceFloor.Ask.GRANTED)
