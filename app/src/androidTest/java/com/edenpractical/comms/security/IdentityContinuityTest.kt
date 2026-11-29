@@ -367,7 +367,9 @@ class IdentityContinuityTest {
 
     @Test fun verifySharedStreamVoice() = verifySharedStream(false, true)
 
-    private fun verifySharedStream(exerciseText: Boolean, exerciseVoice: Boolean = false) {
+    @Test fun verifySharedStreamVoiceReliability() = verifySharedStream(false, true, true)
+
+    private fun verifySharedStream(exerciseText: Boolean, exerciseVoice: Boolean = false, reliability: Boolean = false) {
         guardedContext()
         var qaPhase = "identity"
         val host = checkNotNull(AndroidKeystoreIdentity().existing())
@@ -431,7 +433,7 @@ class IdentityContinuityTest {
                                                 check(bothDecided.count == 0L)
                                                 admitted.incrementAndGet()
                                                 if (exerciseText) verifyApprovedText(engine, wireIn, wireOut, socket, input.hostRole, textCompleted)
-                                                if (exerciseVoice) verifyApprovedVoice(engine, wireIn, wireOut, socket, input.hostRole, textCompleted)
+                                                if (exerciseVoice) verifyApprovedVoice(engine, wireIn, wireOut, socket, input.hostRole, textCompleted, reliability)
                                             }
                                         ) { decision ->
                                             requested.countDown()
@@ -576,11 +578,15 @@ class IdentityContinuityTest {
         wireOut: java.io.OutputStream,
         socket: java.net.Socket,
         hostRole: Boolean,
-        bothCompleted: java.util.concurrent.CountDownLatch
+        bothCompleted: java.util.concurrent.CountDownLatch,
+        reliability: Boolean
     ) {
         val pcm = ByteArray(com.edenpractical.comms.protocol.DebugLanVoiceWireCodec.PCM_BYTES) {
             (it % 127).toByte()
         }
+        val frames = if (reliability) 3 else 1
+        fun frame(index: Int) = ByteArray(pcm.size) { (pcm[it].toInt() xor index).toByte() }
+        fun assembled() = ByteArray(pcm.size * frames) { (pcm[it % pcm.size].toInt() xor (it / pcm.size)).toByte() }
         val events = java.util.concurrent.LinkedBlockingQueue<com.edenpractical.comms.bluetooth.DebugBluetoothApprovedTextChannel.Event>(16)
         val channel = com.edenpractical.comms.bluetooth.DebugBluetoothApprovedTextChannel(
             engine, wireIn, wireOut, hostRole
@@ -596,6 +602,25 @@ class IdentityContinuityTest {
             }
         }
         fun next() = checkNotNull(events.poll(5, java.util.concurrent.TimeUnit.SECONDS))
+        fun receiveTurn() {
+            val codecKinds = listOf(com.edenpractical.comms.protocol.DebugLanVoiceWireCodec.Kind.START) +
+                List(frames) { com.edenpractical.comms.protocol.DebugLanVoiceWireCodec.Kind.DATA } +
+                listOf(com.edenpractical.comms.protocol.DebugLanVoiceWireCodec.Kind.END)
+            var index = 0
+            for (kind in codecKinds) {
+                val event = next() as com.edenpractical.comms.bluetooth.DebugBluetoothApprovedTextChannel.Event.LiveVoiceFrame
+                try {
+                    check(event.kind == kind)
+                    if (kind == com.edenpractical.comms.protocol.DebugLanVoiceWireCodec.Kind.DATA) {
+                        val expected = frame(index++)
+                        try { check(event.pcm.contentEquals(expected)) } finally { expected.fill(0) }
+                    } else check(event.pcm.isEmpty())
+                } finally { event.pcm.fill(0) }
+            }
+            val clip = next() as com.edenpractical.comms.bluetooth.DebugBluetoothApprovedTextChannel.Event.VoiceReceived
+            val expected = assembled()
+            try { check(clip.pcm.contentEquals(expected)) } finally { clip.pcm.fill(0); expected.fill(0) }
+        }
         try {
             check(next() === com.edenpractical.comms.bluetooth.DebugBluetoothApprovedTextChannel.Event.Ready)
             check(!channel.beginLiveVoice())
@@ -603,13 +628,16 @@ class IdentityContinuityTest {
                 check(channel.requestVoiceFloor() == com.edenpractical.comms.transport.DebugLanVoiceFloor.Ask.PENDING)
                 check(next() === com.edenpractical.comms.bluetooth.DebugBluetoothApprovedTextChannel.Event.FloorGranted)
                 check(channel.beginLiveVoice())
-                check(channel.offerLiveVoiceFrame(pcm))
+                repeat(frames) { index ->
+                    val data = frame(index)
+                    try { check(channel.offerLiveVoiceFrame(data)) } finally { data.fill(0) }
+                }
                 check(channel.finishLiveVoice())
                 check(!channel.offerLiveVoiceFrame(pcm))
                 check(!channel.beginLiveVoice())
                 check(!channel.offerVoiceClip(pcm))
                 val written = next() as com.edenpractical.comms.bluetooth.DebugBluetoothApprovedTextChannel.Event.VoiceWritten
-                check(written.frames == 1)
+                check(written.frames == frames)
                 // Ordered text acts as a barrier after the encrypted RELEASE.
                 check(channel.offerText("QA voice released"))
                 val deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(5)
@@ -631,21 +659,36 @@ class IdentityContinuityTest {
                     }
                 }
                 check(writtenId == ackId)
-            } else {
-                for (kind in com.edenpractical.comms.protocol.DebugLanVoiceWireCodec.Kind.entries) {
-                    val event = next() as com.edenpractical.comms.bluetooth.DebugBluetoothApprovedTextChannel.Event.LiveVoiceFrame
-                    try {
-                        check(event.kind == kind)
-                        check(if (kind == com.edenpractical.comms.protocol.DebugLanVoiceWireCodec.Kind.DATA)
-                            event.pcm.contentEquals(pcm) else event.pcm.isEmpty())
-                    } finally { event.pcm.fill(0) }
+                if (reliability) {
+                    receiveTurn()
+                    check(channel.offerText("QA host voice received"))
+                    val sent = next() as com.edenpractical.comms.bluetooth.DebugBluetoothApprovedTextChannel.Event.Written
+                    val ack = next() as com.edenpractical.comms.bluetooth.DebugBluetoothApprovedTextChannel.Event.Acknowledged
+                    check(sent.id == ack.id && sent.text == "QA host voice received")
                 }
-                val clip = next() as com.edenpractical.comms.bluetooth.DebugBluetoothApprovedTextChannel.Event.VoiceReceived
-                try { check(clip.pcm.contentEquals(pcm)) } finally { clip.pcm.fill(0) }
+            } else {
+                receiveTurn()
                 val released = next() as com.edenpractical.comms.bluetooth.DebugBluetoothApprovedTextChannel.Event.Received
                 check(released.text == "QA voice released")
                 check(channel.requestVoiceFloor() == com.edenpractical.comms.transport.DebugLanVoiceFloor.Ask.GRANTED)
-                channel.cancelUnstartedVoiceFloor()
+                if (reliability) {
+                    check(channel.beginLiveVoice())
+                    repeat(frames) { index ->
+                        val data = frame(index)
+                        try { check(channel.offerLiveVoiceFrame(data)) } finally { data.fill(0) }
+                    }
+                    check(channel.finishLiveVoice())
+                    var wrote = false
+                    var confirmed = false
+                    repeat(2) {
+                        when (val event = next()) {
+                            is com.edenpractical.comms.bluetooth.DebugBluetoothApprovedTextChannel.Event.VoiceWritten -> { check(!wrote && event.frames == frames); wrote = true }
+                            is com.edenpractical.comms.bluetooth.DebugBluetoothApprovedTextChannel.Event.Received -> { check(!confirmed && event.text == "QA host voice received"); confirmed = true }
+                            else -> error("Unexpected host voice event")
+                        }
+                    }
+                    check(wrote && confirmed)
+                } else channel.cancelUnstartedVoiceFloor()
                 check(!channel.beginLiveVoice())
             }
             bothCompleted.countDown()
