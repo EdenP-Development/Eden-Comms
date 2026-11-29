@@ -373,7 +373,9 @@ class IdentityContinuityTest {
 
     @Test fun verifySharedStreamCanceledFloor() = verifySharedStream(false, true, true, canceledFloor = true)
 
-    private fun verifySharedStream(exerciseText: Boolean, exerciseVoice: Boolean = false, reliability: Boolean = false, contention: Boolean = false, canceledFloor: Boolean = false) {
+    @Test fun verifySharedStreamPacedVoice() = verifySharedStream(false, true, true, pacedVoice = true)
+
+    private fun verifySharedStream(exerciseText: Boolean, exerciseVoice: Boolean = false, reliability: Boolean = false, contention: Boolean = false, canceledFloor: Boolean = false, pacedVoice: Boolean = false) {
         guardedContext()
         var qaPhase = "identity"
         val host = checkNotNull(AndroidKeystoreIdentity().existing())
@@ -441,7 +443,7 @@ class IdentityContinuityTest {
                                                 check(bothDecided.count == 0L)
                                                 admitted.incrementAndGet()
                                                 if (exerciseText) verifyApprovedText(engine, wireIn, wireOut, socket, input.hostRole, textCompleted)
-                                                if (exerciseVoice) verifyApprovedVoice(engine, wireIn, wireOut, socket, input.hostRole, textCompleted, reliability, contention, hostFloorHeld, joinerDenied, hostFloorReleased, canceledFloor, joinerCanceled)
+                                                if (exerciseVoice) verifyApprovedVoice(engine, wireIn, wireOut, socket, input.hostRole, textCompleted, reliability, contention, hostFloorHeld, joinerDenied, hostFloorReleased, canceledFloor, joinerCanceled, pacedVoice)
                                             }
                                         ) { decision ->
                                             requested.countDown()
@@ -593,12 +595,13 @@ class IdentityContinuityTest {
         joinerDenied: java.util.concurrent.CountDownLatch,
         hostFloorReleased: java.util.concurrent.CountDownLatch,
         canceledFloor: Boolean,
-        joinerCanceled: java.util.concurrent.CountDownLatch
+        joinerCanceled: java.util.concurrent.CountDownLatch,
+        pacedVoice: Boolean
     ) {
         val pcm = ByteArray(com.edenpractical.comms.protocol.DebugLanVoiceWireCodec.PCM_BYTES) {
             (it % 127).toByte()
         }
-        val frames = if (reliability) 3 else 1
+        val frames = if (pacedVoice) 25 else if (reliability) 3 else 1
         fun frame(index: Int) = ByteArray(pcm.size) { (pcm[it].toInt() xor index).toByte() }
         fun assembled() = ByteArray(pcm.size * frames) { (pcm[it % pcm.size].toInt() xor (it / pcm.size)).toByte() }
         val events = java.util.concurrent.LinkedBlockingQueue<com.edenpractical.comms.bluetooth.DebugBluetoothApprovedTextChannel.Event>(16)
@@ -692,6 +695,8 @@ class IdentityContinuityTest {
                 repeat(frames) { index ->
                     val data = frame(index)
                     try { check(channel.offerLiveVoiceFrame(data)) } finally { data.fill(0) }
+                    // Pace synthetic capture; no retry or silent dropping on queue pressure.
+                    if (pacedVoice) Thread.sleep(20)
                 }
                 check(channel.finishLiveVoice())
                 check(!channel.offerLiveVoiceFrame(pcm))
@@ -737,6 +742,8 @@ class IdentityContinuityTest {
                     repeat(frames) { index ->
                         val data = frame(index)
                         try { check(channel.offerLiveVoiceFrame(data)) } finally { data.fill(0) }
+                        // Pace synthetic capture; no retry or silent dropping on queue pressure.
+                        if (pacedVoice) Thread.sleep(20)
                     }
                     check(channel.finishLiveVoice())
                     var wrote = false
