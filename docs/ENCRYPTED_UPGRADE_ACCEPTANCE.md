@@ -132,3 +132,7 @@ Exact main dbf62049c6dd3c79ababc2596ef4c379b8944958 passed Android checks, signi
 ## EC-I10I.3 — Paced one-second bidirectional voice acceptance
 
 Exact main ef1103ee43c67717377bba8485a17da8a3a21d6e passed Android checks, signing and instrumentation run 46233194464 job 141253362448. All 32 distinct case IDs PASS. [Receipt](evidence/shared-stream-one-second-voice-run-46233194464.json) records log evidence and artifact metadata only. Each direction delivered 50 distinct synthetic 640-byte PCM frames, nominal 20ms pacing, every offer accepted, exact individual and assembled audio, release and peer acknowledgment. Next maximum-duration bounded bursts, interrupted communication and fresh reconnection authorization. Physical acceptance and independent review remain outstanding; NO-SHIP.
+
+## EC-I10J.3 — Maximum-duration bidirectional voice and frame-limit acceptance
+
+Exact main cab58372dc15706f1e23acf3e0b6cd6b07524c94 passed Android checks, signing and instrumentation run 46238308473 job 141269202495. All 33 distinct case IDs PASS. [Receipt](evidence/shared-stream-max-voice-run-46238308473.json) records log evidence and artifact metadata only. Each direction delivered 150 distinct synthetic 640-byte PCM frames, nominal 20ms pacing, every valid offer accepted, 151st frame rejected before finish, exact individual and assembled audio, release and peer acknowledgment. Next interrupted communication and fresh reconnection authorization. Physical acceptance and independent review remain outstanding; NO-SHIP.
