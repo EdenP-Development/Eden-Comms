@@ -369,7 +369,9 @@ class IdentityContinuityTest {
 
     @Test fun verifySharedStreamVoiceReliability() = verifySharedStream(false, true, true)
 
-    private fun verifySharedStream(exerciseText: Boolean, exerciseVoice: Boolean = false, reliability: Boolean = false) {
+    @Test fun verifySharedStreamFloorContention() = verifySharedStream(false, true, true, true)
+
+    private fun verifySharedStream(exerciseText: Boolean, exerciseVoice: Boolean = false, reliability: Boolean = false, contention: Boolean = false) {
         guardedContext()
         var qaPhase = "identity"
         val host = checkNotNull(AndroidKeystoreIdentity().existing())
@@ -407,6 +409,9 @@ class IdentityContinuityTest {
                     join, host.publicFingerprint(), false, binding, expires)
                 val admitted = java.util.concurrent.atomic.AtomicInteger()
                 val textCompleted = java.util.concurrent.CountDownLatch(2)
+                val hostFloorHeld = java.util.concurrent.CountDownLatch(1)
+                val joinerDenied = java.util.concurrent.CountDownLatch(1)
+                val hostFloorReleased = java.util.concurrent.CountDownLatch(1)
                 val hostStage = java.util.concurrent.atomic.AtomicReference("START")
                 val joinStage = java.util.concurrent.atomic.AtomicReference("START")
                 val requested = java.util.concurrent.CountDownLatch(2)
@@ -433,7 +438,7 @@ class IdentityContinuityTest {
                                                 check(bothDecided.count == 0L)
                                                 admitted.incrementAndGet()
                                                 if (exerciseText) verifyApprovedText(engine, wireIn, wireOut, socket, input.hostRole, textCompleted)
-                                                if (exerciseVoice) verifyApprovedVoice(engine, wireIn, wireOut, socket, input.hostRole, textCompleted, reliability)
+                                                if (exerciseVoice) verifyApprovedVoice(engine, wireIn, wireOut, socket, input.hostRole, textCompleted, reliability, contention, hostFloorHeld, joinerDenied, hostFloorReleased)
                                             }
                                         ) { decision ->
                                             requested.countDown()
@@ -579,7 +584,11 @@ class IdentityContinuityTest {
         socket: java.net.Socket,
         hostRole: Boolean,
         bothCompleted: java.util.concurrent.CountDownLatch,
-        reliability: Boolean
+        reliability: Boolean,
+        contention: Boolean,
+        hostFloorHeld: java.util.concurrent.CountDownLatch,
+        joinerDenied: java.util.concurrent.CountDownLatch,
+        hostFloorReleased: java.util.concurrent.CountDownLatch
     ) {
         val pcm = ByteArray(com.edenpractical.comms.protocol.DebugLanVoiceWireCodec.PCM_BYTES) {
             (it % 127).toByte()
@@ -624,6 +633,25 @@ class IdentityContinuityTest {
         try {
             check(next() === com.edenpractical.comms.bluetooth.DebugBluetoothApprovedTextChannel.Event.Ready)
             check(!channel.beginLiveVoice())
+            if (contention) {
+                if (hostRole) {
+                    check(channel.requestVoiceFloor() == com.edenpractical.comms.transport.DebugLanVoiceFloor.Ask.GRANTED)
+                    hostFloorHeld.countDown()
+                    check(joinerDenied.await(5, java.util.concurrent.TimeUnit.SECONDS))
+                    channel.cancelUnstartedVoiceFloor()
+                    check(!channel.beginLiveVoice())
+                    hostFloorReleased.countDown()
+                } else {
+                    check(hostFloorHeld.await(5, java.util.concurrent.TimeUnit.SECONDS))
+                    check(channel.requestVoiceFloor() == com.edenpractical.comms.transport.DebugLanVoiceFloor.Ask.PENDING)
+                    check(next() === com.edenpractical.comms.bluetooth.DebugBluetoothApprovedTextChannel.Event.FloorDenied)
+                    check(!channel.beginLiveVoice())
+                    check(!channel.offerLiveVoiceFrame(pcm))
+                    check(!channel.offerVoiceClip(pcm))
+                    joinerDenied.countDown()
+                    check(hostFloorReleased.await(5, java.util.concurrent.TimeUnit.SECONDS))
+                }
+            }
             if (!hostRole) {
                 check(channel.requestVoiceFloor() == com.edenpractical.comms.transport.DebugLanVoiceFloor.Ask.PENDING)
                 check(next() === com.edenpractical.comms.bluetooth.DebugBluetoothApprovedTextChannel.Event.FloorGranted)
