@@ -381,7 +381,9 @@ class IdentityContinuityTest {
 
     @Test fun verifySharedStreamInterruptedVoice() = verifySharedStream(false, true, interruptedVoice = true)
 
-    private fun verifySharedStream(exerciseText: Boolean, exerciseVoice: Boolean = false, reliability: Boolean = false, contention: Boolean = false, canceledFloor: Boolean = false, pacedVoice: Boolean = false, pacedFrames: Int = 25, interruptedVoice: Boolean = false) {
+    @Test fun verifySharedStreamFreshReconnect() = verifySharedStream(false, freshReconnect = true)
+
+    private fun verifySharedStream(exerciseText: Boolean, exerciseVoice: Boolean = false, reliability: Boolean = false, contention: Boolean = false, canceledFloor: Boolean = false, pacedVoice: Boolean = false, pacedFrames: Int = 25, interruptedVoice: Boolean = false, freshReconnect: Boolean = false) {
         guardedContext()
         var qaPhase = "identity"
         val host = checkNotNull(AndroidKeystoreIdentity().existing())
@@ -407,7 +409,7 @@ class IdentityContinuityTest {
             val entry = keyStore().getEntry(alias, null) as KeyStore.PrivateKeyEntry
             val join = LocalTlsIdentity(entry.certificate as java.security.cert.X509Certificate, entry.privateKey)
             check(!host.publicFingerprint().contentEquals(join.publicFingerprint()))
-            fun runPair(decline: Boolean) {
+            fun runPair(decline: Boolean, interrupt: Boolean = interruptedVoice, text: Boolean = exerciseText) {
                 qaPhase = if (decline) "decline_pair" else "approve_pair"
                 val binding = SessionProofBinding(host.publicFingerprint(), join.publicFingerprint(),
                     ByteArray(16).also { SecureRandom().nextBytes(it) },
@@ -448,8 +450,8 @@ class IdentityContinuityTest {
                                                 check(engine.session.protocol == "TLSv1.3")
                                                 check(bothDecided.count == 0L)
                                                 admitted.incrementAndGet()
-                                                if (exerciseText) verifyApprovedText(engine, wireIn, wireOut, socket, input.hostRole, textCompleted)
-                                                if (interruptedVoice) verifyInterruptedVoice(engine, wireIn, wireOut, socket, input.hostRole, textCompleted)
+                                                if (text) verifyApprovedText(engine, wireIn, wireOut, socket, input.hostRole, textCompleted)
+                                                if (interrupt) verifyInterruptedVoice(engine, wireIn, wireOut, socket, input.hostRole, textCompleted)
                                                 else if (exerciseVoice) verifyApprovedVoice(engine, wireIn, wireOut, socket, input.hostRole, textCompleted, reliability, contention, hostFloorHeld, joinerDenied, hostFloorReleased, canceledFloor, joinerCanceled, pacedVoice, pacedFrames)
                                             }
                                         ) { decision ->
@@ -504,8 +506,15 @@ class IdentityContinuityTest {
                     right.close()
                 }
             }
-            runPair(false)
-            if (!exerciseText && !exerciseVoice) runPair(true)
+            if (freshReconnect) {
+                // Same keystore identities, new sockets, binding nonces and decision gates.
+                runPair(false, interrupt = true, text = false)
+                runPair(true, interrupt = false, text = false)
+                runPair(false, interrupt = false, text = true)
+            } else {
+                runPair(false)
+                if (!exerciseText && !exerciseVoice) runPair(true)
+            }
         } catch (error: Exception) {
             val kind = when (error) {
                 is java.security.GeneralSecurityException -> "SECURITY"
