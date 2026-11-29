@@ -361,7 +361,11 @@ class IdentityContinuityTest {
 
     // Real Android provider and shared protocol over loopback TCP only.
     // Synthetic decisions, not physical radio or human consent acceptance.
-    @Test fun verifySharedStreamConsent() {
+    @Test fun verifySharedStreamConsent() = verifySharedStream(false)
+
+    @Test fun verifySharedStreamText() = verifySharedStream(true)
+
+    private fun verifySharedStream(exerciseText: Boolean) {
         guardedContext()
         var qaPhase = "identity"
         val host = checkNotNull(AndroidKeystoreIdentity().existing())
@@ -398,6 +402,7 @@ class IdentityContinuityTest {
                 val right = com.edenpractical.comms.bluetooth.DebugBluetoothTlsProbeInput(
                     join, host.publicFingerprint(), false, binding, expires)
                 val admitted = java.util.concurrent.atomic.AtomicInteger()
+                val textCompleted = java.util.concurrent.CountDownLatch(2)
                 val hostStage = java.util.concurrent.atomic.AtomicReference("START")
                 val joinStage = java.util.concurrent.atomic.AtomicReference("START")
                 val requested = java.util.concurrent.CountDownLatch(2)
@@ -419,10 +424,11 @@ class IdentityContinuityTest {
                                             onVerifiedStage = { stage ->
                                                 (if (input.hostRole) hostStage else joinStage).set(stage.name)
                                             },
-                                            onApprovedChannel = { engine, _, _ ->
+                                            onApprovedChannel = { engine, wireIn, wireOut ->
                                                 check(engine.session.protocol == "TLSv1.3")
                                                 check(bothDecided.count == 0L)
                                                 admitted.incrementAndGet()
+                                                if (exerciseText) verifyApprovedText(engine, wireIn, wireOut, socket, input.hostRole, textCompleted)
                                             }
                                         ) { decision ->
                                             requested.countDown()
@@ -477,7 +483,7 @@ class IdentityContinuityTest {
                 }
             }
             runPair(false)
-            runPair(true)
+            if (!exerciseText) runPair(true)
         } catch (error: Exception) {
             val kind = when (error) {
                 is java.security.GeneralSecurityException -> "SECURITY"
@@ -491,6 +497,74 @@ class IdentityContinuityTest {
             keyStore().deleteEntry(alias)
         }
         proveSigning(host)
+    }
+
+    private fun verifyApprovedText(
+        engine: javax.net.ssl.SSLEngine,
+        wireIn: java.io.InputStream,
+        wireOut: java.io.OutputStream,
+        socket: java.net.Socket,
+        hostRole: Boolean,
+        bothCompleted: java.util.concurrent.CountDownLatch
+    ) {
+        val mine = if (hostRole) "QA host text" else "QA join text"
+        val theirs = if (hostRole) "QA join text" else "QA host text"
+        val events = java.util.concurrent.LinkedBlockingQueue<com.edenpractical.comms.bluetooth.DebugBluetoothApprovedTextChannel.Event>(16)
+        val channel = com.edenpractical.comms.bluetooth.DebugBluetoothApprovedTextChannel(
+            engine, wireIn, wireOut, hostRole
+        ) { event -> check(events.offer(event)) }
+        val reader = java.util.concurrent.Executors.newSingleThreadExecutor()
+        val closing = java.util.concurrent.atomic.AtomicBoolean(false)
+        val task = reader.submit {
+            try {
+                channel.runUntilClosed()
+                check(closing.get())
+            } catch (error: java.io.IOException) {
+                if (!closing.get() && bothCompleted.count != 0L) throw error
+            }
+        }
+        try {
+            check(events.poll(10, java.util.concurrent.TimeUnit.SECONDS) ===
+                com.edenpractical.comms.bluetooth.DebugBluetoothApprovedTextChannel.Event.Ready)
+            check(!channel.beginLiveVoice())
+            check(!channel.offerVoiceClip(ByteArray(com.edenpractical.comms.protocol.DebugLanVoiceWireCodec.PCM_BYTES)))
+            check(channel.offerText(mine))
+            var written: Long? = null
+            var ack: Long? = null
+            var received = false
+            val deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(10)
+            while (written == null || ack == null || !received) {
+                val remaining = deadline - System.nanoTime()
+                check(remaining > 0)
+                when (val event = checkNotNull(events.poll(remaining, java.util.concurrent.TimeUnit.NANOSECONDS))) {
+                    is com.edenpractical.comms.bluetooth.DebugBluetoothApprovedTextChannel.Event.Written -> {
+                        check(written == null && event.text == mine)
+                        written = event.id
+                    }
+                    is com.edenpractical.comms.bluetooth.DebugBluetoothApprovedTextChannel.Event.Received -> {
+                        check(!received && event.text == theirs && event.id > 0)
+                        received = true
+                    }
+                    is com.edenpractical.comms.bluetooth.DebugBluetoothApprovedTextChannel.Event.Acknowledged -> {
+                        check(ack == null)
+                        ack = event.id
+                    }
+                    else -> error("Unexpected synthetic channel event")
+                }
+            }
+            check(written == ack && checkNotNull(written) > 0)
+            bothCompleted.countDown()
+            check(bothCompleted.await(10, java.util.concurrent.TimeUnit.SECONDS))
+        } finally {
+            closing.set(true)
+            channel.close()
+            socket.close()
+            reader.shutdown()
+            try { task.get(5, java.util.concurrent.TimeUnit.SECONDS) }
+            finally { reader.shutdownNow() }
+        }
+        check(!channel.offerText(mine))
+        check(!channel.beginLiveVoice())
     }
 
     @Test fun seedIdentity() {
