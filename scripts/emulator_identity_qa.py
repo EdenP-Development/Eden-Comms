@@ -39,6 +39,7 @@ POST_UPGRADE = (
     ("peer_missing_key", "verifyPeerMissingKey"),
     ("retention_storage_selection", "verifyRetentionSelectionWithEncryptedStore"),
     ("shared_stream_consent", "verifySharedStreamConsent"),
+    ("shared_stream_text", "verifySharedStreamText"),
     ("identity_after_storage_failures", "verifyIdentity"),
 )
 REQUIRED_CASES = frozenset({
@@ -49,7 +50,7 @@ REQUIRED_CASES = frozenset({
     "history_missing_key", "peer_corruption", "peer_missing_key",
     "identity_after_storage_failures",
     "session_retained_data", "session_fresh_attempt", "session_decline_peer",
-    "retention_storage_selection", "shared_stream_consent",
+    "retention_storage_selection", "shared_stream_consent", "shared_stream_text",
 })
 
 def signer(apk):
@@ -92,7 +93,7 @@ def run_method(method):
                     "-e", "class", CLASS + "#" + method,
                     TEST_PACKAGE + "/androidx.test.runner.AndroidJUnitRunner", timeout=120)
     if not re.search(r"(?m)^OK \(1 test\)\s*$", result) or "FAILURES!!!" in result:
-        if method == "verifySharedStreamConsent":
+        if method in ("verifySharedStreamConsent", "verifySharedStreamText"):
             category = safe_stream_failure(result)
             if category:
                 print("EC_QA_STREAM " + category)
