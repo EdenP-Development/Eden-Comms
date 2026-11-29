@@ -365,7 +365,9 @@ class IdentityContinuityTest {
 
     @Test fun verifySharedStreamText() = verifySharedStream(true)
 
-    private fun verifySharedStream(exerciseText: Boolean) {
+    @Test fun verifySharedStreamVoice() = verifySharedStream(false, true)
+
+    private fun verifySharedStream(exerciseText: Boolean, exerciseVoice: Boolean = false) {
         guardedContext()
         var qaPhase = "identity"
         val host = checkNotNull(AndroidKeystoreIdentity().existing())
@@ -429,6 +431,7 @@ class IdentityContinuityTest {
                                                 check(bothDecided.count == 0L)
                                                 admitted.incrementAndGet()
                                                 if (exerciseText) verifyApprovedText(engine, wireIn, wireOut, socket, input.hostRole, textCompleted)
+                                                if (exerciseVoice) verifyApprovedVoice(engine, wireIn, wireOut, socket, input.hostRole, textCompleted)
                                             }
                                         ) { decision ->
                                             requested.countDown()
@@ -483,7 +486,7 @@ class IdentityContinuityTest {
                 }
             }
             runPair(false)
-            if (!exerciseText) runPair(true)
+            if (!exerciseText && !exerciseVoice) runPair(true)
         } catch (error: Exception) {
             val kind = when (error) {
                 is java.security.GeneralSecurityException -> "SECURITY"
@@ -565,6 +568,109 @@ class IdentityContinuityTest {
         }
         check(!channel.offerText(mine))
         check(!channel.beginLiveVoice())
+    }
+
+    private fun verifyApprovedVoice(
+        engine: javax.net.ssl.SSLEngine,
+        wireIn: java.io.InputStream,
+        wireOut: java.io.OutputStream,
+        socket: java.net.Socket,
+        hostRole: Boolean,
+        bothCompleted: java.util.concurrent.CountDownLatch
+    ) {
+        val pcm = ByteArray(com.edenpractical.comms.protocol.DebugLanVoiceWireCodec.PCM_BYTES) {
+            (it % 127).toByte()
+        }
+        val events = java.util.concurrent.LinkedBlockingQueue<com.edenpractical.comms.bluetooth.DebugBluetoothApprovedTextChannel.Event>(16)
+        val channel = com.edenpractical.comms.bluetooth.DebugBluetoothApprovedTextChannel(
+            engine, wireIn, wireOut, hostRole
+        ) { event -> check(events.offer(event)) }
+        val reader = java.util.concurrent.Executors.newSingleThreadExecutor()
+        val closing = java.util.concurrent.atomic.AtomicBoolean(false)
+        val task = reader.submit {
+            try {
+                channel.runUntilClosed()
+                check(closing.get())
+            } catch (error: java.io.IOException) {
+                if (!closing.get() && bothCompleted.count != 0L) throw error
+            }
+        }
+        fun next() = checkNotNull(events.poll(5, java.util.concurrent.TimeUnit.SECONDS))
+        try {
+            check(next() === com.edenpractical.comms.bluetooth.DebugBluetoothApprovedTextChannel.Event.Ready)
+            check(!channel.beginLiveVoice())
+            if (!hostRole) {
+                check(channel.requestVoiceFloor() == com.edenpractical.comms.transport.DebugLanVoiceFloor.Ask.PENDING)
+                check(next() === com.edenpractical.comms.bluetooth.DebugBluetoothApprovedTextChannel.Event.FloorGranted)
+                check(channel.beginLiveVoice())
+                check(channel.offerLiveVoiceFrame(pcm))
+                check(channel.finishLiveVoice())
+                check(!channel.offerLiveVoiceFrame(pcm))
+                check(!channel.beginLiveVoice())
+                check(!channel.offerVoiceClip(pcm))
+                val written = next() as com.edenpractical.comms.bluetooth.DebugBluetoothApprovedTextChannel.Event.VoiceWritten
+                check(written.frames == 1)
+                // Ordered text acts as a barrier after the encrypted RELEASE.
+                check(channel.offerText("QA voice released"))
+                val deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(5)
+                var writtenId: Long? = null
+                var ackId: Long? = null
+                while (writtenId == null || ackId == null) {
+                    val remaining = deadline - System.nanoTime()
+                    check(remaining > 0)
+                    when (val event = checkNotNull(events.poll(remaining, java.util.concurrent.TimeUnit.NANOSECONDS))) {
+                        is com.edenpractical.comms.bluetooth.DebugBluetoothApprovedTextChannel.Event.Written -> {
+                            check(writtenId == null && event.text == "QA voice released")
+                            writtenId = event.id
+                        }
+                        is com.edenpractical.comms.bluetooth.DebugBluetoothApprovedTextChannel.Event.Acknowledged -> {
+                            check(ackId == null)
+                            ackId = event.id
+                        }
+                        else -> error("Unexpected synthetic voice event")
+                    }
+                }
+                check(writtenId == ackId)
+            } else {
+                for (kind in com.edenpractical.comms.protocol.DebugLanVoiceWireCodec.Kind.entries) {
+                    val event = next() as com.edenpractical.comms.bluetooth.DebugBluetoothApprovedTextChannel.Event.LiveVoiceFrame
+                    try {
+                        check(event.kind == kind)
+                        check(if (kind == com.edenpractical.comms.protocol.DebugLanVoiceWireCodec.Kind.DATA)
+                            event.pcm.contentEquals(pcm) else event.pcm.isEmpty())
+                    } finally { event.pcm.fill(0) }
+                }
+                val clip = next() as com.edenpractical.comms.bluetooth.DebugBluetoothApprovedTextChannel.Event.VoiceReceived
+                try { check(clip.pcm.contentEquals(pcm)) } finally { clip.pcm.fill(0) }
+                val released = next() as com.edenpractical.comms.bluetooth.DebugBluetoothApprovedTextChannel.Event.Received
+                check(released.text == "QA voice released")
+                check(channel.requestVoiceFloor() == com.edenpractical.comms.transport.DebugLanVoiceFloor.Ask.GRANTED)
+                channel.cancelUnstartedVoiceFloor()
+                check(!channel.beginLiveVoice())
+            }
+            bothCompleted.countDown()
+            check(bothCompleted.await(10, java.util.concurrent.TimeUnit.SECONDS))
+        } finally {
+            closing.set(true)
+            channel.close()
+            socket.close()
+            reader.shutdown()
+            pcm.fill(0)
+            try { task.get(5, java.util.concurrent.TimeUnit.SECONDS) }
+            finally {
+                reader.shutdownNow()
+                events.forEach { event ->
+                    when (event) {
+                        is com.edenpractical.comms.bluetooth.DebugBluetoothApprovedTextChannel.Event.LiveVoiceFrame -> event.pcm.fill(0)
+                        is com.edenpractical.comms.bluetooth.DebugBluetoothApprovedTextChannel.Event.VoiceReceived -> event.pcm.fill(0)
+                        else -> Unit
+                    }
+                }
+                events.clear()
+            }
+        }
+        check(!channel.beginLiveVoice())
+        check(!channel.offerVoiceClip(ByteArray(com.edenpractical.comms.protocol.DebugLanVoiceWireCodec.PCM_BYTES)))
     }
 
     @Test fun seedIdentity() {
