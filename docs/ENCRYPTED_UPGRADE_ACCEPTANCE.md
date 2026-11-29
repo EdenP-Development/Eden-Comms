@@ -116,3 +116,7 @@ Exact main 87a3f6ab3e0da417e1908292b71d65234d4b9052 Android #722, signing #97 an
 ## EC-I10E.3 — Bidirectional voice acceptance
 
 Exact main 24ee7099e2e9752f9c5557edc9625b282f266114 passed Android checks, signing and instrumentation run 46218358504 job 141207444593. All 28 distinct case IDs PASS. [Receipt](evidence/shared-stream-voice-reliability-run-46218358504.json) records log evidence and artifact metadata only. Three distinct synthetic PCM frames each direction, exact individual and assembled audio, release/ACK barrier and host return voice verified. Next deterministic floor contention, interruption and fresh authorization. Physical acceptance and independent review remain outstanding; NO-SHIP.
+
+## EC-I10F.3 — Deterministic talk-floor contention acceptance
+
+Exact main 148ff6b8e553e0cd7f0887fba51ac12ae93fd791 passed Android checks, signing and instrumentation run 46221697129 job 141217614599. All 29 distinct case IDs PASS. [Receipt](evidence/shared-stream-floor-contention-run-46221697129.json) records log evidence and artifact metadata only. Host-held floor produces encrypted joiner denial, rejects unauthorized start/frame/clip, then permits retry after release and bidirectional synthetic voice. Next canceled requests and delayed grants, interruption and fresh authorization. Physical acceptance and independent review remain outstanding; NO-SHIP.
