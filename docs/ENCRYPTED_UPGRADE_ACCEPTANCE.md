@@ -120,3 +120,7 @@ Exact main 24ee7099e2e9752f9c5557edc9625b282f266114 passed Android checks, signi
 ## EC-I10F.3 — Deterministic talk-floor contention acceptance
 
 Exact main 148ff6b8e553e0cd7f0887fba51ac12ae93fd791 passed Android checks, signing and instrumentation run 46221697129 job 141217614599. All 29 distinct case IDs PASS. [Receipt](evidence/shared-stream-floor-contention-run-46221697129.json) records log evidence and artifact metadata only. Host-held floor produces encrypted joiner denial, rejects unauthorized start/frame/clip, then permits retry after release and bidirectional synthetic voice. Next canceled requests and delayed grants, interruption and fresh authorization. Physical acceptance and independent review remain outstanding; NO-SHIP.
+
+## EC-I10G.3 — Canceled floor and delayed grant acceptance
+
+Exact main cf235afb4efec45e26a91fbcfed6d42949f789e4 passed Android checks, signing and instrumentation run 46227491861 job 141235706064. All 30 distinct case IDs PASS. [Receipt](evidence/shared-stream-canceled-floor-run-46227491861.json) records log evidence and artifact metadata only. Controlled cancellation before delayed grant, no stale authorization callback or audio permission, ordered text/ACK barrier, fresh retry and bidirectional synthetic voice verified. Next sustained/interrupted voice and fresh reconnection authorization. Physical acceptance and independent review remain outstanding; NO-SHIP.
