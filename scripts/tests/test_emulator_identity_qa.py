@@ -22,8 +22,8 @@ class InstrumentationIdentityTest(unittest.TestCase):
 
     def test_stage_contract(self):
         stages = qa.PRE_UPGRADE + qa.POST_UPGRADE
-        self.assertEqual(len(stages), 34)
-        self.assertEqual(len({case for case, _ in stages}), 34)
+        self.assertEqual(len(stages), 35)
+        self.assertEqual(len({case for case, _ in stages}), 35)
         self.assertEqual({case for case, _ in stages}, qa.REQUIRED_CASES)
         self.assertIn(("peer_pre_upgrade", "verifyPeerMemory"), qa.PRE_UPGRADE)
         self.assertIn(("peer_upgrade", "verifyPeerMemory"), qa.POST_UPGRADE)
@@ -37,7 +37,7 @@ class InstrumentationIdentityTest(unittest.TestCase):
             ("session_fresh_attempt", "verifyFreshAttemptRejectsOldModelApproval"),
             ("session_decline_peer", "verifyDeclineAndDifferentPeerModel"),
         ))
-        self.assertEqual(qa.POST_UPGRADE[-16:], (
+        self.assertEqual(qa.POST_UPGRADE[-17:], (
             ('history_corruption', 'verifyHistoryCorruption'),
             ('history_missing_key', 'verifyHistoryMissingKey'),
             ('peer_corruption', 'verifyPeerCorruption'),
@@ -53,6 +53,7 @@ class InstrumentationIdentityTest(unittest.TestCase):
             ('shared_stream_one_second_voice', 'verifySharedStreamOneSecondVoice'),
             ('shared_stream_max_voice', 'verifySharedStreamMaxVoice'),
             ('shared_stream_interrupted_voice', 'verifySharedStreamInterruptedVoice'),
+            ('incomplete_voice_disposal', 'verifyIncompleteVoiceDisposal'),
             ('identity_after_storage_failures', 'verifyIdentity'),
         ))
 
