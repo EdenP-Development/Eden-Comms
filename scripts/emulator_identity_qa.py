@@ -49,6 +49,7 @@ POST_UPGRADE = (
     ("shared_stream_max_voice", "verifySharedStreamMaxVoice"),
     ("shared_stream_interrupted_voice", "verifySharedStreamInterruptedVoice"),
     ("incomplete_voice_disposal", "verifyIncompleteVoiceDisposal"),
+    ("shared_stream_fresh_reconnect", "verifySharedStreamFreshReconnect"),
     ("identity_after_storage_failures", "verifyIdentity"),
 )
 REQUIRED_CASES = frozenset({
@@ -59,7 +60,7 @@ REQUIRED_CASES = frozenset({
     "history_missing_key", "peer_corruption", "peer_missing_key",
     "identity_after_storage_failures",
     "session_retained_data", "session_fresh_attempt", "session_decline_peer",
-    "retention_storage_selection", "shared_stream_consent", "shared_stream_text", "shared_stream_voice", "shared_stream_voice_reliability", "shared_stream_floor_contention", "shared_stream_canceled_floor", "shared_stream_paced_voice", "shared_stream_one_second_voice", "shared_stream_max_voice", "shared_stream_interrupted_voice", "incomplete_voice_disposal",
+    "retention_storage_selection", "shared_stream_consent", "shared_stream_text", "shared_stream_voice", "shared_stream_voice_reliability", "shared_stream_floor_contention", "shared_stream_canceled_floor", "shared_stream_paced_voice", "shared_stream_one_second_voice", "shared_stream_max_voice", "shared_stream_interrupted_voice", "incomplete_voice_disposal", "shared_stream_fresh_reconnect",
 })
 
 def signer(apk):
@@ -102,7 +103,7 @@ def run_method(method):
                     "-e", "class", CLASS + "#" + method,
                     TEST_PACKAGE + "/androidx.test.runner.AndroidJUnitRunner", timeout=120)
     if not re.search(r"(?m)^OK \(1 test\)\s*$", result) or "FAILURES!!!" in result:
-        if method in ("verifySharedStreamConsent", "verifySharedStreamText", "verifySharedStreamVoice", "verifySharedStreamVoiceReliability", "verifySharedStreamFloorContention", "verifySharedStreamCanceledFloor", "verifySharedStreamPacedVoice", "verifySharedStreamOneSecondVoice", "verifySharedStreamMaxVoice", "verifySharedStreamInterruptedVoice"):
+        if method in ("verifySharedStreamConsent", "verifySharedStreamText", "verifySharedStreamVoice", "verifySharedStreamVoiceReliability", "verifySharedStreamFloorContention", "verifySharedStreamCanceledFloor", "verifySharedStreamPacedVoice", "verifySharedStreamOneSecondVoice", "verifySharedStreamMaxVoice", "verifySharedStreamInterruptedVoice", "verifySharedStreamFreshReconnect"):
             category = safe_stream_failure(result)
             if category:
                 print("EC_QA_STREAM " + category)
