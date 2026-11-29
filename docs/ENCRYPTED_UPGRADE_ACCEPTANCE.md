@@ -124,3 +124,7 @@ Exact main 148ff6b8e553e0cd7f0887fba51ac12ae93fd791 passed Android checks, signi
 ## EC-I10G.3 — Canceled floor and delayed grant acceptance
 
 Exact main cf235afb4efec45e26a91fbcfed6d42949f789e4 passed Android checks, signing and instrumentation run 46227491861 job 141235706064. All 30 distinct case IDs PASS. [Receipt](evidence/shared-stream-canceled-floor-run-46227491861.json) records log evidence and artifact metadata only. Controlled cancellation before delayed grant, no stale authorization callback or audio permission, ordered text/ACK barrier, fresh retry and bidirectional synthetic voice verified. Next sustained/interrupted voice and fresh reconnection authorization. Physical acceptance and independent review remain outstanding; NO-SHIP.
+
+## EC-I10H.3 — Paced half-second bidirectional voice acceptance
+
+Exact main dbf62049c6dd3c79ababc2596ef4c379b8944958 passed Android checks, signing and instrumentation run 46230469812 job 141244920958. All 31 distinct case IDs PASS. [Receipt](evidence/shared-stream-paced-voice-run-46230469812.json) records log evidence and artifact metadata only. Each direction delivered 25 distinct synthetic 640-byte PCM frames, nominal 20ms pacing, every offer accepted, exact individual and assembled audio, release and peer acknowledgment. Next longer bounded bursts, interrupted communication and fresh reconnection authorization. Physical acceptance and independent review remain outstanding; NO-SHIP.
