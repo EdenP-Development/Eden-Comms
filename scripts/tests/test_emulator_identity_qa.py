@@ -22,8 +22,8 @@ class InstrumentationIdentityTest(unittest.TestCase):
 
     def test_stage_contract(self):
         stages = qa.PRE_UPGRADE + qa.POST_UPGRADE
-        self.assertEqual(len(stages), 25)
-        self.assertEqual(len({case for case, _ in stages}), 25)
+        self.assertEqual(len(stages), 26)
+        self.assertEqual(len({case for case, _ in stages}), 26)
         self.assertEqual({case for case, _ in stages}, qa.REQUIRED_CASES)
         self.assertIn(("peer_pre_upgrade", "verifyPeerMemory"), qa.PRE_UPGRADE)
         self.assertIn(("peer_upgrade", "verifyPeerMemory"), qa.POST_UPGRADE)
@@ -44,6 +44,7 @@ class InstrumentationIdentityTest(unittest.TestCase):
             ('peer_missing_key', 'verifyPeerMissingKey'),
             ('retention_storage_selection', 'verifyRetentionSelectionWithEncryptedStore'),
             ('shared_stream_consent', 'verifySharedStreamConsent'),
+            ('shared_stream_text', 'verifySharedStreamText'),
             ('identity_after_storage_failures', 'verifyIdentity'),
         ))
 
