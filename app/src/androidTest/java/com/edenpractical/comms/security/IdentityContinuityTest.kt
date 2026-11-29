@@ -598,6 +598,88 @@ class IdentityContinuityTest {
         check(!channel.beginLiveVoice())
     }
 
+    @Test fun verifyAuthorizationReplayRejection() {
+        guardedContext()
+        val codec = com.edenpractical.comms.bluetooth.DebugBluetoothConsentFrame
+        val gateType = com.edenpractical.comms.transport.DebugApprovalGate.State.WAITING
+        val oldBinding = SessionProofBinding(ByteArray(32) { 1 }, ByteArray(32) { 2 },
+            ByteArray(16) { 3 }, ByteArray(16) { 4 })
+        val newBinding = SessionProofBinding(ByteArray(32) { 1 }, ByteArray(32) { 2 },
+            ByteArray(16) { 8 }, ByteArray(16) { 9 })
+        val oldChallenges = SessionProofChallenges(ByteArray(16) { 5 }, ByteArray(16) { 6 })
+        val newChallenges = SessionProofChallenges(ByteArray(16) { 10 }, ByteArray(16) { 11 })
+        val oldExporter = ByteArray(32) { 7 }
+        val newExporter = ByteArray(32) { 12 }
+        val old = DebugApprovalCommitment.derive(oldBinding, oldChallenges, oldExporter)
+        val current = DebugApprovalCommitment.derive(newBinding, newChallenges, newExporter)
+        fun read(bytes: ByteArray, host: Boolean, digest: ByteArray) =
+            codec.read(java.io.ByteArrayInputStream(bytes), host, digest)
+        fun reject(bytes: ByteArray, host: Boolean, digest: ByteArray) {
+            try {
+                read(bytes, host, digest)
+                error("Unexpected consent frame acceptance")
+            } catch (_: com.edenpractical.comms.bluetooth.DebugBluetoothConsentFrameException) {
+                // Exact protocol rejection, not an arbitrary exception.
+            }
+        }
+        try {
+            check(!DebugApprovalCommitment.matches(old, current))
+            for (host in listOf(true, false)) {
+                for (kind in com.edenpractical.comms.bluetooth.DebugBluetoothConsentFrame.Type.entries) {
+                    val stale = codec.encode(host, kind, old)
+                    val fresh = codec.encode(host, kind, current)
+                    try {
+                        check(read(stale, host, old) == kind)
+                        reject(stale, host, current)
+                        reject(fresh, !host, current)
+                        check(read(fresh, host, current) == kind)
+                    } finally { stale.fill(0); fresh.fill(0) }
+                }
+            }
+            // Gate checks are deliberately separate from frame decoding:
+            // a validly encoded duplicate is not a new authorization event.
+            val duplicate = com.edenpractical.comms.transport.DebugApprovalGate()
+            val early = com.edenpractical.comms.transport.DebugApprovalGate()
+            val fresh = com.edenpractical.comms.transport.DebugApprovalGate()
+            val repeatedConfirm = com.edenpractical.comms.transport.DebugApprovalGate()
+            try {
+                check(duplicate.snapshot() == gateType)
+                duplicate.localWritten()
+                duplicate.peerObserved()
+                check(duplicate.peerObserved() == com.edenpractical.comms.transport.DebugApprovalGate.State.INVALID)
+                check(!duplicate.mayWriteConfirmation() && !duplicate.maySendPreset())
+                duplicate.localConfirmationWritten()
+                duplicate.peerConfirmationObserved()
+                check(!duplicate.maySendPreset())
+
+                early.localWritten()
+                check(early.peerConfirmationObserved() == com.edenpractical.comms.transport.DebugApprovalGate.State.INVALID)
+                check(!early.maySendPreset())
+
+                for (g in listOf(fresh, repeatedConfirm)) {
+                    check(!g.maySendPreset())
+                    g.localWritten()
+                    g.peerObserved()
+                    check(g.mayWriteConfirmation() && !g.maySendPreset())
+                    g.localConfirmationWritten()
+                    check(!g.maySendPreset())
+                    check(g.peerConfirmationObserved() == com.edenpractical.comms.transport.DebugApprovalGate.State.CONFIRMED)
+                    check(g.maySendPreset())
+                }
+                check(repeatedConfirm.peerConfirmationObserved() == com.edenpractical.comms.transport.DebugApprovalGate.State.INVALID)
+                check(!repeatedConfirm.maySendPreset())
+                fresh.close()
+                check(!fresh.maySendPreset())
+            } finally {
+                duplicate.close(); early.close(); fresh.close(); repeatedConfirm.close()
+            }
+        } finally {
+            old.fill(0); current.fill(0)
+            oldExporter.fill(0); newExporter.fill(0)
+            oldChallenges.clear(); newChallenges.clear()
+        }
+    }
+
     @Test fun verifyIncompleteVoiceDisposal() {
         guardedContext()
         val codec = com.edenpractical.comms.protocol.DebugLanVoiceWireCodec
