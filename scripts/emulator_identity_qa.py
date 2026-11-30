@@ -105,7 +105,7 @@ def run_method(method):
                     "-e", "class", CLASS + "#" + method,
                     TEST_PACKAGE + "/androidx.test.runner.AndroidJUnitRunner", timeout=120)
     if not re.search(r"(?m)^OK \(1 test\)\s*$", result) or "FAILURES!!!" in result:
-        if method in ("verifySharedStreamConsent", "verifySharedStreamText", "verifySharedStreamVoice", "verifySharedStreamVoiceReliability", "verifySharedStreamFloorContention", "verifySharedStreamCanceledFloor", "verifySharedStreamPacedVoice", "verifySharedStreamOneSecondVoice", "verifySharedStreamMaxVoice", "verifySharedStreamInterruptedVoice", "verifySharedStreamFreshReconnect"):
+        if method in ("verifySharedStreamConsent", "verifySharedStreamText", "verifySharedStreamVoice", "verifySharedStreamVoiceReliability", "verifySharedStreamFloorContention", "verifySharedStreamCanceledFloor", "verifySharedStreamPacedVoice", "verifySharedStreamOneSecondVoice", "verifySharedStreamMaxVoice", "verifySharedStreamInterruptedVoice", "verifySharedStreamFreshReconnect", "verifyEncryptedAuthorizationReplay"):
             category = safe_stream_failure(result)
             if category:
                 print("EC_QA_STREAM " + category)
