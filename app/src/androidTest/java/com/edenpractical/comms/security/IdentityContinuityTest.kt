@@ -383,7 +383,9 @@ class IdentityContinuityTest {
 
     @Test fun verifySharedStreamFreshReconnect() = verifySharedStream(false, freshReconnect = true)
 
-    private fun verifySharedStream(exerciseText: Boolean, exerciseVoice: Boolean = false, reliability: Boolean = false, contention: Boolean = false, canceledFloor: Boolean = false, pacedVoice: Boolean = false, pacedFrames: Int = 25, interruptedVoice: Boolean = false, freshReconnect: Boolean = false) {
+    @Test fun verifyEncryptedAuthorizationReplay() = verifySharedStream(false, encryptedReplay = true)
+
+    private fun verifySharedStream(exerciseText: Boolean, exerciseVoice: Boolean = false, reliability: Boolean = false, contention: Boolean = false, canceledFloor: Boolean = false, pacedVoice: Boolean = false, pacedFrames: Int = 25, interruptedVoice: Boolean = false, freshReconnect: Boolean = false, encryptedReplay: Boolean = false) {
         guardedContext()
         var qaPhase = "identity"
         val host = checkNotNull(AndroidKeystoreIdentity().existing())
@@ -409,8 +411,12 @@ class IdentityContinuityTest {
             val entry = keyStore().getEntry(alias, null) as KeyStore.PrivateKeyEntry
             val join = LocalTlsIdentity(entry.certificate as java.security.cert.X509Certificate, entry.privateKey)
             check(!host.publicFingerprint().contentEquals(join.publicFingerprint()))
-            fun runPair(decline: Boolean, interrupt: Boolean = interruptedVoice, text: Boolean = exerciseText) {
-                qaPhase = if (decline) "decline_pair" else "approve_pair"
+            // Instrumentation-only capture/replacement of the first encrypted
+            // consent record, armed by the actual consent callback. Neither
+            // the production probe nor its TLS engine is modified.
+            val recorded = arrayOfNulls<ByteArray>(2)
+            fun runPair(decline: Boolean, interrupt: Boolean = interruptedVoice, text: Boolean = exerciseText, replayMode: Int = 0) {
+                qaPhase = when (replayMode) { 1 -> "capture_approval"; 2 -> "replay_approval"; else -> if (decline) "decline_pair" else "approve_pair" }
                 val binding = SessionProofBinding(host.publicFingerprint(), join.publicFingerprint(),
                     ByteArray(16).also { SecureRandom().nextBytes(it) },
                     ByteArray(16).also { SecureRandom().nextBytes(it) })
@@ -437,12 +443,47 @@ class IdentityContinuityTest {
                             listener.accept().use { server ->
                                 server.soTimeout = 15_000
                                 client.soTimeout = 15_000
+                                val replaced = java.util.concurrent.atomic.AtomicInteger()
+                                val tlsRejected = java.util.concurrent.atomic.AtomicInteger()
                                 fun worker(socket: java.net.Socket,
                                            input: com.edenpractical.comms.bluetooth.DebugBluetoothTlsProbeInput,
                                            reject: Boolean): Boolean {
+                                    val side = if (input.hostRole) 0 else 1
+                                    var armed = false
+                                    val raw = socket.getOutputStream()
+                                    val wire = object : java.io.OutputStream() {
+                                        override fun write(b: Int) {
+                                            check(!armed)
+                                            raw.write(b)
+                                        }
+                                        override fun write(bytes: ByteArray, off: Int, len: Int) {
+                                            if (!armed) {
+                                                raw.write(bytes, off, len)
+                                                return
+                                            }
+                                            armed = false
+                                            val record = bytes.copyOfRange(off, off + len)
+                                            try {
+                                                // The control transport emits a single complete
+                                                // ciphertext record for the first APPROVE.
+                                                com.edenpractical.comms.bluetooth.DebugTlsRecordBoundary.requireSingleCiphertext(record)
+                                                if (replayMode == 1) {
+                                                    check(recorded[side] == null)
+                                                    recorded[side] = record.copyOf()
+                                                    raw.write(record)
+                                                } else {
+                                                    val stale = checkNotNull(recorded[side])
+                                                    check(!record.contentEquals(stale))
+                                                    replaced.incrementAndGet()
+                                                    raw.write(stale)
+                                                }
+                                            } finally { record.fill(0) }
+                                        }
+                                        override fun flush() = raw.flush()
+                                    }
                                     return try {
                                         com.edenpractical.comms.bluetooth.DebugRfcommTlsProbe.runStreams(
-                                            socket.getInputStream(), socket.getOutputStream(), input,
+                                            socket.getInputStream(), wire, input,
                                             onVerifiedStage = { stage ->
                                                 (if (input.hostRole) hostStage else joinStage).set(stage.name)
                                             },
@@ -458,6 +499,7 @@ class IdentityContinuityTest {
                                             requested.countDown()
                                             check(requested.await(10, java.util.concurrent.TimeUnit.SECONDS))
                                             check(admitted.get() == 0)
+                                            if (replayMode != 0) armed = true
                                             check(if (reject) decision.decline() else decision.approve())
                                             bothDecided.countDown()
                                             check(bothDecided.await(10, java.util.concurrent.TimeUnit.SECONDS))
@@ -465,14 +507,26 @@ class IdentityContinuityTest {
                                         true
                                     } catch (_: com.edenpractical.comms.bluetooth.DebugBluetoothConsentDenied) {
                                         false
+                                    } catch (error: javax.net.ssl.SSLException) {
+                                        if (replayMode != 2) throw error
+                                        check(!armed)
+                                        check((if (input.hostRole) hostStage else joinStage).get() == "COMMITMENT")
+                                        tlsRejected.incrementAndGet()
+                                        false
                                     }
                                 }
                                 val a = pool.submit(java.util.concurrent.Callable { worker(server, left, false) })
                                 val b = pool.submit(java.util.concurrent.Callable { worker(client, right, decline) })
                                 try {
-                                    check(a.get(35, java.util.concurrent.TimeUnit.SECONDS) == !decline)
-                                    check(b.get(35, java.util.concurrent.TimeUnit.SECONDS) == !decline)
-                                    check(admitted.get() == if (decline) 0 else 2)
+                                    val allowed = !decline && replayMode != 2
+                                    check(a.get(35, java.util.concurrent.TimeUnit.SECONDS) == allowed)
+                                    check(b.get(35, java.util.concurrent.TimeUnit.SECONDS) == allowed)
+                                    check(admitted.get() == if (allowed) 2 else 0)
+                                    if (replayMode == 1) check(recorded.all { it != null })
+                                    if (replayMode == 2) {
+                                        check(replaced.get() == 2 && tlsRejected.get() == 2)
+                                        check(bothDecided.count == 0L)
+                                    }
                                 } catch (error: Exception) {
                                     val cause = if (error is java.util.concurrent.ExecutionException) error.cause ?: error else error
                                     val kind = when (cause) {
@@ -506,7 +560,13 @@ class IdentityContinuityTest {
                     right.close()
                 }
             }
-            if (freshReconnect) {
+            if (encryptedReplay) {
+                try {
+                    runPair(false, text = false, replayMode = 1)
+                    runPair(false, text = false, replayMode = 2)
+                    runPair(false, text = true)
+                } finally { recorded.forEach { it?.fill(0) } }
+            } else if (freshReconnect) {
                 // Same keystore identities, new sockets, binding nonces and decision gates.
                 runPair(false, interrupt = true, text = false)
                 runPair(true, interrupt = false, text = false)
