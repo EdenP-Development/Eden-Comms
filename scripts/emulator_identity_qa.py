@@ -51,6 +51,7 @@ POST_UPGRADE = (
     ("incomplete_voice_disposal", "verifyIncompleteVoiceDisposal"),
     ("shared_stream_fresh_reconnect", "verifySharedStreamFreshReconnect"),
     ("authorization_replay_rejection", "verifyAuthorizationReplayRejection"),
+    ("encrypted_authorization_replay", "verifyEncryptedAuthorizationReplay"),
     ("identity_after_storage_failures", "verifyIdentity"),
 )
 REQUIRED_CASES = frozenset({
@@ -61,7 +62,7 @@ REQUIRED_CASES = frozenset({
     "history_missing_key", "peer_corruption", "peer_missing_key",
     "identity_after_storage_failures",
     "session_retained_data", "session_fresh_attempt", "session_decline_peer",
-    "retention_storage_selection", "shared_stream_consent", "shared_stream_text", "shared_stream_voice", "shared_stream_voice_reliability", "shared_stream_floor_contention", "shared_stream_canceled_floor", "shared_stream_paced_voice", "shared_stream_one_second_voice", "shared_stream_max_voice", "shared_stream_interrupted_voice", "incomplete_voice_disposal", "shared_stream_fresh_reconnect", "authorization_replay_rejection",
+    "retention_storage_selection", "shared_stream_consent", "shared_stream_text", "shared_stream_voice", "shared_stream_voice_reliability", "shared_stream_floor_contention", "shared_stream_canceled_floor", "shared_stream_paced_voice", "shared_stream_one_second_voice", "shared_stream_max_voice", "shared_stream_interrupted_voice", "incomplete_voice_disposal", "shared_stream_fresh_reconnect", "authorization_replay_rejection", "encrypted_authorization_replay",
 })
 
 def signer(apk):
