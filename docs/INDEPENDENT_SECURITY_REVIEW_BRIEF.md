@@ -11,6 +11,22 @@
 | Build and supply chain | Exact artifact hashes/package/cert, source provenance, dependency SBOM and licenses, vulnerability review, signing custody and release manifest/flags; verify no debug admission paths in final production package | NOT RUN |
 | Claims and release | Compare actual findings with unpublished privacy draft, charter and storefront copy; explicit residual risks, no anonymity/guaranteed erasure claims, no critical/high unresolved findings | NOT RUN |
 
+## EC-I12 — Automated evidence baseline (2026-12-01 UTC)
+
+This supplements the historical candidate reference above; it does not change the independent review status. Exact tested source 30cee6e81cf8713bf5b1ad15056e0df90b8248a6, [38-case receipt](evidence/encrypted-authorization-replay-run-46538001442.json), evidence merged at b0b1cad64ff91441c0b14e5dfb48e14ef7b9d8ef. Android CI 46538001423, signing 46538001514, instrumentation 46538001442 job 142268956803 succeeded; all 38 expected distinct PASS lines checked. Artifact metadata only; independent archive inspection pending. See [full acceptance history](ENCRYPTED_UPGRADE_ACCEPTANCE.md).
+
+| Area | Automated evidence | Remaining acceptance |
+|---|---|---|
+| Identity and storage | Android Keystore restart/upgrade continuity, encrypted history/peer retention, expiry, corruption and missing-key fixtures, explicit retention selection | Physical OEM/backup/restore behavior, actual UI retention and consent, clock and residual data review |
+| Authentication | Actual Android TLS loopback, QR challenge, exporter, bilateral programmatic consent and confirmation | Real radios, human QR and decisions, independent architecture/provider assessment and network capture |
+| Replay | Component tests for stale decisions, wrong roles and duplicates; actual old TLS ciphertext substituted into fresh connections, rejected before application admission; fresh approved recovery | Authenticated malicious-peer re-encryption, broader same-session/adversarial cases and independent review; no exhaustive replay claim |
+| Text | Bidirectional exact synthetic payloads and peer ACKs; admission closed after disconnect | Real radio/UI delivery, no plaintext fallback, ACK not read receipt |
+| Voice | Synthetic PCM bidirectional up to 150 frames per direction; bounded floor, delayed grant cancellation, interrupted voice, fresh authorization | Actual capture/playback, simultaneous requests, permissions, latency/dropout, background and radio teardown |
+| Memory | Owned assembler buffer zeroing on explicit clear and malformed sequence; invalidated assembler rejection | Whole-process/OS/flash erasure not established; inspect real teardown and recipient risks |
+| Release | Debug/Preview instrumentation and internal signing workflow success | Exact production artifact, release exclusions, independent review, custody, physical acceptance and explicit owner authorization |
+
+Priority: move to controlled functional integration and the existing [two-phone matrix](TWO_PHONE_ACCEPTANCE_MATRIX.md), not an unbounded synthetic test expansion. Add targeted automated tests for actual defects, material gaps or reviewer findings. No production trust or release flags may be enabled based on these results. Independent workstreams above remain NOT RUN.
+
 ## Reviewer handoff
 Provide authorized reviewer with exact source, private test artifact and independent expected receipt, threat model, data handling register, architecture/design decisions, test matrix, CI evidence, known limitations and archive guide. Use dedicated test devices, synthetic content and isolated controlled networks; do not request owner credentials, private keys, real conversations or raw peer identifiers. Keep sensitive findings/evidence in restricted channels; public tracking only sanitized issue/status. Scope, reviewer independence, authorization, methods, versions, observed results, severity, remediation and retest must be recorded. Separate source review, automated tests, physical acceptance and independent acceptance.
 
