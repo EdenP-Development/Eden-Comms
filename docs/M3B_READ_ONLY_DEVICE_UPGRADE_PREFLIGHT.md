@@ -3,6 +3,14 @@
 **Date:** November 6, 2026  
 **Status:** Read-only developer preflight + automated mocked tests. This does **not** mean the persistent internal-test signing key is configured or an Android in-place update has passed.
 
+## EC-I13B — Current candidate and owner execution (2026-12-01 UTC)
+
+Current controlled debug candidate: [10119 receipt](evidence/internal-10119-receipt.json), source 30cee6e81cf8713bf5b1ad15056e0df90b8248a6. Expected original ZIP SHA-256 b518ae84bfcdb0b53947d537440233d6b648318f7db55bfe9d47a04df6b19e17, APK SHA-256 a5a39023728f67beb75153dec41d11657b4da3e63ddeb37fb22b3c0c15b76fe9, package com.edenpractical.comms, versionCode 10119, signer SHA-256 dad2159585f8bc804c47de056bf8a2c2f546ad25893cb64e0448eb0cf8676d06. Exact local ZIP and APK hashes rechecked; SDK tools unavailable in current chat execution environment. No real device queried. Private archive preserved; use the original unmodified file.
+
+On trusted Windows PC, extract only the verified original archive into a dedicated directory. Use PowerShell Get-FileHash -Algorithm SHA256 -LiteralPath with each ZIP/APK path and compare to above. Install official Android SDK Platform Tools and Build Tools via Android Studio SDK Manager if absent. Make adb/aapt/apksigner available on PATH, open a new shell, verify their availability, and use the existing Python preflight below. On Windows invoke python rather than python3 if needed. Compare printed candidate hash, package, signer and version to the pinned receipt in addition to the installed-app comparison. Stop if any mismatch. Do not share adb devices output, serials, paths, private files or pairing material.
+
+Start with one authorized phone at a time. If no app is installed, record fresh-install path separately (not an upgrade pass); if already on 10119 record equal-version / upgrade NOT RUN. Newer installed version or different signer blocks upgrade. Do not uninstall, clear data, root, or bypass signature checks. No installation performed or authorized by this document. With preflight and explicit owner consent, follow the existing safe install-over procedure, then C01–C07 in the [physical matrix](TWO_PHONE_ACCEPTANCE_MATRIX.md). Physical 0/54 and independent review remain open; NO-SHIP.
+
 ## Why this matters
 
 The ordinary GitHub debug APK may carry a different disposable signing certificate on every build. **An update that fails signing validation cannot be made safe merely by matching the package name.** Uninstalling to get around the mismatch can discard the Android Keystore identity and app-local settings.
