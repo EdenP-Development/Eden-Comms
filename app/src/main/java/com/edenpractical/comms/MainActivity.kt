@@ -730,6 +730,13 @@ private fun NearbyMethodCard(
             method.description,
             style = MaterialTheme.typography.bodySmall
         )
+        if (enabled) {
+            Text(
+                "Before you start: " + method.setupHint,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
         OutlinedButton(
             onClick = onAction,
             enabled = enabled,
