@@ -10,6 +10,7 @@ inspection; its temporary local copy is deleted automatically. Any ambiguity
 or unavailable evidence fails closed.
 """
 import argparse
+import json
 import re
 import subprocess
 import sys
@@ -143,13 +144,40 @@ def compare_update(installed, candidate):
     }
 
 
+def verify_candidate_receipt(candidate, digest, receipt):
+    """Match independent, repository-pinned evidence, not APK-bundled metadata."""
+    if not isinstance(receipt, dict) or type(receipt.get("schema_version")) is not int or receipt["schema_version"] != 1:
+        raise IdentityAuditError("Unsupported candidate receipt schema")
+    for field in ("apk_sha256", "certificate_sha256"):
+        if not isinstance(receipt.get(field), str) or not re.fullmatch(r"[0-9a-f]{64}", receipt[field]):
+            raise IdentityAuditError("Invalid candidate receipt digest")
+    if (receipt.get("package_id") != APP_ID or
+            type(receipt.get("version_code")) is not int or
+            receipt["version_code"] < 1 or
+            not isinstance(receipt.get("version_name"), str) or
+            not receipt["version_name"]):
+        raise IdentityAuditError("Invalid candidate receipt identity")
+    expected = {
+        "application_id": receipt["package_id"],
+        "version_code": receipt["version_code"],
+        "version_name": receipt["version_name"],
+        "signer_certificate_sha256": receipt["certificate_sha256"],
+    }
+    if candidate != expected or digest != receipt["apk_sha256"]:
+        raise IdentityAuditError("BLOCKED: candidate does not match pinned receipt")
+
+
 def preflight(candidate_apk, requested_serial=None,
-              runner=command_output, find_sdk=sdk_tool):
+              runner=command_output, find_sdk=sdk_tool, receipt=None):
     candidate_apk = Path(candidate_apk)
     # Reject a bad candidate before touching a USB-connected device.
     candidate = apk_identity(candidate_apk, runner, find_sdk)
     if candidate["application_id"] != APP_ID:
         raise IdentityAuditError("Candidate APK is not the expected Eden Comms package")
+
+    digest = sha256(candidate_apk)
+    if receipt is not None:
+        verify_candidate_receipt(candidate, digest, receipt)
 
     serial = choose_device(runner(["adb", "devices"]), requested_serial)
     pm_output = runner(["adb", "-s", serial, "shell", "pm", "path", APP_ID])
@@ -162,7 +190,9 @@ def preflight(candidate_apk, requested_serial=None,
         runner(["adb", "-s", serial, "pull", remote_base, str(installed_base)])
         installed = apk_identity(installed_base, runner, find_sdk)
 
-    return compare_update(installed, candidate), sha256(candidate_apk)
+    if sha256(candidate_apk) != digest:
+        raise IdentityAuditError("BLOCKED: candidate bytes changed during preflight")
+    return compare_update(installed, candidate), digest
 
 
 def main(argv=None):
@@ -172,10 +202,20 @@ def main(argv=None):
     parser.add_argument("--apk", required=True, type=Path,
                         help="New Android test APK you intend to install")
     parser.add_argument("--serial", help="ADB device serial; needed if multiple devices connected")
+    parser.add_argument("--receipt", type=Path,
+                        help="Trusted repository-pinned candidate receipt JSON")
     options = parser.parse_args(argv)
 
     try:
-        result, apk_sha = preflight(options.apk, options.serial)
+        receipt = None
+        if options.receipt is not None:
+            try:
+                receipt = json.loads(options.receipt.read_text(encoding="utf-8"))
+            except (OSError, UnicodeError, ValueError) as exc:
+                raise IdentityAuditError("Cannot read pinned candidate receipt") from exc
+            if not isinstance(receipt, dict):
+                raise IdentityAuditError("Invalid candidate receipt")
+        result, apk_sha = preflight(options.apk, options.serial, receipt=receipt)
     except (IdentityAuditError, OSError) as exc:
         print("FAIL / DO NOT UPDATE: " + str(exc), file=sys.stderr)
         return 1
@@ -188,6 +228,7 @@ def main(argv=None):
           " (code " + str(result["candidate_version_code"]) + ")")
     print("Matching certificate SHA-256: " + result["certificate_sha256"])
     print("Candidate APK SHA-256: " + apk_sha)
+    print("Pinned receipt: " + ("MATCHED" if receipt is not None else "NOT CHECKED"))
     print("No app install, uninstall, identity reset or data modification occurred.")
     print("An actual in-place install and identity-preservation check still require "
           "hands-on testing. Keep the old APK and its signer evidence.")

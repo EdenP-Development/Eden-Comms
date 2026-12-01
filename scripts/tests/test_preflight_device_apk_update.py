@@ -124,6 +124,71 @@ class DeviceUpgradePreflightTests(unittest.TestCase):
                 part in ("install", "uninstall", "install-multiple") for part in command[1:4]
             ) for command in commands), "ADB must not run install/uninstall commands")
 
+    def test_pinned_receipt_matches_every_identity_field(self):
+        actual = identity(10119)
+        digest = "c3" * 32
+        receipt = {
+            "schema_version": 1,
+            "package_id": mod.APP_ID,
+            "version_code": 10119,
+            "version_name": actual["version_name"],
+            "certificate_sha256": SIGNER,
+            "apk_sha256": digest,
+        }
+        mod.verify_candidate_receipt(actual, digest, receipt)
+        for field, value in (
+            ("schema_version", True), ("package_id", "other.app"),
+            ("version_code", True), ("version_code", 10118),
+            ("version_name", "wrong"), ("certificate_sha256", OTHER),
+            ("apk_sha256", OTHER), ("apk_sha256", None),
+        ):
+            with self.subTest(field=field, value=value):
+                with self.assertRaises(mod.IdentityAuditError):
+                    mod.verify_candidate_receipt(actual, digest, {**receipt, field: value})
+
+    def test_receipt_mismatch_blocks_before_adb(self):
+        with tempfile.TemporaryDirectory() as folder:
+            candidate = Path(folder) / "candidate.apk"
+            candidate.write_bytes(b"mock candidate")
+            calls = []
+            def runner(args):
+                calls.append(args)
+                if args[0] == "aapt":
+                    return "package: name='com.edenpractical.comms' versionCode='10119' versionName='0.2.12-test-10119'\n"
+                if args[0] == "apksigner":
+                    return "Signer #1 certificate SHA-256 digest: " + SIGNER + "\n"
+                self.fail("Receipt mismatch must precede ADB")
+            receipt = {
+                "schema_version": 1, "package_id": mod.APP_ID,
+                "version_code": 10119, "version_name": "0.2.12-test-10119",
+                "certificate_sha256": SIGNER, "apk_sha256": OTHER,
+            }
+            with self.assertRaisesRegex(mod.IdentityAuditError, "pinned receipt"):
+                mod.preflight(candidate, runner=runner, find_sdk=lambda name: name, receipt=receipt)
+            self.assertEqual([args[0] for args in calls], ["aapt", "apksigner"])
+
+    def test_candidate_change_during_device_inspection_blocks(self):
+        with tempfile.TemporaryDirectory() as folder:
+            candidate = Path(folder) / "candidate.apk"
+            candidate.write_bytes(b"original candidate")
+            def runner(args):
+                if args == ["adb", "devices"]:
+                    candidate.write_bytes(b"changed candidate")
+                    return "List of devices attached\nPHONE_A\tdevice\n"
+                if args[:5] == ["adb", "-s", "PHONE_A", "shell", "pm"]:
+                    return "package:/data/app/com.edenpractical.comms/base.apk\n"
+                if args[:4] == ["adb", "-s", "PHONE_A", "pull"]:
+                    Path(args[-1]).write_bytes(b"installed")
+                    return "pulled"
+                if args[0] == "aapt":
+                    code = 10062 if "installed-base.apk" in args[-1] else 10119
+                    return f"package: name='com.edenpractical.comms' versionCode='{code}' versionName='test-{code}'\n"
+                if args[0] == "apksigner":
+                    return "Signer #1 certificate SHA-256 digest: " + SIGNER + "\n"
+                self.fail("Unexpected command")
+            with self.assertRaisesRegex(mod.IdentityAuditError, "bytes changed"):
+                mod.preflight(candidate, runner=runner, find_sdk=lambda name: name)
+
     def test_wrong_candidate_package_refused_before_connecting_to_adb(self):
         with tempfile.TemporaryDirectory() as folder:
             candidate = Path(folder) / "new.apk"

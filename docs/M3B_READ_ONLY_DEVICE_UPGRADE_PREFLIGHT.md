@@ -30,8 +30,10 @@ From the repository root on the trusted computer:
 
 ```sh
 adb devices
-python3 scripts/preflight_device_apk_update.py --apk /path/to/eden-comms-internal-test.apk
+python3 scripts/preflight_device_apk_update.py --apk /path/to/eden-comms-internal-test.apk --receipt docs/evidence/internal-10119-receipt.json
 ```
+
+Use the trusted receipt from the repository, not a JSON supplied only alongside an untrusted APK. The optional receipt flag checks exact package, version name/code, certificate and SHA-256 before ADB access; omission is explicitly reported as NOT CHECKED. The candidate is rehashed after device inspection to detect changes during the check. This is not protection against all concurrent file replacement or a substitute for verification immediately before install.
 
 If multiple devices are connected, explicitly select one with `--serial <serial-from-adb-devices>` and run it **separately for A and B**. Do not paste device serials or temporary app paths into public issues or chat. This script never silently chooses among two phones, nor does it install anything.
 
