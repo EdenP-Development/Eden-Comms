@@ -37,3 +37,14 @@ Source: app/build.gradle.kts and scripts/play_direct_dependency_baseline.txt. Ve
 - Verify actual release icon exports, physical artwork and approved marketing screenshots; no new assets generated here.
 
 All material rights questions remain open. Security charter, physical acceptance, signer recovery, durable artifact archive, exact data disclosures and owner approval remain independent mandatory gates.
+
+## EC-I12E — Preliminary product-name screen (2026-11-30)
+Owner prefers the exact product name **Eden Comms**, not Eden Communications. Retain as working name; do not expand it into a formal company name or assume clearance. Current app_name resource and Gradle label already use Eden Comms (isolated Preview adds Preview); preserve applicationId com.edenpractical.comms, signer and upgrade continuity. Publisher attribution must follow hub brand standard; no new corporate identity or logo approved here.
+
+Preliminary public web screen, not comprehensive legal clearance:
+- US strategic PR firm: https://edencommunications.com/about (different primary services).
+- UK telecom/connectivity/security provider: https://edencomms.co.uk/ (similar short name/domain and potentially related services; material screening lead).
+- EDENCOMM US serial 76225312, reported abandoned April 5, 2002: https://furm.com/trademarks/edencomm-76225312 .
+- EDEN US serial 88292601, messaging/voice related, reported abandoned March 21, 2022: https://furm.com/trademarks/eden-88292601 . Third-party statuses require official confirmation.
+
+Abbreviation, publisher attribution and abandoned applications do not establish availability or eliminate common-law confusion. Before distribution, search official USPTO live/pending and historical records (including EDEN COMMS, EDENCOMM, EDENCOM, EDEN COMMUNICATIONS and EDEN for related software/services), relevant state/common-law/app-store uses and intended foreign territories; review classes 9, 38 and 42 as appropriate, not exclusive filters. Verify status/owners and actual marketplace use; consult qualified trademark counsel for material overlaps, particularly before filing or expansion. https://www.uspto.gov/trademarks/search/comprehensive-clearance-search-similar-trademarks . No final name clearance, registration, rebrand, territory expansion or release authorized.
