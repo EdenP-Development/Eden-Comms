@@ -67,7 +67,7 @@ internal class DebugNearbyVoiceOwner(context: Context) {
         this.offerFrame = offerFrame
         this.finishStream = finishStream
         active = true
-        notice = "Hold to request the talk channel, then send live 20ms test audio."
+        notice = "Hold to talk. Wait for your turn before speaking."
     }
 
     /** Called only by the explicit foreground touch/accessibility action. */
@@ -81,7 +81,7 @@ internal class DebugNearbyVoiceOwner(context: Context) {
             DebugLanVoiceFloor.Ask.PENDING -> {
                 pendingFloor = true
                 awaitingFloor = true
-                notice = "Requesting encrypted talk floor. Microphone is OFF."
+                notice = "Waiting for your turn. Microphone is OFF."
                 true
             }
             DebugLanVoiceFloor.Ask.BUSY -> {
@@ -112,7 +112,7 @@ internal class DebugNearbyVoiceOwner(context: Context) {
         awaitingFloor = false
         pressed = false
         capturing = false
-        notice = "Other phone is speaking. Talk floor denied; mic remained OFF."
+        notice = "Talk channel busy. Wait and try again. Your mic remained OFF."
     }
 
     private fun startGrantedMicrophone(): Boolean {
@@ -121,7 +121,7 @@ internal class DebugNearbyVoiceOwner(context: Context) {
         ) {
             pressed = false
             cancelFloor?.invoke()
-            notice = "Verified talk channel unavailable. Mic remains OFF."
+            notice = "Could not start your turn. Mic remains OFF."
             return false
         }
         val ticket = version
@@ -145,7 +145,7 @@ internal class DebugNearbyVoiceOwner(context: Context) {
                             !finished -> "Live voice stopped or link interrupted."
                             hadPcm -> "Live frames queued while held. " +
                                 "No proof the other person heard the audio."
-                            else -> "No full microphone frame; talk floor released."
+                            else -> "No audio captured. Your turn ended."
                         }
                     }
                 }
@@ -156,12 +156,12 @@ internal class DebugNearbyVoiceOwner(context: Context) {
             // initialization failed or local speaker is still playing.
             finishStream?.invoke()
             pressed = false
-            notice = "Microphone or speaker busy; talk floor released."
+            notice = "Microphone or speaker busy. Your turn ended."
             return false
         }
         capturing = true
         finalizing = false
-        notice = "Sending live encrypted frames while held; max 3 seconds."
+        notice = "Sending live test audio while held; max 3 seconds."
         return true
     }
 
@@ -180,7 +180,7 @@ internal class DebugNearbyVoiceOwner(context: Context) {
         capturing = false
         finalizing = true
         audio.finishCapture()
-        notice = "Stopping microphone; queuing final END and releasing floor."
+        notice = "Stopping microphone and finishing your turn."
     }
 
     fun cancelCapture() {
@@ -210,7 +210,7 @@ internal class DebugNearbyVoiceOwner(context: Context) {
             handler.post {
                 if (current(ticket)) {
                     notice = if (playbackStarted)
-                        "Playing live encrypted test audio received from other phone."
+                        "Speaker playback started for incoming test audio."
                     else "Received live audio but speaker could not start."
                 }
             }
@@ -239,7 +239,7 @@ internal class DebugNearbyVoiceOwner(context: Context) {
         offerFrame = null
         finishStream = null
         audio.cancelAll()
-        notice = "Voice stopped. No approved foreground TLS session."
+        notice = "Voice stopped. Connect and approve again to talk."
     }
 
     fun isActive(): Boolean = active
