@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "app": "Eden Comms",
+  "channel": "original-package internal QA (debug, private signer)",
+  "source_commit": "160b59f567cc631970e4d69cdae8d52f75028b79",
+  "package_id": "com.edenpractical.comms",
+  "version_code": 10142,
+  "version_name": "0.2.12-internal-10142",
+  "certificate_sha256": "dad2159585f8bc804c47de056bf8a2c2f546ad25893cb64e0448eb0cf8676d06",
+  "apk_sha256": "21837e2e48b0f27086c54a967c0faa56012522b87b9091f7524fc8290c34295f",
+  "artifact_url": "https://github.com/EdenP-Development/Eden-Comms/actions/runs/46732232802/artifacts/15534821099",
+  "artifact_zip_size_bytes": 16839774,
+  "artifact_zip_sha256": "8f935d9d107c1b7b244d3769a1a7de672e4ee09ced514f588e9c1eec773cccc3",
+  "artifact_expires_utc": "2026-12-08T19:59:28Z",
+  "proposed_upgrade_predecessor": 10135,
+  "previous_receipt": "internal-10135-receipt.json",
+  "tests": [
+    {
+      "scope": "Exact source Android CI",
+      "result": "passed",
+      "run": 46732232665
+    },
+    {
+      "scope": "Protected signing, identity and static inventory",
+      "result": "passed",
+      "run": 46732232802,
+      "job": 142946442843,
+      "python_tests": 459
+    },
+    {
+      "scope": "Original ZIP SHA-256 and CRC plus embedded APK SHA-256",
+      "result": "passed",
+      "method": "Python hashlib.file_digest, zipfile.testzip returned None, hashlib.sha256 of sole APK member; executed 2026-12-01"
+    },
+    {
+      "scope": "Private Drive archive metadata size and unshared status",
+      "result": "passed"
+    },
+    {
+      "scope": "Separate same-source Preview visual suite",
+      "result": "passed",
+      "run": 46732232787,
+      "job": 142948072473,
+      "screens_captured": 40,
+      "artifact_id": 15534012363
+    },
+    {
+      "scope": "Separate same-source Preview preference recovery",
+      "result": "passed",
+      "run": 46732232787,
+      "job": 142948073575
+    }
+  ],
+  "evidence_scope": "Original APK and archive hashes independently computed, matched CI metadata. Drive restored bytes and independent SDK signature not checked. Preview evidence not exact signed APK; full-resolution 200% privacy screenshot shows left title clipping. PR #306 proposes bounded disclosure corner radius. Exact signed 10135 remains earlier verified baseline. No device upgrade or public release authorization.",
+  "physical_install_over_verified": false,
+  "physical_cases_passed": 0,
+  "owner_approved": false,
+  "publication_status": "not_published"
+}

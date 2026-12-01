@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CutCornerShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import com.edenpractical.comms.appearance.supportingAccent
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ButtonDefaults
@@ -90,6 +91,8 @@ internal fun FieldDisclosureCard(
         Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)) {
             TextButton(
+                // A tall multiline button must not use a height-relative pill clip.
+                shape = RoundedCornerShape(6.dp),
                 onClick = { expanded = !expanded },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                     .semantics { stateDescription = if (expanded) "Expanded" else "Collapsed" }

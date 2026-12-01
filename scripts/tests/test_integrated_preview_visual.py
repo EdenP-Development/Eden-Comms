@@ -117,6 +117,15 @@ class IntegratedPreviewVisual(unittest.TestCase):
         self.assertIn("enabled = enabled", card)
         self.assertIn("onClick = onAction", card)
 
+    def test_multiline_disclosure_uses_bounded_corner_radius(self):
+        source = (APP.parent / "ui/FieldDisclosures.kt").read_text()
+        card = source.split("internal fun FieldDisclosureCard(", 1)[1]
+        self.assertIn("shape = RoundedCornerShape(6.dp)", card)
+        self.assertIn("heightIn(min = 48.dp)", card)
+        self.assertIn('stateDescription = if (expanded) "Expanded" else "Collapsed"', card)
+        self.assertIn("onClick = { expanded = !expanded }", card)
+        self.assertIn("Text(fullText,", card)
+
     def test_appearance_matrix_uses_public_controls(self):
         s = DRIVER.read_text()
         for token in ('("EPS Signature", "eps"), ("Field Green", "field")',
