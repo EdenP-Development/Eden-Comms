@@ -339,7 +339,21 @@ def run(apk, output):
     adb("install", "-r", str(apk), timeout=90)
     try:
         configure()
-        launch()
+        try:
+            launch()
+        except AssertionError:
+            # Preserve a disconnected emulator failure screenshot separately
+            # from successful scenes. Never count this as visual acceptance.
+            png = adb("exec-out", "screencap", "-p", binary=True, timeout=30)
+            if png.startswith(PNG):
+                (output / "diagnostic-startup.png").write_bytes(png)
+            report["startup_failure"] = {
+                "package_process_present": bool(adb("shell", "pidof", PACKAGE).strip()),
+                "app_window_present": any(
+                    n.attrib.get("package") == PACKAGE for n in dump_ui().iter("node")
+                ),
+            }
+            raise
         report["screens"].append(capture(output, "01-home", ["CONNECT NEARBY"]))
         tap("CONNECT NEARBY")
         # The actual app first asks for Same Wi-Fi, Bluetooth or Wi-Fi

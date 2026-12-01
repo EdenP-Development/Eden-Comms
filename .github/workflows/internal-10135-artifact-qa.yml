@@ -1,4 +1,4 @@
-name: EC-I15E exact internal 10135 artifact QA
+name: EC-I15I exact internal 10135 artifact QA with startup diagnostics
 # One bounded acceptance run on the existing signed artifact, not a new signer.
 on:
   push:
