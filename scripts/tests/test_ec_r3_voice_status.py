@@ -21,6 +21,14 @@ class VoiceStatus(unittest.TestCase):
         self.assertIn("owner.awaitingFloor", panel)
         self.assertIn("MIC OFF", panel)
         self.assertIn("READY TO REQUEST TALK", panel)
+        self.assertIn("WAITING FOR YOUR TURN • MIC OFF", panel)
+        self.assertIn("If it disconnects, pair again.", panel)
+        self.assertIn("Waiting for your turn. Microphone is OFF.", owner)
+        self.assertIn("Your mic remained OFF.", owner)
+        self.assertIn("Speaker playback started for incoming test audio.", owner)
+        self.assertIn("Playback on the other phone is not confirmed.", owner)
+        self.assertIn("No proof the other person heard the audio.", owner)
+        self.assertNotIn("Other phone is speaking. Talk floor denied", owner)
 
 if __name__ == "__main__":
     unittest.main()

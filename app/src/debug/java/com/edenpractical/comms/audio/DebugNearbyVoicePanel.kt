@@ -73,10 +73,10 @@ internal fun DebugNearbyVoicePanel(owner: DebugNearbyVoiceOwner) {
         Text(
             when {
                 owner.capturing -> "TRANSMITTING • LIVE TEST AUDIO"
-                owner.awaitingFloor -> "WAITING FOR RADIO CHANNEL • MIC OFF"
+                owner.awaitingFloor -> "WAITING FOR YOUR TURN • MIC OFF"
                 owner.finalizing -> "STOPPING TRANSMISSION…"
                 !micAllowed -> "MICROPHONE PERMISSION NEEDED"
-                else -> "READY TO REQUEST TALK • TEST CONNECTION"
+                else -> "READY TO REQUEST TALK • HOLD BUTTON"
             },
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             style = MaterialTheme.typography.labelLarge
@@ -86,7 +86,7 @@ internal fun DebugNearbyVoicePanel(owner: DebugNearbyVoiceOwner) {
                 onClick = { permission.launch(Manifest.permission.RECORD_AUDIO) },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
             ) { Text("ALLOW MICROPHONE FOR THIS TEST") }
-            Text("The Android permission prompt may interrupt this test link.",
+            Text("The Android permission prompt may interrupt this test link. If it disconnects, pair again.",
                 style = MaterialTheme.typography.bodySmall)
         } else {
             DebugHoldToTalkControl(
