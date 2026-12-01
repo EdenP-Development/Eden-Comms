@@ -256,9 +256,10 @@ internal fun DebugConversationPanel(
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
-                                        if (writtenHere && entry.id in peerAckIds) {
+                                        if (writtenHere) {
                                             Text(
-                                                DebugConversationUiCopy.peerAppAckLabel,
+                                                if (entry.id in peerAckIds) DebugConversationUiCopy.peerAppAckLabel
+                                                else DebugConversationUiCopy.awaitingAckLabel,
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
@@ -325,7 +326,7 @@ internal fun DebugConversationPanel(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             FieldHelp(
-                question = "What does written to test link mean?",
+                question = "What does sent from this phone mean?",
                 answer = "The test link reported that this phone wrote the " +
                     "message to its local encrypted connection. This is NOT " +
                     "proof that the other phone received, displayed or read it. " +
