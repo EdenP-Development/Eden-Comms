@@ -6,6 +6,17 @@ security. [Continue here](../CONTINUE_HERE.md) ·
 [Current handoff](CURRENT_HANDOFF.md) ·
 [Work log](WORK_LOG.md).
 
+## EC-I12 — staged execution priorities (2026-12-01 UTC)
+
+Automated 38/38 Android acceptance is recorded in [the execution receipt](evidence/encrypted-authorization-replay-run-46538001442.json); the physical matrix remains 0/54. Use the existing matrix rather than a new duplicate worksheet. Before scheduling the two-phone session, verify current availability of the exact recommended internal candidate and its predecessor, custody, APK digest/package/signer and eligibility for an in-place update. Do not assume expiring Actions links still work; if unavailable, recover the exact verified archive or nominate a replacement with a new receipt and applicable regression evidence. No new download request yet.
+
+1. Start with same-Wi-Fi and C01–C07 (permissions, fresh QR, independent approvals, text). Stop on any unauthorized admission or identity failure.
+2. Continue C08–C12 (audible PTT in both directions, competing floor requests, cancellation and interruptions). Stop if capture or transmission persists unexpectedly. Synthetic PCM and ordered counters are not audible proof.
+3. Complete C13–C18 and associated addenda (retention, lifecycle, accessibility, cleanup and redacted summaries); repeat C01–C18 for Bluetooth Classic and Wi-Fi Direct. No shared-router requirement for the direct methods. Record individual outcomes; partial progress is not full acceptance.
+4. Fix actual defects on focused branches, rerun affected checks on the replacement build, and retain independent security review and release gates. If a phone/permission/candidate is unavailable, record BLOCKED or NOT RUN rather than invent a pass.
+
+Use harmless synthetic content and existing debug-only controls. Do not activate production paths or use the app for emergencies. See [independent review brief](INDEPENDENT_SECURITY_REVIEW_BRIEF.md) for the separate security workstream.
+
 ## Candidate and installation preflight (November 27, EC-I04D)
 
 Recommended controlled QA candidate: [internal 10062](https://github.com/EdenP-Development/Eden-Comms/actions/runs/45960616086/artifacts/15180672752), source 39aef129c993810834528c7008c3efa3348a18f6, package com.edenpractical.comms, version 0.2.12-internal-10062, APK SHA-256 b4482626502aef44856ba0a48a15d519999ec5bcfc8152204a207a16a232e0fa. See [receipt](evidence/internal-10062-receipt.json). Original archive bytes recovered and hash matched; independent SDK signature and actual device upgrade pending. Preview is separate.
