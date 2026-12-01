@@ -51,7 +51,7 @@ class ChatFirstUiContractTests(unittest.TestCase):
         copy = (ROOT / "app/src/main/java/com/edenpractical/comms/pairing/DebugConversationUiCopy.kt").read_text()
         self.assertIn('"Other phone"', copy)
         self.assertIn('"Received on this phone"', copy)
-        self.assertIn('"Written to test link"', copy)
+        self.assertIn('"Sent from this phone"', copy)
         self.assertIn("DebugConversationUiCopy.observation(entry.direction)", self.panel)
         self.assertNotIn("rememberSaveable", self.panel)
         self.assertNotIn("SharedPreferences", self.panel)
