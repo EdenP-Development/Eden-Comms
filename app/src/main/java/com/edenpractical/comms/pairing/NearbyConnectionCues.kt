@@ -8,6 +8,18 @@ package com.edenpractical.comms.pairing
 internal object NearbyConnectionCues {
     data class Cue(val phase: String, val heading: String, val next: String)
 
+    data class ApprovalLabels(val local: String, val peer: String)
+
+    fun approvalLabels(localObserved: Boolean, peerObserved: Boolean,
+                       sending: Boolean): ApprovalLabels = ApprovalLabels(
+        local = when {
+            localObserved -> "Sent from this phone"
+            sending -> "Sending…"
+            else -> "Not yet sent"
+        },
+        peer = if (peerObserved) "Received on this phone" else "Waiting"
+    )
+
     fun forStage(
         stage: String,
         localApprovalObserved: Boolean = false,
