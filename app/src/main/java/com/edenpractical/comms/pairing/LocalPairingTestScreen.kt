@@ -298,7 +298,7 @@ internal fun LocalPairingTestScreen(
         }
         talking = true
         voiceFinalizing = false
-        voiceNote = "Transmitting live test frames while held • max 3 seconds"
+        voiceNote = "Sending live test audio while held • max 3 seconds"
         return true
 
     }
@@ -322,11 +322,11 @@ internal fun LocalPairingTestScreen(
                 beginLiveCaptureWithFloor(session)
             LanDemoSession.FloorRequestResult.PENDING -> {
                 pendingFloorMode = "hold"
-                voiceNote = "Requesting talk channel… Microphone is still OFF."
+                voiceNote = "Waiting for your turn. Microphone is OFF."
                 true
             }
             LanDemoSession.FloorRequestResult.BUSY -> {
-                voiceNote = "Talk channel busy. Wait for the other phone to finish."
+                voiceNote = "Talk channel busy. Wait and try again."
                 false
             }
             LanDemoSession.FloorRequestResult.AWAITING_APPROVAL -> {
@@ -474,7 +474,7 @@ internal fun LocalPairingTestScreen(
                 beginTapCaptureWithFloor(session)
             LanDemoSession.FloorRequestResult.PENDING -> {
                 pendingFloorMode = "tap"
-                voiceNote = "Requesting talk channel… Microphone is still OFF."
+                voiceNote = "Waiting for your turn. Microphone is OFF."
                 true
             }
             LanDemoSession.FloorRequestResult.BUSY -> {
@@ -1092,7 +1092,7 @@ internal fun LocalPairingTestScreen(
                         LanDemoSession.Phase.VOICE_FLOOR_DENIED -> {
                             if (stage == "demo" && pendingFloorMode != null) {
                                 pendingFloorMode = null
-                                voiceNote = "Other phone has the channel. Try again after it finishes."
+                                voiceNote = "Talk channel busy. Your microphone stayed off. Try again."
                             }
                         }
                         LanDemoSession.Phase.VOICE_STARTED -> {
@@ -1842,7 +1842,7 @@ internal fun LocalPairingTestScreen(
                             when {
                                 privacyHidden -> "VOICE MUTED ON THIS PHONE"
                                 peerTalking -> "RECEIVING • OTHER PHONE IS TALKING"
-                                pendingFloorMode != null -> "WAITING FOR RADIO CHANNEL • MIC OFF"
+                                pendingFloorMode != null -> "WAITING FOR YOUR TURN • MIC OFF"
                                 talking && liveVoiceHandle != null -> "TRANSMITTING • LIVE TEST AUDIO"
                                 talking -> "RECORDING • TAP MODE"
                                 voiceFinalizing -> "STOPPING TRANSMISSION…"
@@ -1863,7 +1863,7 @@ internal fun LocalPairingTestScreen(
                                 onClick = { micPermission.launch(Manifest.permission.RECORD_AUDIO) },
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                             ) { Text("ALLOW MICROPHONE FOR THIS TEST") }
-                            Text("The Android permission prompt may interrupt this test link.",
+                            Text("The Android permission prompt may interrupt this test link. If it disconnects, pair again.",
                                 style = MaterialTheme.typography.bodySmall)
                         }
                         DebugHoldToTalkControl(
