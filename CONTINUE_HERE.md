@@ -1,5 +1,9 @@
 # Continue Eden Comms
 
+## EC-I12 — automated acceptance consolidation (2026-12-01 UTC)
+
+Evidence PR #291 merged b0b1cad64ff91441c0b14e5dfb48e14ef7b9d8ef after CI 46542801012. Exact tested source 30cee6e81cf8713bf5b1ad15056e0df90b8248a6, instrumentation 46538001442 job 142268956803 all 38 distinct PASS, Android CI and internal signing successful. See [receipt](docs/evidence/encrypted-authorization-replay-run-46538001442.json), [review brief](docs/INDEPENDENT_SECURITY_REVIEW_BRIEF.md) and [physical matrix](docs/TWO_PHONE_ACCEPTANCE_MATRIX.md). Next verify exact candidate availability/custody and runtime integration gaps before requesting owner physical QA; target existing matrix in stages. Internal 10062 remains recommended subject to availability/preflight; 0/54 physical, independent security review and archive inspection outstanding. NO-SHIP. No runtime changes in EC-I12 consolidation. If client routing becomes restricted consult [hub PORT-20B](https://github.com/EdenP-Development/Eden-Development-Standards).
+
 ## EC-I08C automatic harness trigger and Beta 1 baseline reconciliation
 
 PR #247 merged 4ab43994b551247f61a3598cbab2e85005a398f3; CI #670 passed, exact main Android #671 and signing #76 passed. No instrumentation run triggered because the workflow paths omitted scripts/emulator_identity_qa.py. Add harness and its regression test to main-only path filters. Reconcile BETA_1_RELEASE_AUTHORIZATION.md to recommended 10062/10059 and isolated Preview acceptance evidence without changing NO-SHIP gates. Actual Keystore tests still NOT RUN; physical 0/54; owner custody and independent security pending.
