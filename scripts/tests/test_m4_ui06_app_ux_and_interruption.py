@@ -18,7 +18,7 @@ class M4Ui06Audit(unittest.TestCase):
         self.assertLess(PANEL.index('onClick = onSend'),
                         PANEL.index('DebugConversationUiCopy.counts('))
         self.assertLess(PANEL.index('onClick = onSend'),
-                        PANEL.index('What does written to test link mean?'))
+                        PANEL.index('What does sent from this phone mean?'))
         self.assertIn('Not a delivery or read receipt.', PANEL)
         self.assertIn('if (hidden) {', PANEL)
         self.assertIn('enabled = DebugTextDraftPolicy.maySend(draft)', PANEL)
