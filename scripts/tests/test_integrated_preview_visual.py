@@ -105,6 +105,18 @@ class IntegratedPreviewVisual(unittest.TestCase):
         self.assertIn('capture_chooser_guidance(output, report, "compact")', s)
         self.assertIn('capture_chooser_guidance(output, report, "large-font")', s)
 
+    def test_method_card_status_adapts_without_removing_test_only_cue(self):
+        app = APP.read_text()
+        card = app.split("private fun NearbyMethodCard(", 1)[1].split("private fun PushToTalkScreen(", 1)[0]
+        self.assertIn("LocalDensity.current.fontScale", card)
+        self.assertIn("fontScale >= 1.3f || maxWidth < 280.dp", card)
+        self.assertIn("if (!stackStatus) NearbyMethodStatus(enabled)", card)
+        self.assertIn("if (stackStatus) NearbyMethodStatus(enabled)", card)
+        self.assertIn('if (enabled) "TEST ONLY" else "UNAVAILABLE"', card)
+        self.assertIn("method.setupHint", card)
+        self.assertIn("enabled = enabled", card)
+        self.assertIn("onClick = onAction", card)
+
     def test_appearance_matrix_uses_public_controls(self):
         s = DRIVER.read_text()
         for token in ('("EPS Signature", "eps"), ("Field Green", "field")',
