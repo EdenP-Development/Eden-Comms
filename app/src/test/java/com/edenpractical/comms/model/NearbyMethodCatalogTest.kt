@@ -51,6 +51,22 @@ class NearbyMethodCatalogTest {
         assertFalse(ReleaseCapabilities.CAN_TRANSMIT_VOICE)
     }
 
+    @Test fun setupHintsDescribeDistinctPrerequisitesWithoutGrantingAuthority() {
+        val lan = NearbyMethodCatalog.current(ConnectionMethod.LAN)
+        val bluetooth = NearbyMethodCatalog.current(ConnectionMethod.BLUETOOTH)
+        val direct = NearbyMethodCatalog.current(ConnectionMethod.WIFI_DIRECT)
+        assertTrue(lan.setupHint.contains("same Wi-Fi"))
+        assertTrue(lan.setupHint.contains("guest networks"))
+        assertTrue(bluetooth.setupHint.contains("Bluetooth on both phones"))
+        assertTrue(bluetooth.setupHint.contains("when asked"))
+        assertTrue(direct.setupHint.contains("Host"))
+        assertTrue(direct.setupHint.contains("Join"))
+        assertEquals(3, NearbyMethodCatalog.methods.map { it.setupHint }.distinct().size)
+        for (method in NearbyMethodCatalog.methods) {
+            assertFalse(NearbyMethodCatalog.isDebugEntry(method.id, debuggable = false))
+        }
+    }
+
     @Test fun methodSelectionDoesNotPretendRadioProofOrGrantApprovals() {
         val lan = NearbyMethodCatalog.current(ConnectionMethod.LAN)
         assertTrue(lan.description.contains("Internet is not needed"))

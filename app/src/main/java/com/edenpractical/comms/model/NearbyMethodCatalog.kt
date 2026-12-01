@@ -21,7 +21,8 @@ internal object NearbyMethodCatalog {
         val description: String,
         val availability: Availability,
         val requirements: String,
-        val futureDiscovery: String
+        val futureDiscovery: String,
+        val setupHint: String
     )
 
     val methods: List<Method> = listOf(
@@ -31,7 +32,8 @@ internal object NearbyMethodCatalog {
             description = "Both phones use the same nearby Wi-Fi. Internet is not needed.",
             availability = Availability.DEBUG_TEST_ONLY,
             requirements = "Two QR scans, pinned TLS and both people's approvals.",
-            futureDiscovery = "Currently uses in-person QR codes, not automatic device search."
+            futureDiscovery = "Currently uses in-person QR codes, not automatic device search.",
+            setupHint = "Connect both phones to the same Wi-Fi first. Avoid guest networks."
         ),
         Method(
             id = ConnectionMethod.BLUETOOTH,
@@ -39,7 +41,8 @@ internal object NearbyMethodCatalog {
             description = "Nearby phone-to-phone test; no shared Wi-Fi router needed.",
             availability = Availability.DEBUG_TEST_ONLY,
             requirements = "Bluetooth permissions, fresh QR identity checks, TLS and both approvals.",
-            futureDiscovery = "Only an opt-in foreground Bluetooth Classic debug session can test text and live voice. No production discovery."
+            futureDiscovery = "Only an opt-in foreground Bluetooth Classic debug session can test text and live voice. No production discovery.",
+            setupHint = "Turn on Bluetooth on both phones. Allow nearby-device access when asked."
         ),
         Method(
             id = ConnectionMethod.WIFI_DIRECT,
@@ -47,7 +50,8 @@ internal object NearbyMethodCatalog {
             description = "Direct Wi-Fi test without a shared router; both phones stay nearby.",
             availability = Availability.DEBUG_TEST_ONLY,
             requirements = "Device capability and permission preflight, host/join, fresh QR, TLS and both approvals.",
-            futureDiscovery = "Only a temporary foreground Wi-Fi Direct debug group and authenticated test chat exist. Not production discovery."
+            futureDiscovery = "Only a temporary foreground Wi-Fi Direct debug group and authenticated test chat exist. Not production discovery.",
+            setupHint = "Check support on both phones, then choose Host on one and Join on the other."
         )
     )
 
