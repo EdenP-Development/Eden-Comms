@@ -26,7 +26,7 @@ class M4Ui04ConversationContract(unittest.TestCase):
         ):
             if fragment != "material":
                 self.assertIn(fragment, self.panel, fragment)
-        self.assertIn('"Written to test link"', self.copy)
+        self.assertIn('"Sent from this phone"', self.copy)
         self.assertIn('"Received on this phone"', self.copy)
         self.assertIn('"You"', self.copy)
         self.assertIn('"Other phone"', self.copy)
