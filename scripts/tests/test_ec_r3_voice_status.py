@@ -6,7 +6,11 @@ ROOT = Path(__file__).resolve().parents[2] / "app/src"
 class VoiceStatus(unittest.TestCase):
     def test_lan_permission_and_tap_recording(self):
         s = (ROOT / "main/java/com/edenpractical/comms/pairing/LocalPairingTestScreen.kt").read_text()
-        for marker in ("micAllowed = granted", "ALLOW MICROPHONE FOR THIS TEST",
+        for marker in ("WAITING FOR YOUR TURN • MIC OFF",
+                       "Waiting for your turn. Microphone is OFF.",
+                       "Talk channel busy. Your microphone stayed off. Try again.",
+                       "If it disconnects, pair again.",
+                       "micAllowed = granted", "ALLOW MICROPHONE FOR THIS TEST",
                        "enabled = micAllowed && !voiceFinalizing",
                        'talking && liveVoiceHandle != null -> "TRANSMITTING',
                        'talking -> "RECORDING', "The Android permission prompt may interrupt"):

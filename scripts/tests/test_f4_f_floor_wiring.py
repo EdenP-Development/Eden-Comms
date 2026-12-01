@@ -55,7 +55,7 @@ class LiveFloorWiringContract(unittest.TestCase):
             "beginLiveCaptureWithFloor(active)",
             "beginTapCaptureWithFloor(active)",
             "probe?.cancelUnstartedVoiceFloor()",
-            "WAITING FOR RADIO CHANNEL • MIC OFF",
+            "WAITING FOR YOUR TURN • MIC OFF",
             "voiceAudio.startLiveCapture(",
             "voiceAudio.startCapture(",
             "live.sendVoiceBurst(clip)",
