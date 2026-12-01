@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "app": "Eden Comms",
+  "channel": "original-package internal QA (debug, private signer)",
+  "source_commit": "9766a282f4c1cbfc6b70c252f1139b653997999f",
+  "package_id": "com.edenpractical.comms",
+  "version_code": 10135,
+  "version_name": "0.2.12-internal-10135",
+  "certificate_sha256": "dad2159585f8bc804c47de056bf8a2c2f546ad25893cb64e0448eb0cf8676d06",
+  "apk_sha256": "2e476aa93f7020fb1f8d3de113a65914fc0dad4348ada84e418dfa194a5a361c",
+  "artifact_url": "https://github.com/EdenP-Development/Eden-Comms/actions/runs/46589450542/artifacts/15457864869",
+  "artifact_zip_size_bytes": 16837580,
+  "artifact_zip_sha256": "586e4fee1770e881a70fe93676659b140fd5070e394219d3855562c30fdcb1e2",
+  "artifact_expires_utc": "2026-12-08T06:20:25Z",
+  "proposed_upgrade_predecessor": 10119,
+  "previous_receipt": "internal-10119-receipt.json",
+  "tests": [
+    {
+      "scope": "Exact source Android checks",
+      "result": "passed",
+      "run": 46589450516
+    },
+    {
+      "scope": "Private signing, package/certificate and static launch inventory",
+      "result": "passed",
+      "run": 46589450542,
+      "job": 142443377547,
+      "python_tests": 457
+    },
+    {
+      "scope": "Independent local original ZIP SHA-256, CRC and single embedded APK SHA-256",
+      "result": "passed"
+    },
+    {
+      "scope": "Private Drive upload metadata size and unshared status",
+      "result": "passed"
+    },
+    {
+      "scope": "Latest-source visual and instrumentation acceptance",
+      "result": "pending"
+    }
+  ],
+  "evidence_scope": "Original archive independently hashed in local container using Python hashlib.file_digest and zipfile.testzip (None); one embedded APK hash matched. Private Drive upload metadata matched size; restored Drive bytes not independently checked. SDK signature independent of signing job and actual installation continuity not verified. Earlier 40-screen Preview run at d69b8916606553d1b93073f3aa9911115270833d does not qualify this source. Signed successor pending qualification; 10119 remains prior controlled QA baseline.",
+  "physical_install_over_verified": false,
+  "physical_cases_passed": 0,
+  "owner_approved": false,
+  "publication_status": "not_published"
+}
