@@ -61,9 +61,28 @@
       "artifact_id": 15499045289,
       "artifact_zip_sha256": "15cee459c7f7c6697d1b66e714a9d368558ea1a7732015feacbb64e87d2fb972",
       "artifact_zip_size_bytes": 1565332
+    },
+    {
+      "scope": "Exact signed 10135 disconnected emulator visual suite",
+      "result": "passed",
+      "run": 46692349745,
+      "job": 142802880399,
+      "screens_captured": 40,
+      "artifact_id": 15513475998,
+      "artifact_zip_sha256": "3c19a48c4eca4d55d1cbcaf983e95dda660945a13f29ca3bc36ae47feff6c4f5",
+      "artifact_zip_size_bytes": 5929674,
+      "independent_zip_sha256_crc": "passed",
+      "contact_sheet_review": "All 40 captures reviewed at reduced scale. Normal layouts coherent; compact and landscape scroll; enlarged font method headers excessively narrow, privacy capture partly clipped/obscured. Automated pass does not imply flawless visual accessibility."
+    },
+    {
+      "scope": "Separate Preview preference recovery latest run",
+      "result": "failed",
+      "run": 46692349649,
+      "job": 142804584066,
+      "failure": "Home label absent, application window absent despite launch status ok; separate visual job passed. Prior preference recovery run passed. Intermittent startup root cause unresolved."
     }
   ],
-  "evidence_scope": "On Dec 1 local container hashlib/zipfile verified five recovery archives, four embedded APK hashes and the new independent QA evidence ZIP against recorded SHA-256 and CRC. Prior claims of fresh Drive restored-byte verification are not supported by retained execution logs; restoration provenance remains unverified, though local bytes match. Independent SDK signature and identity verification passed on exact 10135; visual run failed after eight captures, not yet accepted. PR #303 corrects suspected harness scroll issue. Instrumentation, actual installation continuity, physical and independent security acceptance remain pending. 10119 remains prior controlled QA baseline.",
+  "evidence_scope": "Exact signed 10135 independent SDK and disconnected automated visual suite passed; original APK source 9766a28, revised harness f78a7f7. Successful evidence archive independently hashed and CRC checked, 40 screenshots reviewed as contact sheets. Prior visual failures and latest separate Preview startup failure remain relevant to reliability. Drive restoration provenance not established. Instrumentation, actual installation continuity, physical and independent security acceptance remain pending. 10119 prior baseline; 10135 proposed successor.",
   "physical_install_over_verified": false,
   "physical_cases_passed": 0,
   "owner_approved": false,
