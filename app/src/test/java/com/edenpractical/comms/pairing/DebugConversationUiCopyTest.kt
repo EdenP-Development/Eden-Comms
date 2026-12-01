@@ -12,9 +12,15 @@ class DebugConversationUiCopyTest {
     @Test fun outgoingIsOnlyLocalWriteAndNeverAReceipt() {
         val outgoing = DebugTextTranscript.Direction.WRITTEN_TO_TLS
         assertEquals("You", ui.participant(outgoing))
-        assertEquals("Written to test link", ui.observation(outgoing))
+        assertEquals("Sent from this phone", ui.observation(outgoing))
         assertFalse(ui.observation(outgoing).contains("delivered", ignoreCase = true))
         assertFalse(ui.observation(outgoing).contains("read", ignoreCase = true))
+    }
+
+    @Test fun receiptAndQueueLabelsRemainDistinctFromLocalWrite() {
+        assertEquals("No receipt confirmation yet", ui.awaitingAckLabel)
+        assertEquals("Waiting to send • not yet sent", ui.queuedLabel)
+        assertEquals("Other app confirmed receipt • not a read receipt", ui.peerAppAckLabel)
     }
 
     @Test fun incomingIsOnlyObservedOnThisPhone() {

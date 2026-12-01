@@ -69,12 +69,12 @@ class M6ETextComposerAckRecovery(unittest.TestCase):
     def test_queue_written_peer_ack_are_distinct(self):
         for phrase in (
             "Received on this phone",
-            "Written to encrypted test link here",
-            "no peer-app ACK observed",
-            "Other app returned ACK",
+            "Sent from this phone",
+            "No receipt confirmation yet",
+            "Other app confirmed receipt",
             "not a read receipt",
-            "Queued on this phone for encrypted sending",
-            "Not yet a write or delivery receipt",
+            "Waiting to send",
+            "not yet sent",
             "Not queued. Draft kept.",
         ):
             self.assertIn(phrase, self.ui_copy, phrase)

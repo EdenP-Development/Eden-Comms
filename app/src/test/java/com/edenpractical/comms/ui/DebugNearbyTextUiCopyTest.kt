@@ -16,11 +16,11 @@ class DebugNearbyTextUiCopyTest {
             DebugNearbyTextUiCopy.lineStatus(outgoing = false, acknowledged = true)
         )
         assertEquals(
-            "Written to encrypted test link here — no peer-app ACK observed",
+            "Sent from this phone • No receipt confirmation yet",
             DebugNearbyTextUiCopy.lineStatus(outgoing = true, acknowledged = false)
         )
         assertEquals(
-            "Other app returned ACK — not a read receipt",
+            "Other app confirmed receipt • not a read receipt",
             DebugNearbyTextUiCopy.lineStatus(outgoing = true, acknowledged = true)
         )
     }
@@ -28,8 +28,8 @@ class DebugNearbyTextUiCopyTest {
     @Test fun queueResultDoesNotPretendThePeerHasReceivedOrReadAnything() {
         val queued = DebugNearbyTextUiCopy.queueFeedback(true)
         val refused = DebugNearbyTextUiCopy.queueFeedback(false)
-        assertTrue(queued.contains("Queued on this phone"))
-        assertTrue(queued.contains("Not yet a write or delivery receipt"))
+        assertTrue(queued.contains("Waiting to send"))
+        assertTrue(queued.contains("not yet sent"))
         assertTrue(refused.contains("Not queued"))
         assertTrue(refused.contains("Draft kept"))
         assertFalse(queued.contains("delivered", ignoreCase = true))

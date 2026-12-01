@@ -6,7 +6,9 @@ package com.edenpractical.comms.pairing
  * become a remote delivery/read claim or production messaging authority.
  */
 internal object DebugConversationUiCopy {
-    const val peerAppAckLabel = "Other app returned test ACK • not read"
+    const val peerAppAckLabel = "Other app confirmed receipt • not a read receipt"
+    const val awaitingAckLabel = "No receipt confirmation yet"
+    const val queuedLabel = "Waiting to send • not yet sent"
     fun participant(direction: DebugTextTranscript.Direction): String =
         when (direction) {
             DebugTextTranscript.Direction.WRITTEN_TO_TLS -> "You"
@@ -15,7 +17,7 @@ internal object DebugConversationUiCopy {
 
     fun observation(direction: DebugTextTranscript.Direction): String =
         when (direction) {
-            DebugTextTranscript.Direction.WRITTEN_TO_TLS -> "Written to test link"
+            DebugTextTranscript.Direction.WRITTEN_TO_TLS -> "Sent from this phone"
             DebugTextTranscript.Direction.RECEIVED_HERE -> "Received on this phone"
         }
 

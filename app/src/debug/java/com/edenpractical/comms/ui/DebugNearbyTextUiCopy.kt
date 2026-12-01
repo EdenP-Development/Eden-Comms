@@ -18,13 +18,13 @@ internal object DebugNearbyTextUiCopy {
 
     fun lineStatus(outgoing: Boolean, acknowledged: Boolean): String = when {
         !outgoing -> "Received on this phone"
-        acknowledged -> "Other app returned ACK — not a read receipt"
-        else -> "Written to encrypted test link here — no peer-app ACK observed"
+        acknowledged -> "Other app confirmed receipt • not a read receipt"
+        else -> "Sent from this phone • No receipt confirmation yet"
     }
 
     fun queueFeedback(accepted: Boolean): String =
         if (accepted) {
-            "Queued on this phone for encrypted sending. Not yet a write or delivery receipt."
+            "Waiting to send • not yet sent"
         } else {
             "Not queued. Draft kept. Check the connection or try again."
         }

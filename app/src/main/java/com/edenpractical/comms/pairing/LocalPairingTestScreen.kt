@@ -1798,12 +1798,12 @@ internal fun LocalPairingTestScreen(
                             when (probe?.sendDebugText(textDraft)) {
                                 LanDemoSession.TextSendResult.QUEUED -> {
                                     textDraft = ""
-                                    status = "Test text queued. A local TLS write is not delivery."
+                                    status = DebugConversationUiCopy.queuedLabel
                                 }
                                 LanDemoSession.TextSendResult.INVALID_TEXT ->
                                     status = "Use a short test message without invalid characters."
                                 LanDemoSession.TextSendResult.BUSY ->
-                                    status = "Busy sending. Please try again."
+                                    status = "Sending another message. Your draft is kept; try again shortly."
                                 LanDemoSession.TextSendResult.AWAITING_APPROVAL ->
                                     status = "Both phones must approve and confirm this test."
                                 LanDemoSession.TextSendResult.NOT_CONNECTED, null ->
