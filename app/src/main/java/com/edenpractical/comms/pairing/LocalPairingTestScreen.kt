@@ -1647,15 +1647,17 @@ internal fun LocalPairingTestScreen(
                         approvalStage == DebugApprovalGate.State.LOCAL_ONLY
                     val peerObserved = qaPeerApprovalObserved ||
                         approvalStage == DebugApprovalGate.State.PEER_ONLY
+                    val approvalLabels = NearbyConnectionCues.approvalLabels(
+                        localObserved = localObserved,
+                        peerObserved = peerObserved,
+                        sending = approvalSending
+                    )
                     Text(
-                        "Your approval: " +
-                            if (localObserved) "Written to local TLS" else
-                                if (approvalSending) "Sending…" else "Not yet sent",
+                        "Your approval: " + approvalLabels.local,
                         style = MaterialTheme.typography.labelMedium
                     )
                     Text(
-                        "Other phone's approval: " +
-                            if (peerObserved) "Observed by this phone" else "Waiting",
+                        "Other phone's approval: " + approvalLabels.peer,
                         style = MaterialTheme.typography.labelMedium
                     )
                     if (localObserved && peerObserved) {

@@ -62,6 +62,22 @@ class NearbyConnectionCuesTest {
         assertEquals(none, impossible)
     }
 
+    @Test fun approvalLabelsNeverImplyPeerReceiptOfLocalApproval() {
+        for (local in listOf(false, true)) {
+            for (peer in listOf(false, true)) {
+                for (sending in listOf(false, true)) {
+                    val labels = cues.approvalLabels(local, peer, sending)
+                    assertEquals(
+                        if (local) "Sent from this phone" else if (sending) "Sending…" else "Not yet sent",
+                        labels.local
+                    )
+                    assertEquals(if (peer) "Received on this phone" else "Waiting", labels.peer)
+                    assertFalse(labels.local.contains("Received"))
+                }
+            }
+        }
+    }
+
     @Test fun onlyActualDemoStageShowsActiveTestChat() {
         val demo = requireNotNull(cues.forStage("demo"))
         assertEquals("TEST CONVERSATION • ACTIVE", demo.phase)
