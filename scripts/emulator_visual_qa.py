@@ -286,6 +286,20 @@ def capture(folder, name, required):
     return {"scene": name, "labels": required, **evidence}
 
 
+def capture_chooser_guidance(output, report, layout):
+    """Walk the disconnected chooser top-to-bottom without activating radios."""
+    for method, hint, action in (
+        ("lan", "Connect both phones to the same Wi-Fi first.", "USE SAME WI-FI"),
+        ("bluetooth", "Turn on Bluetooth on both phones.", "USE BLUETOOTH"),
+        ("wifi-direct", "Check support on both phones", "USE WI-FI DIRECT"),
+    ):
+        for kind, label in (("hint", hint), ("action", action)):
+            seek(label, scroll=True, timeout=35)
+            report["screens"].append(capture(
+                output, "18-chooser-" + layout + "-" + method + "-" + kind, [label]
+            ))
+
+
 def configure(size=None, density=None, font="1.0"):
     adb("shell", "wm", "size", "reset")
     adb("shell", "wm", "density", "reset")
@@ -362,6 +376,9 @@ def run(apk, output):
             launch()
             report["screens"].append(capture(output, "09-home-" + name, ["EDEN COMMS"]))
             if name == "large-font":
+                tap("CONNECT NEARBY", scroll=True)
+                capture_chooser_guidance(output, report, "large-font")
+                launch()
                 tap("Settings", scroll=True)
                 seek("Dark appearance", scroll=True)
                 report["screens"].append(capture(output, "16-settings-large-font", ["Dark appearance"]))
@@ -371,6 +388,9 @@ def run(apk, output):
                 tap("CONNECT NEARBY", scroll=True)
                 report["screens"].append(capture(output, "10-chooser-compact",
                                                  ["Choose how the phones connect"]))
+                capture_chooser_guidance(output, report, "compact")
+                launch()
+                tap("CONNECT NEARBY", scroll=True)
                 tap("USE SAME WI-FI", scroll=True)
                 seek("One phone shows a code", timeout=35)
                 report["screens"].append(capture(output, "11-idle-compact",

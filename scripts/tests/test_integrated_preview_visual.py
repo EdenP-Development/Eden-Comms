@@ -82,6 +82,29 @@ class IntegratedPreviewVisual(unittest.TestCase):
         ):
             self.assertNotIn(forbidden, s, forbidden)
 
+    def test_chooser_guidance_captures_all_methods_without_tapping(self):
+        from unittest.mock import patch
+        spec = importlib.util.spec_from_file_location("chooser_driver", DRIVER)
+        driver = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(driver)
+        for layout in ("compact", "large-font"):
+            report = {"screens": []}
+            with patch.object(driver, "seek") as seek, patch.object(
+                driver, "capture", side_effect=lambda folder, name, required:
+                {"scene": name, "labels": required}
+            ), patch.object(driver, "tap") as tap:
+                driver.capture_chooser_guidance(Path("."), report, layout)
+            tap.assert_not_called()
+            self.assertEqual(6, seek.call_count)
+            self.assertEqual(6, len(report["screens"]))
+            self.assertEqual(6, len({screen["scene"] for screen in report["screens"]}))
+            for label in ("USE SAME WI-FI", "USE BLUETOOTH", "USE WI-FI DIRECT"):
+                self.assertTrue(any(label in screen["labels"] for screen in report["screens"]))
+            self.assertTrue(all(call.kwargs.get("scroll") is True for call in seek.call_args_list))
+        s = DRIVER.read_text()
+        self.assertIn('capture_chooser_guidance(output, report, "compact")', s)
+        self.assertIn('capture_chooser_guidance(output, report, "large-font")', s)
+
     def test_appearance_matrix_uses_public_controls(self):
         s = DRIVER.read_text()
         for token in ('("EPS Signature", "eps"), ("Field Green", "field")',
