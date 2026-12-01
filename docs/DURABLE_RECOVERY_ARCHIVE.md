@@ -34,3 +34,15 @@ Seven exact original ZIPs downloaded through Actions; local SHA-256 compared to 
 | Visual 200039 (28 PNG) | 4542700 | 985c0a842672a2c6a9e6669ebefbaa87f6b2c3b06dc85b2487c1715bc5f15da1 |
 
 New artifact URLs/expiry and APK hashes in [10059 receipt](evidence/internal-10059-receipt.json). Preserve privately on two independent encrypted locations; rehash after transfer. Physical 0/54, qualitative visual review, source/branding restoration, independent security and release gates still open. No public distribution.
+
+## EC-I12C — Private Drive preservation (2026-12-01 UTC)
+
+Original Actions archives transferred to existing owner private QA folder, using the connector-returned file identifier after incompatible URL/object transfer attempts. Direct destination metadata readback verified all three exact byte sizes, correct parent and shared=false. Private destination identifiers intentionally omitted from public repository documentation.
+
+| Original artifact ID | Contents | Verified destination size (bytes) | Expected original ZIP SHA-256 |
+|---|---|---:|---|
+| 15178756017 | Internal 10059 predecessor | 16836584 | e112ba75b0dcf7b300c9631afc87b50334203d900bcbfcc2938d46bbc535ebb5 |
+| 15180672752 | Internal 10062 candidate | 16836909 | 8f09b0c4bcc05ae9d759e41f0052bce2de47729f9549a31610f2a64a5b7f1854 |
+| 15435725575 | 38-case instrumentation evidence | 960 | 96a338ab7215b115d96dfdf6a3558f30855cdf02f7f674c72d9e9ffaa778a49f |
+
+Destination SHA-256 readback, independent restore, second encrypted copy, Android SDK signature verification and owner signing custody remain outstanding. Upload and size match do not establish byte-identical restoration. No physical testing or release authorization; 0/54, NO-SHIP. Candidate 10062 remains recommended subject to preflight. Next inspect runtime integration gaps and verify exact restored bytes before installation.
