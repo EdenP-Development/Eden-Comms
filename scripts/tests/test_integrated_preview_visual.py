@@ -116,6 +116,17 @@ class IntegratedPreviewVisual(unittest.TestCase):
             self.assertIn(token, s)
         self.assertNotIn("run-as", s)
 
+    def test_visible_appearance_toggle_is_not_scrolled_away(self):
+        from unittest.mock import patch
+        spec = importlib.util.spec_from_file_location("appearance_driver", DRIVER)
+        driver = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(driver)
+        root = ET.fromstring('<hierarchy><node content-desc="Dark appearance" checkable="true" checked="true" bounds="[10,10][60,60]"/></hierarchy>')
+        with patch.object(driver, "seek"), patch.object(driver, "dump_ui", return_value=root), patch.object(driver, "swipe_up") as swipe, patch.object(driver, "adb") as adb:
+            driver.set_dark_appearance(True)
+            swipe.assert_not_called()
+            adb.assert_not_called()
+
     def test_appearance_switch_accepts_compose_semantics_not_widget_class(self):
         spec = importlib.util.spec_from_file_location("visual_driver", DRIVER)
         driver = importlib.util.module_from_spec(spec)
