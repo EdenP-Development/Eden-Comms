@@ -38,9 +38,14 @@
     {
       "scope": "Latest-source visual and instrumentation acceptance",
       "result": "pending"
+    },
+    {
+      "scope": "Private Drive raw restoration: local SHA-256, ZIP CRC and embedded APK SHA-256",
+      "result": "passed",
+      "size_bytes": 16837580
     }
   ],
-  "evidence_scope": "Original archive independently hashed in local container using Python hashlib.file_digest and zipfile.testzip (None); one embedded APK hash matched. Private Drive upload metadata matched size; restored Drive bytes not independently checked. SDK signature independent of signing job and actual installation continuity not verified. Earlier 40-screen Preview run at d69b8916606553d1b93073f3aa9911115270833d does not qualify this source. Signed successor pending qualification; 10119 remains prior controlled QA baseline.",
+  "evidence_scope": "Original local archives independently hashed and CRC checked on 2026-12-01; 10135 also freshly restored from private Drive and verified with Python hashlib and zipfile. Independent Android SDK signature check unavailable in current container; actual installation continuity and latest-source visual/instrumentation pending. Earlier 40-screen Preview run does not qualify this source. 10119 remains prior controlled QA baseline.",
   "physical_install_over_verified": false,
   "physical_cases_passed": 0,
   "owner_approved": false,
