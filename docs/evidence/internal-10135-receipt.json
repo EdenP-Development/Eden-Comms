@@ -40,12 +40,30 @@
       "result": "pending"
     },
     {
-      "scope": "Private Drive raw restoration: local SHA-256, ZIP CRC and embedded APK SHA-256",
+      "scope": "Independent exact signed APK Android SDK signature and identity audit",
       "result": "passed",
-      "size_bytes": 16837580
+      "run": 46665878292,
+      "job": 142707543209,
+      "signature_schemes_verified": [
+        "v2",
+        "v3"
+      ],
+      "certificate_sha256": "dad2159585f8bc804c47de056bf8a2c2f546ad25893cb64e0448eb0cf8676d06",
+      "apk_sha256": "2e476aa93f7020fb1f8d3de113a65914fc0dad4348ada84e418dfa194a5a361c"
+    },
+    {
+      "scope": "Exact signed APK disconnected emulator visual acceptance",
+      "result": "failed",
+      "run": 46665878292,
+      "job": 142707543209,
+      "screens_captured": 8,
+      "failure": "Expected one named checkable appearance control",
+      "artifact_id": 15499045289,
+      "artifact_zip_sha256": "15cee459c7f7c6697d1b66e714a9d368558ea1a7732015feacbb64e87d2fb972",
+      "artifact_zip_size_bytes": 1565332
     }
   ],
-  "evidence_scope": "Original local archives independently hashed and CRC checked on 2026-12-01; 10135 also freshly restored from private Drive and verified with Python hashlib and zipfile. Independent Android SDK signature check unavailable in current container; actual installation continuity and latest-source visual/instrumentation pending. Earlier 40-screen Preview run does not qualify this source. 10119 remains prior controlled QA baseline.",
+  "evidence_scope": "On Dec 1 local container hashlib/zipfile verified five recovery archives, four embedded APK hashes and the new independent QA evidence ZIP against recorded SHA-256 and CRC. Prior claims of fresh Drive restored-byte verification are not supported by retained execution logs; restoration provenance remains unverified, though local bytes match. Independent SDK signature and identity verification passed on exact 10135; visual run failed after eight captures, not yet accepted. PR #303 corrects suspected harness scroll issue. Instrumentation, actual installation continuity, physical and independent security acceptance remain pending. 10119 remains prior controlled QA baseline.",
   "physical_install_over_verified": false,
   "physical_cases_passed": 0,
   "owner_approved": false,

@@ -42,6 +42,12 @@ jobs:
           mkdir -p qa-results/identity
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$apk" | tee qa-results/identity/signature.txt
           GITHUB_SHA=9766a282f4c1cbfc6b70c252f1139b653997999f python3 scripts/audit_apk_identity.py --apk "$apk" --output-dir qa-results/identity --internal-test-version-code 10135 --expected-signer-sha256 dad2159585f8bc804c47de056bf8a2c2f546ad25893cb64e0448eb0cf8676d06
+      - name: Checkout reviewed QA harness separately from pinned APK source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: qa-harness
+          persist-credentials: false
       - name: Enable emulator acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -56,7 +62,7 @@ jobs:
           profile: pixel_5
           disable-animations: true
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -camera-front none
-          script: python3 scripts/emulator_visual_qa.py --apk candidate/outputs/apk/internal-test/eden-comms-internal-test.apk --package com.edenpractical.comms --out qa-results/visual
+          script: python3 qa-harness/scripts/emulator_visual_qa.py --apk candidate/outputs/apk/internal-test/eden-comms-internal-test.apk --package com.edenpractical.comms --out qa-results/visual
       - name: Preserve identity and disconnected screenshots
         if: always()
         uses: actions/upload-artifact@v4
