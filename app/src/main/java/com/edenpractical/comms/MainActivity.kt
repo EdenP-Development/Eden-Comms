@@ -700,31 +700,34 @@ private fun NearbyMethodCard(
     enabled: Boolean,
     onAction: () -> Unit
 ) {
+    val fontScale = LocalDensity.current.fontScale
     FieldFrame(accent = false) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Icon(
-                painter = painterResource(icon),
-                contentDescription = null,
-                modifier = Modifier.size(24.dp),
-                tint = supportingAccent()
-            )
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    method.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold
-                )
-                Text(subtitle, style = MaterialTheme.typography.bodySmall)
+        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+            val stackStatus = fontScale >= 1.3f || maxWidth < 280.dp
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Icon(
+                        painter = painterResource(icon),
+                        contentDescription = null,
+                        modifier = Modifier.size(24.dp),
+                        tint = supportingAccent()
+                    )
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            method.title,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(subtitle, style = MaterialTheme.typography.bodySmall)
+                    }
+                    if (!stackStatus) NearbyMethodStatus(enabled)
+                }
+                if (stackStatus) NearbyMethodStatus(enabled)
             }
-            Text(
-                if (enabled) "TEST ONLY" else "UNAVAILABLE",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
         }
         Text(
             method.description,
@@ -745,6 +748,15 @@ private fun NearbyMethodCard(
             colors = ButtonDefaults.outlinedButtonColors(contentColor = supportingAccent())
         ) { Text(actionLabel, fontWeight = FontWeight.SemiBold) }
     }
+}
+
+@Composable
+private fun NearbyMethodStatus(enabled: Boolean) {
+    Text(
+        if (enabled) "TEST ONLY" else "UNAVAILABLE",
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
 }
 
 @Composable
