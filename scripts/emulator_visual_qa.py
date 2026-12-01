@@ -166,19 +166,25 @@ def appearance_switch(root):
 
 def set_dark_appearance(dark):
     seek("Dark appearance", scroll=True)
-    # The heading may be visible while the toggle is clipped at the viewport edge.
-    swipe_up()
-    time.sleep(.5)
-    root = dump_ui()
-    try:
-        switch = appearance_switch(root)
-    except AssertionError:
+    # Inspect the current viewport before scrolling. An unconditional swipe
+    # can move a fully visible toggle offscreen on the original package.
+    switch = None
+    for attempt in range(4):
+        root = dump_ui()
+        try:
+            switch = appearance_switch(root)
+            break
+        except AssertionError:
+            if attempt < 3:
+                swipe_up()
+                time.sleep(.5)
+    if switch is None:
         # Isolated disconnected emulator: retain only Settings control metadata.
         for node in root.iter("node"):
             a = node.attrib
             if a.get("checkable") == "true" or "appearance" in (a.get("text", "") + a.get("content-desc", "")).casefold():
                 print("Appearance diagnostic:", json.dumps({k: a.get(k, "") for k in ("class", "text", "content-desc", "checkable", "checked", "clickable", "bounds")}), flush=True)
-        raise
+        raise AssertionError("Expected one named checkable appearance control after bounded search")
     if (switch.attrib["checked"] == "true") != dark:
         l, t, r, b = map(int, BOUNDS.fullmatch(switch.attrib["bounds"]).groups())
         # Prefer the labelled descendant's visible region: the ancestor may
