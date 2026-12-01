@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "app": "Eden Comms",
+  "channel": "original-package internal QA (debug, private signer)",
+  "source_commit": "30cee6e81cf8713bf5b1ad15056e0df90b8248a6",
+  "package_id": "com.edenpractical.comms",
+  "version_code": 10119,
+  "version_name": "0.2.12-internal-10119",
+  "certificate_sha256": "dad2159585f8bc804c47de056bf8a2c2f546ad25893cb64e0448eb0cf8676d06",
+  "apk_sha256": "a5a39023728f67beb75153dec41d11657b4da3e63ddeb37fb22b3c0c15b76fe9",
+  "artifact_url": "https://github.com/EdenP-Development/Eden-Comms/actions/runs/46538001514/artifacts/15434672434",
+  "artifact_zip_size_bytes": 16837224,
+  "artifact_zip_sha256": "b518ae84bfcdb0b53947d537440233d6b648318f7db55bfe9d47a04df6b19e17",
+  "artifact_expires_utc": "2026-12-07T23:37:11Z",
+  "proposed_upgrade_predecessor": 10062,
+  "previous_receipt": "internal-10062-receipt.json",
+  "tests": [
+    {
+      "scope": "Exact source Android checks",
+      "result": "passed",
+      "run": 46538001423
+    },
+    {
+      "scope": "Private signing and package/certificate checks",
+      "result": "passed",
+      "run": 46538001514,
+      "job": 142268957452
+    },
+    {
+      "scope": "Separate disposable Preview instrumentation, all 38 PASS lines verified",
+      "result": "passed",
+      "run": 46538001442,
+      "job": 142268956803
+    }
+  ],
+  "evidence_scope": "Signing job log and artifact metadata; independent archive byte, SDK signature and exact physical upgrade verification pending. Preview instrumentation is same source, not same signed APK. Proposed controlled QA candidate only.",
+  "physical_install_over_verified": false,
+  "physical_cases_passed": 0,
+  "owner_approved": false,
+  "publication_status": "not_published"
+}
