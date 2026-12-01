@@ -1,5 +1,9 @@
 # Continue Eden Comms
 
+## EC-I12F — consolidated signed candidate (2026-12-01 UTC)
+
+PR #293 merged 599a2b2eb9fca5fd4e2bb374e2fca859db1df513 after CI 46549429248. Proposed physical QA candidate internal 10119, exact source 30cee6e81cf8713bf5b1ad15056e0df90b8248a6, signing run 46538001514 job 142268957452; same-source separate Preview instrumentation 38/38. See [receipt](docs/evidence/internal-10119-receipt.json). Private Drive archive transfer and size readback 16837224 bytes verified, no sharing. Independent restored byte and SDK signature checks pending. Prior 10062 retained as proposed upgrade predecessor, not current runtime candidate. Next complete candidate PR CI, preflight and controlled two-phone QA. Physical 0/54; independent review and naming clearance pending; NO-SHIP. No runtime changes.
+
 ## EC-I12E — runtime integration and candidate reconciliation (2026-11-30)
 
 Source-only audit pinned c7d99d392fbebe37abc7e4713f86971be8371542. LAN LocalPairingTestScreen uses LanDemoSession with approval, text/ACK, microphone and floor event handling. Bluetooth debug DiscoveryActivity consumes approved channel events; Wi-Fi Direct debug DiscoveryActivity and GroupHostActivity bind DebugNearbyVoiceOwner to approved TCP session/channel, with lifecycle stop hooks. These are existing integration paths, not newly executed UI/radio tests. DebugBluetoothFutureOwnedSession is expressly not wired to real RFCOMM; do not mistake this future fixture for the live path. Main manifest excludes Bluetooth/Wi-Fi Direct debug activities and microphone permissions; preserve release gates.
