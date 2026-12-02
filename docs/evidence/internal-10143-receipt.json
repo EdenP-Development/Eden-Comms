@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "app": "Eden Comms",
+  "channel": "original-package internal QA (debug, private signer)",
+  "source_commit": "e5158a0cea2fc6b81f83131111dd3a6553788d07",
+  "package_id": "com.edenpractical.comms",
+  "version_code": 10143,
+  "version_name": "0.2.12-internal-10143",
+  "certificate_sha256": "dad2159585f8bc804c47de056bf8a2c2f546ad25893cb64e0448eb0cf8676d06",
+  "apk_sha256": "52551c21a0dff6856932de3a73a7f4ad9055d7e8eebb7c00cc6f39eb35c57bb6",
+  "artifact_url": "https://github.com/EdenP-Development/Eden-Comms/actions/runs/46774374252/artifacts/15554830106",
+  "artifact_zip_size_bytes": 16839745,
+  "artifact_zip_sha256": "4babe52136757208579e396c0ce402aeef1624cd743020fa25317d9025af5438",
+  "artifact_expires_utc": "2026-12-08T23:58:20Z",
+  "proposed_upgrade_predecessor": 10142,
+  "previous_receipt": "internal-10142-receipt.json",
+  "tests": [
+    {
+      "scope": "Exact source Android CI",
+      "result": "passed",
+      "run": 46774374146
+    },
+    {
+      "scope": "Protected signing and static inventory",
+      "result": "passed",
+      "run": 46774374252,
+      "job": 143095887407,
+      "python_tests": 460
+    },
+    {
+      "scope": "Original ZIP and embedded APK SHA-256 and ZIP CRC",
+      "result": "passed",
+      "method": "Executed Python hashlib.sha256 and zipfile.testzip; one APK member, both expected hashes matched, CRC clean."
+    },
+    {
+      "scope": "Private Drive metadata size and unshared status",
+      "result": "passed"
+    },
+    {
+      "scope": "Separate Preview visual and appearance recovery at later workflow-only revision 5e708e6323dce27b3cd56a65e3fd02a05b186a4b",
+      "result": "passed",
+      "run": 46776904691,
+      "job": 143105840696,
+      "screens_captured": 40,
+      "artifact_id": 15554059575,
+      "artifact_zip_sha256": "2b55c873a1979a4364e84da59fc2878b869786a74d50279048f4fc579e5b5978",
+      "appearance_job": 143105840774,
+      "review": "17-privacy-large-font.png inspected at full resolution; heading fully readable, no diagonal clipping. Archive hash and CRC independently checked."
+    }
+  ],
+  "evidence_scope": "Original archive verified locally; private copy metadata verified, restored bytes pending. Preview is later workflow-only revision, not exact signed APK. Independent SDK signature, exact signed visual suite, instrumentation and physical acceptance pending. 10135 remains earlier exact verified baseline.",
+  "physical_install_over_verified": false,
+  "physical_cases_passed": 0,
+  "owner_approved": false,
+  "publication_status": "not_published"
+}
