@@ -23,6 +23,7 @@ on:
       - 'app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml'
       # Owner-requested Home visual changes should produce a testable APK.
       - 'app/src/main/java/com/edenpractical/comms/MainActivity.kt'
+      - 'app/src/main/java/com/edenpractical/comms/ui/FieldDisclosures.kt'
 
 permissions:
   contents: read
