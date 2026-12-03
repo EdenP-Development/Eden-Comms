@@ -1,3 +1,15 @@
+# EC-I17G — Frozen 10143 recovery and field readiness (2026-12-03 UTC)
+
+Candidate source e5158a0cea2fc6b81f83131111dd3a6553788d07 remains frozen. [Receipt](evidence/internal-10143-receipt.json). Prior automated acceptance: 460 regression checks, 40 exact signed APK captures and 38 isolated instrumentation cases; independent SDK v2/v3 signature verification passed. Physical 0/54; NO-SHIP.
+
+Private QA Drive custody verified for original signed candidate and both acceptance archives. Fresh downloads from Drive independently checked with Python hashlib.file_digest and zipfile.testzip: all three ZIP sizes and SHA-256 matched pinned receipts; no bad CRC entries. Restored original APK SHA-256 52551c21a0dff6856932de3a73a7f4ad9055d7e8eebb7c00cc6f39eb35c57bb6 matched. Archive IDs 15554830106 (16839745 bytes), 15699733459 (5999207 bytes), 15698878715 (960 bytes). This proves byte restoration, not signing-key recovery or physical continuity. Private identifiers omitted.
+
+Field baseline: original package com.edenpractical.comms, versionCode 10143, signer SHA-256 dad2159585f8bc804c47de056bf8a2c2f546ad25893cb64e0448eb0cf8676d06. Use [original artifact](https://github.com/EdenP-Development/Eden-Comms/actions/runs/46774374252/artifacts/15554830106) or verified private copy, NOT Preview. Preserve installed app and data; stop on unexpected signer/package/version conflict; never uninstall to bypass. Use harmless test content only. [54-case matrix](TWO_PHONE_ACCEPTANCE_MATRIX.md) remains authoritative. Same Wi-Fi first, then Bluetooth Classic and Wi-Fi Direct. Record actual outcomes, audible speech and fresh bilateral approvals; no private pairing material in evidence.
+
+Next: align receipt and recovery ledger, confirm central registry, prepare physical preflight. Second independent encrypted copy, owner signing custody, actual install-over, physical radios, independent security review and release authorization remain open. No runtime change or new APK.
+
+---
+
 # Eden Comms — Current development handoff
 
 ## EC-R10 / EC-B01–B03 checkpoint (2026-11-27)
