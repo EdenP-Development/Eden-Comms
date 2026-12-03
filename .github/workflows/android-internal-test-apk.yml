@@ -5,6 +5,10 @@ name: Internal signed test APK
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - 'README.md'
+      - 'CONTINUE_HERE.md'
   workflow_dispatch:
 
 permissions:
