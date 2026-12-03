@@ -1,4 +1,9 @@
 # EC-B11 — Beta 1 exact-artifact authorization
+
+## EC-I17I — readiness reconciliation (2026-12-03 UTC)
+
+Current controlled QA target is frozen internal 10143, source e5158a0cea2fc6b81f83131111dd3a6553788d07; [receipt](evidence/internal-10143-receipt.json), [field guide](INTERNAL_10143_FIELD_QUICKSTART.md). This dated checkpoint supersedes conflicting older candidate references below. 460 regression checks, 40 exact APK captures, independent SDK signature verification and 38 isolated instrumentation cases passed. EC-I17G records private archive restoration. GitHub comparison from frozen source to c0e06c97dbf409eed0620a844d47079c8f887f90 lists only three QA workflows and five documentation/evidence files; no runtime changes. Android run 47073844484 and signing run 47073844546 passed on that documentation head; automatically generated later APKs are NOT nominated. Nine open issues remain; no closure inferred from CI. Physical 0/54, actual upgrade, owner signing custody, second independent encrypted copy, source restoration, independent security review, release packaging, exact rights/data/support/storefront clearance and owner release authorization remain open. Controlled private QA only; NO-SHIP. Next execute existing physical matrix after device preflight; prepare independent reviewer and release-specific evidence without expanding debug scope. No new runtime changes or publication authorized.
+
 2026-11-27 (execution status reconciled after EC-I08C). Decision: NO-SHIP for public functional beta; internal controlled QA only. This is a preparation checkpoint, not an approval. Apply the [charter](PRIVACY_SECURITY_CHARTER.md), [release plan](BETA_1_RELEASE_PLAN.md) and hub PORT-10 release procedure.
 
 ## Current evidence and mandatory gates
