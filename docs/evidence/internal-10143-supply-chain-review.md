@@ -1,0 +1,9 @@
+# EC-I17L — Supply chain baseline (2026-12-03 UTC)
+
+Original 10143 archive 15554830106 SHA-256 4babe52136757208579e396c0ce402aeef1624cd743020fa25317d9025af5438 and CRC verified again. Release classpath report SHA-256 7bfcbd220f7b4f4dcf4e55d2323a2d556eecee217205b4e546a01282b0d586bd. Parsed all Gradle dependency rows, applied -> selected versions (including rich prefer syntax), deduplicated coordinates and excluded constraint-only rows. 140 unique selected coordinates including four BOMs, 136 non-BOM modules, 115 AndroidX coordinates. This is not a shipped binary SBOM. Original debug APK ZIP contains 77 META-INF version markers, five LICENSE.txt entries and one NOTICE.md (Jakarta Dependency Injection, Apache-2.0). Version markers do not prove exhaustive inventory. Debug Compose tooling appears in APK metadata and must be reconciled separately from release classpath.
+
+Upstream project license leads: https://github.com/androidx/androidx/blob/androidx-main/LICENSE.txt , https://github.com/zxing/zxing/blob/master/LICENSE , https://github.com/Kotlin/kotlinx.coroutines/blob/master/LICENSE.txt . All identify Apache-2.0 at project level; exact-version POM/artifact notices and exceptions still need reconciliation. Retain notices and applicable licenses; no project licensing decision or blanket legal clearance.
+
+Vulnerability screening approach: use exact Maven group:artifact and resolved version, query current OSV advisory data or scan a scoped CycloneDX inventory with package URLs (https://google.github.io/osv-scanner/usage/scan-source). Record advisory IDs, affected version, severity, applicability and remediation; distinguish unsupported coverage from no matching findings. Full advisory screening NOT RUN. No dependency upgrades or new runtime packages authorized.
+
+Android CI 47205484900 on 134d526 passed; no new private signing run observed for that documentation head. 10143 remains frozen, physical 0/54 and NO-SHIP.
