@@ -46,9 +46,32 @@
       "artifact_zip_sha256": "2b55c873a1979a4364e84da59fc2878b869786a74d50279048f4fc579e5b5978",
       "appearance_job": 143105840774,
       "review": "17-privacy-large-font.png inspected at full resolution; heading fully readable, no diagonal clipping. Archive hash and CRC independently checked."
+    },
+    {
+      "scope": "Exact signed 10143 independent SDK and disconnected automated visual QA",
+      "result": "passed",
+      "run": 47065919458,
+      "job": 144112755070,
+      "signatures_v2_v3_verified": true,
+      "screens_captured": 40,
+      "artifact_id": 15699733459,
+      "artifact_zip_sha256": "52b3240934cef81c296663cb51031c3d6362e40649b64589aa540b2ea10f0d7d",
+      "artifact_zip_size_bytes": 5999207
+    },
+    {
+      "scope": "Frozen same-source isolated signer Android instrumentation",
+      "result": "passed",
+      "run": 47065919436,
+      "job": 144112754778,
+      "cases_passed": 38,
+      "cases_expected": 38,
+      "verification": "Compared all 38 distinct case names from pinned source harness against PASS lines in completed job log.",
+      "artifact_id": 15698878715,
+      "artifact_zip_sha256": "608686e89f0000c835c61e88f56d231f282dbcca03a0ef3b138bf6498633022c",
+      "artifact_zip_size_bytes": 960
     }
   ],
-  "evidence_scope": "Original archive verified locally; private copy metadata verified, restored bytes pending. Preview is later workflow-only revision, not exact signed APK. Independent SDK signature, exact signed visual suite, instrumentation and physical acceptance pending. 10135 remains earlier exact verified baseline.",
+  "evidence_scope": "Exact signed 10143 SDK verification and disconnected automated 40-scene visual suite passed. Separate frozen same-source disposable-signer instrumentation passed all 38 named cases. New evidence archive digests are GitHub metadata, not independent archive byte checks; new exact visual captures not yet individually inspected. Private original backup metadata verified; restored bytes pending. Historical local archive and screenshot review assertions retained as prior records but not independently reproduced in this checkpoint. Physical installation, real radios, audible microphone/speaker, interactive approvals and independent security acceptance pending.",
   "physical_install_over_verified": false,
   "physical_cases_passed": 0,
   "owner_approved": false,
