@@ -69,9 +69,19 @@
       "artifact_id": 15698878715,
       "artifact_zip_sha256": "608686e89f0000c835c61e88f56d231f282dbcca03a0ef3b138bf6498633022c",
       "artifact_zip_size_bytes": 960
+    },
+    {
+      "scope": "EC-I17G private Drive independent byte restoration",
+      "result": "passed",
+      "method": "Fresh Drive downloads; Python hashlib.file_digest SHA-256 and zipfile.testzip; all three archives matched pinned sizes and hashes; restored APK hash matched.",
+      "artifact_ids": [
+        15554830106,
+        15699733459,
+        15698878715
+      ]
     }
   ],
-  "evidence_scope": "Exact signed 10143 SDK verification and disconnected automated 40-scene visual suite passed. Separate frozen same-source disposable-signer instrumentation passed all 38 named cases. New evidence archive digests are GitHub metadata, not independent archive byte checks; new exact visual captures not yet individually inspected. Private original backup metadata verified; restored bytes pending. Historical local archive and screenshot review assertions retained as prior records but not independently reproduced in this checkpoint. Physical installation, real radios, audible microphone/speaker, interactive approvals and independent security acceptance pending.",
+  "evidence_scope": "Exact signed 10143 SDK verification and disconnected automated 40-scene visual suite passed. Separate frozen same-source disposable-signer instrumentation passed all 38 named cases. Private Drive custody and fresh independent byte restoration of original candidate and both acceptance archives passed in EC-I17G. Prior contact-sheet review recorded, not full-resolution accessibility acceptance. Second independent durable copy, owner signing custody, physical installation, real radios, audible microphone/speaker, interactive approvals and independent security acceptance pending.",
   "physical_install_over_verified": false,
   "physical_cases_passed": 0,
   "owner_approved": false,
