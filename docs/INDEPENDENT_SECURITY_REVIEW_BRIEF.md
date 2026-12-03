@@ -1,4 +1,9 @@
 # EC-B09 — Independent security review brief
+
+## EC-I17I — readiness reconciliation (2026-12-03 UTC)
+
+Current controlled QA target is frozen internal 10143, source e5158a0cea2fc6b81f83131111dd3a6553788d07; [receipt](evidence/internal-10143-receipt.json), [field guide](INTERNAL_10143_FIELD_QUICKSTART.md). This dated checkpoint supersedes conflicting older candidate references below. 460 regression checks, 40 exact APK captures, independent SDK signature verification and 38 isolated instrumentation cases passed. EC-I17G records private archive restoration. GitHub comparison from frozen source to c0e06c97dbf409eed0620a844d47079c8f887f90 lists only three QA workflows and five documentation/evidence files; no runtime changes. Android run 47073844484 and signing run 47073844546 passed on that documentation head; automatically generated later APKs are NOT nominated. Nine open issues remain; no closure inferred from CI. Physical 0/54, actual upgrade, owner signing custody, second independent encrypted copy, source restoration, independent security review, release packaging, exact rights/data/support/storefront clearance and owner release authorization remain open. Controlled private QA only; NO-SHIP. Next execute existing physical matrix after device preflight; prepare independent reviewer and release-specific evidence without expanding debug scope. No new runtime changes or publication authorized.
+
 2026-11-27. Preparation only. No reviewer commissioned, no independent tests executed, no certification. Normative requirements: [Privacy and Security Charter](PRIVACY_SECURITY_CHARTER.md). Exact development candidate: [internal 10049 receipt](evidence/internal-10049-receipt.json), source 50b506a71548be32d3c82a513f7f3bef1e7b8b45. Review final production artifact separately; debug acceptance cannot authorize production.
 
 | Workstream | Required independent evidence | Status |
