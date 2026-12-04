@@ -1,10 +1,11 @@
-name: EC-I18B resolved license evidence
+name: EC-I18H packaged class reconciliation
 on:
   push:
     branches: [qa/ec-i18b-license]
     paths: ['.github/workflows/resolved-license-evidence.yml']
 permissions:
   contents: read
+  actions: read
 jobs:
   inventory:
     runs-on: ubuntu-latest
@@ -26,6 +27,16 @@ jobs:
           sdkmanager="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -n 1)"
           test -n "$sdkmanager"
           "$sdkmanager" 'platforms;android-37.0' 'build-tools;36.0.0'
+      - uses: actions/download-artifact@v4
+        with:
+          name: eden-comms-internal-test-159-6da50066e62f507eae091da897ea153165f269ff
+          run-id: 47282388593
+          github-token: ${{ github.token }}
+          path: candidate
+      - name: Verify frozen APK
+        run: |
+          test "$(git rev-parse HEAD)" = 6da50066e62f507eae091da897ea153165f269ff
+          echo "bba590a24fa11de2848f554a820eceff5981d0c6fd99fe9178df45fe380eeeb5  candidate/outputs/apk/internal-test/eden-comms-internal-test.apk" | sha256sum -c -
       - name: Resolve artifacts and metadata without building or signing
         run: |
           cat > "$RUNNER_TEMP/license.init.gradle" <<'GRADLE'
@@ -109,12 +120,74 @@ jobs:
                   records[row["coordinate"]]["artifacts"].append(entry)
               output={"scope":d.name,"limitations":"Resolved artifacts, top-level and one-level nested JAR notices and native file hashes; inherited POM licenses, packaged APK reconciliation and legal clearance require further review.","components":list(records.values())}
               (d/"inventory.json").write_text(json.dumps(output,indent=2)+"\n")
-              src.unlink()
+              # Keep input paths temporarily for the class comparison; remove before upload.
               print(d.name,len(records),"coordinates",sum(bool(v["pom_licenses"]) for v in records.values()),"explicit POM license records",sum(bool(v["artifacts"]) for v in records.values()),"with resolved artifacts")
+          PY
+      - name: Compare actual DEX class definitions with runtime library class entries
+        run: |
+          python3 - <<'PY'
+          import collections,io,json,re,struct,zipfile
+          from pathlib import Path
+          root=Path("license-evidence")
+          def dex_classes(b):
+              if b[:4]!=b'dex\n' or len(b)<112:
+                  raise ValueError("invalid DEX")
+              u=lambda off:struct.unpack_from("<I",b,off)[0]
+              if u(32)!=len(b) or u(40)!=0x12345678:
+                  raise ValueError("unexpected DEX size or endian tag")
+              ns,so,nt,to=u(56),u(60),u(64),u(68)
+              nc,co=u(96),u(100)
+              if so+4*ns>len(b) or to+4*nt>len(b) or co+32*nc>len(b):
+                  raise ValueError("invalid DEX tables")
+              out=[]
+              for i in range(nc):
+                  ti=u(co+32*i)
+                  if ti>=nt: raise ValueError("bad class type")
+                  si=u(to+4*ti)
+                  if si>=ns: raise ValueError("bad class string")
+                  pos=u(so+4*si)
+                  for _ in range(5):
+                      v=b[pos];pos+=1
+                      if v<128:break
+                  else:raise ValueError("invalid uleb128")
+                  end=b.index(0,pos)
+                  desc=b[pos:end].decode("utf-8",errors="surrogateescape")
+                  if not(desc.startswith("L") and desc.endswith(";")):raise ValueError("bad descriptor")
+                  out.append(desc)
+              return out
+          apk=Path("candidate/outputs/apk/internal-test/eden-comms-internal-test.apk")
+          with zipfile.ZipFile(apk) as z:
+              dexnames=sorted(n for n in z.namelist() if re.fullmatch(r"classes(?:[0-9]+)?\.dex",n))
+              assert dexnames
+              defined=collections.Counter(c for n in dexnames for c in dex_classes(z.read(n)))
+          assert not any(v>1 for v in defined.values()),"duplicate APK class definitions"
+          for d in sorted(root.iterdir()):
+              raw=json.loads((d/"inputs.json").read_text())
+              owners=collections.defaultdict(set)
+              def scan(z,coord,aar=False):
+                  for n in z.namelist():
+                      if n.endswith(".class") and not n.startswith("META-INF/") and n!="module-info.class":
+                          owners["L"+n[:-6]+";"].add(coord)
+                      if aar and (n=="classes.jar" or (n.startswith("libs/") and n.endswith(".jar"))):
+                          with zipfile.ZipFile(io.BytesIO(z.read(n))) as inner:scan(inner,coord)
+              for row in raw["artifacts"]:
+                  p=Path(row["path"])
+                  if p.suffix in (".aar",".jar") and zipfile.is_zipfile(p):
+                      with zipfile.ZipFile(p) as z:scan(z,row["coordinate"],p.suffix==".aar")
+              matched={c:sorted(owners[c]) for c in sorted(defined) if c in owners}
+              unmatched=sorted(set(defined)-set(matched))
+              app=[c for c in unmatched if c.startswith("Lcom/edenpractical/comms/")]
+              ambiguous={c:v for c,v in matched.items() if len(v)>1}
+              counts=collections.Counter(v[0] for v in matched.values() if len(v)==1)
+              summary={"scope":d.name,"dex_files":dexnames,"defined_classes":len(defined),"unique_owner_name_matches":len(matched)-len(ambiguous),"ambiguous_name_matches":len(ambiguous),"unmatched":len(unmatched),"unmatched_app_namespace":len(app),"unmatched_other":len(unmatched)-len(app),"library_class_names":len(owners),"unique_matches_per_coordinate":dict(sorted(counts.items())),"limitations":"Class-name matches only; not bytecode equivalence or full SBOM. Debug APK versus release graph is comparative only. Unmatched classes may be generated, desugared, relocated, or other inputs; namespace is not proof of authorship."}
+              (d/"class-summary.json").write_text(json.dumps(summary,indent=2))
+              (d/"class-matches.json").write_text(json.dumps({"matches":matched,"unmatched":unmatched},ensure_ascii=True))
+              (d/"inputs.json").unlink()
+              print(json.dumps(summary))
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: internal-10159-nested-license-evidence
+          name: internal-10159-class-reconciliation
           path: license-evidence/
           if-no-files-found: error
           retention-days: 7
