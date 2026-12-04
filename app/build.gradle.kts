@@ -155,6 +155,13 @@ android {
 tasks.named("preBuild").configure { dependsOn(prepareEpsArtwork) }
 
 dependencies {
+    // EC-I17N: constrain the existing transitive Android Guava dependency.
+    // CVE-2026-102554 / GHSA-xxph-c9ww-hj94; remove only after verified upstream resolution.
+    constraints {
+        implementation("com.google.guava:guava:33.7.2-android") {
+            because("Patched Android Guava for CVE-2026-102554")
+        }
+    }
     val composeBom = platform("androidx.compose:compose-bom:2026.09.00")
     implementation(composeBom)
     implementation("androidx.compose.material3:material3")
