@@ -9,4 +9,4 @@ Owner-only private QA folder 1BWa9f4mjAbJnkYoN50ofG7TREgCRwaXH. No sharing chang
 |15818653374|1OxXawYcSJGCh_FEbnXHKyHhXev8VICFy|961|dde7bbe6eb8557f675ce5a8d9256e831bc7c73801956e66aad35f4914f9cd9cf|
 |15810560928|15dFyh-LLA_9ce1p4IPS5wwtgUdsowRho|1796|7c56bc90c6c92da69deb7361bfe326878fa8abbbf62870bfe0f10ca2dfdc89ee|
 
-Independent download-and-restore validation remains pending; metadata match is not a restore rehearsal. Preserve historical 10143; no runtime changes. 10159 automated acceptance passed, physical 0/54, NO-SHIP.
+Independent download-and-restore validation PASSED 2026-12-04 UTC: actual four Drive files downloaded, local SHA256 matched all four table values, ZIP CRC clean (7, 44, 1, 1 entries respectively); nested APK SHA256 bba590a24fa11de2848f554a820eceff5981d0c6fd99fe9178df45fe380eeeb5 matched. Second independent offline copy remains pending. Preserve historical 10143; no runtime changes. 10159 automated acceptance passed, physical 0/54, NO-SHIP.
