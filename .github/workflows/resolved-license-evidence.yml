@@ -1,0 +1,107 @@
+name: EC-I18B resolved license evidence
+on:
+  push:
+    branches: [qa/ec-i18b-license]
+    paths: ['.github/workflows/resolved-license-evidence.yml']
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 6da50066e62f507eae091da897ea153165f269ff
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.1'
+      - name: Install SDK
+        run: |
+          sdkmanager="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -n 1)"
+          test -n "$sdkmanager"
+          "$sdkmanager" 'platforms;android-37.0' 'build-tools;36.0.0'
+      - name: Resolve artifacts and metadata without building or signing
+        run: |
+          cat > "$RUNNER_TEMP/license.init.gradle" <<'GRADLE'
+          gradle.projectsEvaluated {
+            def p = gradle.rootProject.project(':app')
+            p.tasks.register('collectLicenseInputs') {
+              doLast {
+                ['debugRuntimeClasspath','releaseRuntimeClasspath'].each { scope ->
+                  def cfg = p.configurations.getByName(scope)
+                  def out = new File(p.rootProject.projectDir, "license-evidence/" + scope)
+                  out.mkdirs()
+                  def rows = []
+                  cfg.incoming.artifacts.artifacts.each { a ->
+                    def id = a.id.componentIdentifier
+                    if (id instanceof org.gradle.api.artifacts.component.ModuleComponentIdentifier) {
+                      def coord = [id.group,id.module,id.version].join(':')
+                      rows.add([coordinate:coord,path:a.file.absolutePath])
+                    }
+                  }
+                  def ids = cfg.incoming.resolutionResult.allComponents.collect { it.id }.findAll { it instanceof org.gradle.api.artifacts.component.ModuleComponentIdentifier }
+                  def result = p.dependencies.createArtifactResolutionQuery().forComponents(ids).withArtifacts(org.gradle.maven.MavenModule,org.gradle.maven.MavenPomArtifact).execute()
+                  def poms = []
+                  result.resolvedComponents.each { component ->
+                    component.getArtifacts(org.gradle.maven.MavenPomArtifact).each { a ->
+                      if (a instanceof org.gradle.api.artifacts.result.ResolvedArtifactResult) {
+                        def id = component.id
+                        poms.add([coordinate:[id.group,id.module,id.version].join(':'),path:a.file.absolutePath])
+                      }
+                    }
+                  }
+                  new File(out,'inputs.json').text = groovy.json.JsonOutput.toJson([coordinates:ids.collect{[it.group,it.module,it.version].join(':')}.unique().sort(),artifacts:rows,poms:poms])
+                }
+              }
+            }
+          }
+          GRADLE
+          gradle --no-daemon -I "$RUNNER_TEMP/license.init.gradle" :app:collectLicenseInputs
+      - name: Inventory exact artifact hashes, POM licenses and embedded notices
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,zipfile,xml.etree.ElementTree as ET
+          from pathlib import Path
+          root=Path("license-evidence")
+          for d in sorted(root.iterdir()):
+              src=d/"inputs.json"
+              raw=json.loads(src.read_text())
+              records={c:{"coordinate":c,"artifacts":[],"pom_licenses":[]} for c in raw["coordinates"]}
+              for row in raw["poms"]:
+                  p=Path(row["path"])
+                  x=ET.parse(p).getroot()
+                  licenses=[{"name":n.findtext("{*}name"),"url":n.findtext("{*}url")} for n in x.findall("./{*}licenses/{*}license")]
+                  records[row["coordinate"]]["pom_licenses"]=licenses
+                  records[row["coordinate"]]["pom_sha256"]=hashlib.sha256(p.read_bytes()).hexdigest()
+              for row in raw["artifacts"]:
+                  p=Path(row["path"])
+                  entry={"filename":p.name,"sha256":hashlib.sha256(p.read_bytes()).hexdigest(),"notices":[]}
+                  if zipfile.is_zipfile(p):
+                      with zipfile.ZipFile(p) as z:
+                          for n in z.namelist():
+                              if n.endswith("/") or not any(k in n.rsplit("/",1)[-1].upper() for k in ("LICENSE","NOTICE","COPYING","COPYRIGHT")):
+                                  continue
+                              b=z.read(n)
+                              h=hashlib.sha256(b).hexdigest()
+                              dest=d/"notices"/h
+                              dest.parent.mkdir(exist_ok=True)
+                              dest.write_bytes(b)
+                              entry["notices"].append({"path":n,"sha256":h})
+                  records[row["coordinate"]]["artifacts"].append(entry)
+              output={"scope":d.name,"limitations":"Resolved graph and top-level artifact ZIP notices only; inherited POM licenses, nested JARs, packaged APK reconciliation and legal clearance require further review.","components":list(records.values())}
+              (d/"inventory.json").write_text(json.dumps(output,indent=2)+"\n")
+              src.unlink()
+              print(d.name,len(records),"coordinates",sum(bool(v["pom_licenses"]) for v in records.values()),"explicit POM license records",sum(bool(v["artifacts"]) for v in records.values()),"with resolved artifacts")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: internal-10159-license-evidence
+          path: license-evidence/
+          if-no-files-found: error
+          retention-days: 7
