@@ -66,7 +66,7 @@ jobs:
       - name: Inventory exact artifact hashes, POM licenses and embedded notices
         run: |
           python3 - <<'PY'
-          import hashlib,json,zipfile,xml.etree.ElementTree as ET
+          import hashlib,io,json,zipfile,xml.etree.ElementTree as ET
           from pathlib import Path
           root=Path("license-evidence")
           for d in sorted(root.iterdir()):
@@ -82,26 +82,39 @@ jobs:
               for row in raw["artifacts"]:
                   p=Path(row["path"])
                   entry={"filename":p.name,"sha256":hashlib.sha256(p.read_bytes()).hexdigest(),"notices":[]}
-                  if zipfile.is_zipfile(p):
-                      with zipfile.ZipFile(p) as z:
-                          for n in z.namelist():
-                              if n.endswith("/") or not any(k in n.rsplit("/",1)[-1].upper() for k in ("LICENSE","NOTICE","COPYING","COPYRIGHT")):
-                                  continue
+                  def inspect(z, prefix="", depth=0):
+                      for n in z.namelist():
+                          if n.endswith("/"):
+                              continue
+                          leaf=n.rsplit("/",1)[-1].upper()
+                          if any(k in leaf for k in ("LICENSE","NOTICE","COPYING","COPYRIGHT")):
                               b=z.read(n)
                               h=hashlib.sha256(b).hexdigest()
                               dest=d/"notices"/h
                               dest.parent.mkdir(exist_ok=True)
                               dest.write_bytes(b)
-                              entry["notices"].append({"path":n,"sha256":h})
+                              entry["notices"].append({"path":prefix+n,"sha256":h})
+                          if n.endswith(".class"):
+                              entry["class_entries"]+=1
+                          if n.endswith(".so"):
+                              entry["native_entries"].append({"path":prefix+n,"sha256":hashlib.sha256(z.read(n)).hexdigest()})
+                          if n.endswith(".jar") and depth==0:
+                              with zipfile.ZipFile(io.BytesIO(z.read(n))) as nested:
+                                  inspect(nested,prefix+n+"!/",depth+1)
+                  entry["class_entries"]=0
+                  entry["native_entries"]=[]
+                  if zipfile.is_zipfile(p):
+                      with zipfile.ZipFile(p) as z:
+                          inspect(z)
                   records[row["coordinate"]]["artifacts"].append(entry)
-              output={"scope":d.name,"limitations":"Resolved graph and top-level artifact ZIP notices only; inherited POM licenses, nested JARs, packaged APK reconciliation and legal clearance require further review.","components":list(records.values())}
+              output={"scope":d.name,"limitations":"Resolved artifacts, top-level and one-level nested JAR notices and native file hashes; inherited POM licenses, packaged APK reconciliation and legal clearance require further review.","components":list(records.values())}
               (d/"inventory.json").write_text(json.dumps(output,indent=2)+"\n")
               src.unlink()
               print(d.name,len(records),"coordinates",sum(bool(v["pom_licenses"]) for v in records.values()),"explicit POM license records",sum(bool(v["artifacts"]) for v in records.values()),"with resolved artifacts")
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: internal-10159-license-evidence
+          name: internal-10159-nested-license-evidence
           path: license-evidence/
           if-no-files-found: error
           retention-days: 7
