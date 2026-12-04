@@ -1,4 +1,4 @@
-name: Patched Guava OSV screening
+name: Patched Guava debug OSV screening
 on:
   push:
     branches: [qa/ec-i17m-osv]
@@ -16,8 +16,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/15802671278/zip" > original.zip
-          echo '198087d722b00e0f60b213f68e417a0995103c13f8ab3d3a2ebb007a7eb97aec  original.zip' | sha256sum -c -
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/15803629764/zip" > original.zip
+          echo '4110ad3b2951f379811d5c7236b539ddc68dbe329a01c98a57984a05717d0a50  original.zip' | sha256sum -c -
       - name: Screen pinned Maven coordinates
         run: |
           python3 - <<'PY'
@@ -25,8 +25,8 @@ jobs:
           from pathlib import Path
           with zipfile.ZipFile("original.zip") as archive:
               assert archive.testzip() is None
-              data = archive.read("play-evidence/releaseRuntimeClasspath.txt")
-          assert hashlib.sha256(data).hexdigest() == "dfa9ce547512cd48443fb495b826fa2e47e7e520713c6ca92a55fbf86accc292"
+              data = archive.read("play-evidence/debugRuntimeClasspath.txt")
+          assert hashlib.sha256(data).hexdigest() == "6af53e3d55fd0437819ec75e803170486c124471d4f2c1d5e4da414d7c8fb84e"
           coords = set()
           for line in data.decode().splitlines():
               match = re.search(r"(?:\+---|\\---) (.+)", line)
@@ -41,7 +41,7 @@ jobs:
               bits = left.split(":", 2)
               assert len(bits) >= 2 and (sep or len(bits) == 3)
               coords.add((bits[0], bits[1], selected if sep else bits[2]))
-          assert len(coords) == 138
+          assert len(coords) == 142
           queries = [{"package":{"ecosystem":"Maven","name":g+":"+a},"version":v} for g,a,v in sorted(coords)]
           pending = list(enumerate(queries))
           matches = [[] for _ in queries]
@@ -60,8 +60,8 @@ jobs:
                   if result.get("next_page_token"):
                       next_pending.append((i,{**q,"page_token":result["next_page_token"]}))
               pending = next_pending
-          report = {"scope":"Patched trial release classpath, not packaged debug or production SBOM; no-match does not establish safety","artifact_id":15802671278,"queried_at_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"results":[{"query":q,"advisories":m} for q,m in zip(queries,matches)]}
-          Path("osv-guava-trial.json").write_text(json.dumps(report,indent=2)+"\n")
+          report = {"scope":"Patched trial debug classpath (includes all release coordinates), not packaged debug or production SBOM; no-match does not establish safety","artifact_id":15803629764,"queried_at_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"results":[{"query":q,"advisories":m} for q,m in zip(queries,matches)]}
+          Path("osv-guava-debug.json").write_text(json.dumps(report,indent=2)+"\n")
           print("Queries completed:",len(queries),"coordinates with matching advisories:",sum(bool(m) for m in matches))
           for q,m in zip(queries,matches):
               if m:
@@ -69,7 +69,7 @@ jobs:
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: patched-guava-osv-results
-          path: osv-guava-trial.json
+          name: patched-guava-debug-osv-results
+          path: osv-guava-debug.json
           if-no-files-found: error
           retention-days: 7
