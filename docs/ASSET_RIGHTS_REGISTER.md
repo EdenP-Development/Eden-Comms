@@ -1,5 +1,19 @@
 # EC-B04 — Asset and dependency rights register
 
+## EC-I18A — dependency rights reconciliation (2026-12-04 UTC)
+
+Current internal 10159 source 6da50066e62f507eae091da897ea153165f269ff; prior 10049 inventory below is historical. [Acceptance](evidence/internal-10159-acceptance.md), [archive recovery](evidence/internal-10159-private-archive.md). Main documentation CI 47299245029 passed. Resolved runtime coordinate counts: release 138, debug 142, release subset of debug; OSV returned zero matches on the patched union (not exhaustive vulnerability assurance or packaged SBOM).
+
+| Changed dependency | Resolved version | License metadata evidence |
+|---|---|---|
+| com.google.guava:guava | 33.7.2-android | Apache-2.0, exact version listing https://mvnrepository.com/artifact/com.google.guava/guava/33.7.2-android ; upstream https://github.com/google/guava/blob/master/LICENSE |
+| com.google.guava:failureaccess | 1.0.3 | Apache-2.0, exact version metadata in https://maven.apache.org/resolver/maven-resolver-tools/dependencies.html |
+| com.google.errorprone:error_prone_annotations | 2.50.0 | Apache-2.0, same Maven Resolver report |
+| com.google.j2objc:j2objc-annotations | 3.1 | Apache-2.0, same Maven Resolver report |
+| org.jspecify:jspecify | 1.0.1 | Apache-2.0, exact publisher POM https://central.sonatype.com/artifact/org.jspecify/jspecify/1.0.1 |
+
+JSR305 3.0.2 and Checker Qual 3.43.0 removed from resolved release graph; not proof of absence of all embedded code. Above is license metadata corroboration only, not actual JAR/AAR notice inspection. Under Apache-2.0 section 4, supply license copy, retain applicable notices and attribution, mark modified files as applicable, preserve required NOTICE material. See https://www.apache.org/licenses/LICENSE-2.0 and https://www.apache.org/legal/apply-license.html . No owner project license selected. Before distribution reconcile each selected actual artifact, embedded LICENSE/NOTICE, exceptions and packaged components; create readable third-party attribution bundle tied to final production build, not merely debug graph. Do not assume all dependencies share same license. Asset creator/AI terms, native icon provenance, publisher authority, name clearance and owner release decision remain open. No runtime changes or new signing; physical 0/54; NO-SHIP.
+
 2026-11-27. Reviewed runtime candidate: internal 10049, source 50b506a71548be32d3c82a513f7f3bef1e7b8b45. Hub standard: [BUS-02](https://github.com/EdenP-Development/Eden-Development-Standards/blob/main/ASSET_LICENSING.md). This is an initial source inventory, not legal clearance or an exact packaged SBOM. No distribution authorization.
 
 | Asset / source paths | Provenance and intended use | Rights status / next action |
