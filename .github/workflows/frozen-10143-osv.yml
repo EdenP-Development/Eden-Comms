@@ -1,0 +1,75 @@
+name: Frozen 10143 OSV screening
+on:
+  push:
+    branches: [qa/ec-i17m-osv]
+    paths: ['.github/workflows/frozen-10143-osv.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Retrieve exact historical evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/15554830106/zip" > original.zip
+          echo '4babe52136757208579e396c0ce402aeef1624cd743020fa25317d9025af5438  original.zip' | sha256sum -c -
+      - name: Screen pinned Maven coordinates
+        run: |
+          python3 - <<'PY'
+          import datetime, hashlib, json, re, urllib.request, zipfile
+          from pathlib import Path
+          with zipfile.ZipFile("original.zip") as archive:
+              assert archive.testzip() is None
+              data = archive.read("play-evidence/internal-test/releaseRuntimeClasspath.txt")
+          assert hashlib.sha256(data).hexdigest() == "7bfcbd220f7b4f4dcf4e55d2323a2d556eecee217205b4e546a01282b0d586bd"
+          coords = set()
+          for line in data.decode().splitlines():
+              match = re.search(r"(?:\+---|\\---) (.+)", line)
+              if not match:
+                  continue
+              value = match[1]
+              if value.endswith(" (c)"):
+                  continue
+              value = re.sub(r" \(\*\)$", "", value)
+              assert "FAILED" not in value
+              left, sep, selected = value.partition(" -> ")
+              bits = left.split(":", 2)
+              assert len(bits) >= 2 and (sep or len(bits) == 3)
+              coords.add((bits[0], bits[1], selected if sep else bits[2]))
+          assert len(coords) == 140
+          queries = [{"package":{"ecosystem":"Maven","name":g+":"+a},"version":v} for g,a,v in sorted(coords)]
+          pending = list(enumerate(queries))
+          matches = [[] for _ in queries]
+          pages = 0
+          while pending:
+              pages += 1
+              assert pages <= 20, "Pagination bound reached"
+              req = urllib.request.Request("https://api.osv.dev/v1/querybatch", data=json.dumps({"queries":[q for _,q in pending]}).encode(), headers={"Content-Type":"application/json"}, method="POST")
+              with urllib.request.urlopen(req, timeout=45) as response:
+                  results = json.load(response)["results"]
+              assert len(results) == len(pending)
+              next_pending = []
+              for (i,q), result in zip(pending,results):
+                  assert isinstance(result,dict)
+                  matches[i].extend(result.get("vulns",[]))
+                  if result.get("next_page_token"):
+                      next_pending.append((i,{**q,"page_token":result["next_page_token"]}))
+              pending = next_pending
+          report = {"scope":"Frozen release classpath, not packaged debug or production SBOM; no-match does not establish safety","artifact_id":15554830106,"queried_at_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"results":[{"query":q,"advisories":m} for q,m in zip(queries,matches)]}
+          Path("osv-10143.json").write_text(json.dumps(report,indent=2)+"\n")
+          print("Queries completed:",len(queries),"coordinates with matching advisories:",sum(bool(m) for m in matches))
+          for q,m in zip(queries,matches):
+              if m:
+                  print(q["package"]["name"],q["version"],", ".join(a["id"] for a in m))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frozen-10143-osv-results
+          path: osv-10143.json
+          if-no-files-found: error
+          retention-days: 7
