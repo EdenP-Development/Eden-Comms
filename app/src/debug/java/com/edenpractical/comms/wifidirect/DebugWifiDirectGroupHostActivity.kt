@@ -210,6 +210,11 @@ class DebugWifiDirectGroupHostActivity : ComponentActivity() {
         if (active !== current || !gate.active(current)) return
         val submitted = gate.snapshot().creationSubmitted
         gate.stop(current, why)
+        if (why == DebugWifiDirectGroupHostGate.End.RADIO_LOST ||
+            why == DebugWifiDirectGroupHostGate.End.CHANNEL_LOST
+        ) queueTerminalAlert(SessionConveniencePolicy.End.UNEXPECTED_LINK_LOSS)
+        val alertToken = terminalAlertToken
+        terminalAlertToken = null
         verifiedSession?.close()
         verifiedSession = null
         resetConvenience()
@@ -225,6 +230,7 @@ class DebugWifiDirectGroupHostActivity : ComponentActivity() {
         poll = null
         notice = message
         refreshPhase()
+        dispatchTerminalAlert(alertToken)
         if (!submitted) {
             closeChannel(channel)
             channel = null
