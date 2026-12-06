@@ -502,8 +502,16 @@ internal class DebugWifiDirectTargetLinkController(
         val submitted = gate.snapshot().submitted
         if (gate.active(token)) gate.stop(token, reason)
         current = null
+        val hadVerifiedSession = verifiedSession != null
         verifiedSession?.close()
         verifiedSession = null
+        if (hadVerifiedSession) {
+            if (reason == DebugWifiDirectTargetLinkGate.End.RADIO_LOST ||
+                reason == DebugWifiDirectTargetLinkGate.End.CHANNEL_LOST
+            ) onVerifiedTerminal(SessionConveniencePolicy.End.UNEXPECTED_LINK_LOSS)
+            onVerifiedStatus(DebugWifiDirectApprovedTcpSession.Phase.STOPPED,
+                "Wi-Fi Direct session closed; fresh QR and approvals required.")
+        }
         pendingVerifiedRequest?.close()
         pendingVerifiedRequest = null
         tcpProbe?.close()
