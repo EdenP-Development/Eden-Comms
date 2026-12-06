@@ -53,6 +53,7 @@ import com.edenpractical.comms.transport.LanWifiChangedException
 import com.edenpractical.comms.transport.WifiLinkContinuity
 import com.edenpractical.comms.transport.LocalIpv4Policy
 import com.edenpractical.comms.transport.WifiLanEndpoint
+import com.edenpractical.comms.transport.LanConvenienceEndReason
 import com.edenpractical.comms.transport.SessionConveniencePolicy
 import com.edenpractical.comms.ui.SessionConvenienceOptions
 import com.edenpractical.comms.ui.FieldFrame
@@ -143,7 +144,11 @@ internal fun LocalPairingTestScreen(
     val convenience = remember { SessionConveniencePolicy() }
     var convenienceToken by remember { mutableStateOf<SessionConveniencePolicy.Token?>(null) }
     var conversationAwake by remember { mutableStateOf(false) }
+    var lossAlertEnabled by remember { mutableStateOf(false) }
+    val lossTone = remember(context) { LocalConnectionLossTone(context) }
     fun resetConvenience() {
+        lossTone.stop()
+        lossAlertEnabled = false
         convenienceToken?.let { convenience.end(it, SessionConveniencePolicy.End.OTHER) }
         convenienceToken = null
         conversationAwake = false
@@ -1149,7 +1154,17 @@ internal fun LocalPairingTestScreen(
                             // Apply the first valid terminal event only. Close
                             // and advance the attempt before writing result
                             // state so already-posted events cannot replay it.
+                            val alertToken = convenienceToken
+                            val alert = stage == "demo" && alertToken != null &&
+                                convenience.end(alertToken, LanConvenienceEndReason.classify(event.endCode))
                             stopTest()
+                            if (alert && alertToken != null) {
+                                if ((context as? LifecycleOwner)?.lifecycle?.currentState
+                                        ?.isAtLeast(Lifecycle.State.RESUMED) == true &&
+                                    convenience.consumeLossAlert(alertToken)
+                                ) lossTone.play()
+                                convenience.cancelLossAlert(alertToken)
+                            }
                             qaFinish = LocalQaReport.Finish.REMOTE_OR_LINK_STOPPED
                             qaEndCode = event.endCode
                             qaFailureCode = null
@@ -1327,6 +1342,7 @@ internal fun LocalPairingTestScreen(
     val lifecycleOwner = context as? LifecycleOwner
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_PAUSE) lossTone.stop()
             if (event == Lifecycle.Event.ON_RESUME) {
                 micAllowed = context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) ==
                     PackageManager.PERMISSION_GRANTED
@@ -1770,14 +1786,20 @@ internal fun LocalPairingTestScreen(
                         SessionConvenienceOptions(
                             sessionAvailable = convenienceToken != null,
                             keepScreenAwake = conversationAwake,
-                            connectionLossAlert = false,
+                            connectionLossAlert = lossAlertEnabled,
                             onKeepScreenAwakeChange = { value ->
                                 val token = convenienceToken
                                 if (stage == "demo" && token != null &&
                                     convenience.set(token, SessionConveniencePolicy.Option.KEEP_SCREEN_AWAKE, value)
                                 ) conversationAwake = convenience.isEnabled(token, SessionConveniencePolicy.Option.KEEP_SCREEN_AWAKE)
                             },
-                            onConnectionLossAlertChange = {}
+                            onConnectionLossAlertChange = { value ->
+                                val token = convenienceToken
+                                if (stage == "demo" && token != null &&
+                                    convenience.set(token, SessionConveniencePolicy.Option.CONNECTION_LOSS_ALERT, value)
+                                ) lossAlertEnabled = convenience.isEnabled(token, SessionConveniencePolicy.Option.CONNECTION_LOSS_ALERT)
+                            },
+                            alertAvailable = true
                         )
                     }
                     if (!talkSelected) {
