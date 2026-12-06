@@ -1953,6 +1953,7 @@ internal fun LocalPairingTestScreen(
                         onClick = {
                             conversationFocus.clearFocus(force = true)
                             conversationKeyboard?.hide()
+                            resetConvenience()
                             val ending = probe
                             qaFinish = LocalQaReport.Finish.USER_ENDED
                             probe = null
