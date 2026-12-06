@@ -53,6 +53,8 @@ import com.edenpractical.comms.transport.LanWifiChangedException
 import com.edenpractical.comms.transport.WifiLinkContinuity
 import com.edenpractical.comms.transport.LocalIpv4Policy
 import com.edenpractical.comms.transport.WifiLanEndpoint
+import com.edenpractical.comms.transport.SessionConveniencePolicy
+import com.edenpractical.comms.ui.SessionConvenienceOptions
 import com.edenpractical.comms.ui.FieldFrame
 import com.edenpractical.comms.appearance.supportingAccent
 import com.edenpractical.comms.appearance.LocalAppearance
@@ -138,9 +140,17 @@ internal fun LocalPairingTestScreen(
     // only a pairing/chat usability request, never a background WakeLock.
     // Retired automatically on any stage transition, back navigation or
     // composition removal. Backgrounding still stops the test socket below.
+    val convenience = remember { SessionConveniencePolicy() }
+    var convenienceToken by remember { mutableStateOf<SessionConveniencePolicy.Token?>(null) }
+    var conversationAwake by remember { mutableStateOf(false) }
+    fun resetConvenience() {
+        convenienceToken?.let { convenience.end(it, SessionConveniencePolicy.End.OTHER) }
+        convenienceToken = null
+        conversationAwake = false
+    }
     val pairingView = LocalView.current
-    DisposableEffect(pairingView, stage) {
-        val keepAwake = PairingScreenAwakePolicy.shouldKeepOn(stage)
+    DisposableEffect(pairingView, stage, conversationAwake) {
+        val keepAwake = PairingScreenAwakePolicy.shouldKeepOn(stage, conversationAwake)
         pairingView.keepScreenOn = keepAwake
         onDispose { pairingView.keepScreenOn = false }
     }
@@ -667,6 +677,7 @@ internal fun LocalPairingTestScreen(
     }
 
     fun stopTest() {
+        resetConvenience()
         // Ignore messages posted by previous or cancelled attempts.
         attemptVersion += 1
         liveVoiceHandle?.cancel()
@@ -1019,6 +1030,8 @@ internal fun LocalPairingTestScreen(
                             privacyHidden = false
                             peerTalking = false
                             showClearConfirmation = false
+                            resetConvenience()
+                            convenienceToken = convenience.beginVerifiedSession()
                             stage = "demo"
                             status = "Debug session confirmed. Presets and short test text available."
                         }
@@ -1357,6 +1370,7 @@ internal fun LocalPairingTestScreen(
         lifecycleOwner?.lifecycle?.addObserver(observer)
         onDispose {
             lifecycleOwner?.lifecycle?.removeObserver(observer)
+            resetConvenience()
             // Invalidate already posted callbacks before closing the socket.
             attemptVersion += 1
             tapSendGate?.cancel()
@@ -1746,6 +1760,25 @@ internal fun LocalPairingTestScreen(
                             Button(onClick = chooseTalk, modifier = Modifier.weight(1f).heightIn(min = 52.dp)
                                 .semantics { stateDescription = "Talk mode selected" }) { Text("TALK") }
                         }
+                    }
+                    var showSessionOptions by remember(attemptVersion) { mutableStateOf(false) }
+                    OutlinedButton(onClick = { showSessionOptions = !showSessionOptions },
+                        modifier = Modifier.fillMaxWidth()) {
+                        Text(if (showSessionOptions) "Hide session options" else "Session options")
+                    }
+                    if (showSessionOptions) {
+                        SessionConvenienceOptions(
+                            sessionAvailable = convenienceToken != null,
+                            keepScreenAwake = conversationAwake,
+                            connectionLossAlert = false,
+                            onKeepScreenAwakeChange = { value ->
+                                val token = convenienceToken
+                                if (stage == "demo" && token != null &&
+                                    convenience.set(token, SessionConveniencePolicy.Option.KEEP_SCREEN_AWAKE, value)
+                                ) conversationAwake = convenience.isEnabled(token, SessionConveniencePolicy.Option.KEEP_SCREEN_AWAKE)
+                            },
+                            onConnectionLossAlertChange = {}
+                        )
                     }
                     if (!talkSelected) {
                     // Make actual development text the PRIMARY interaction.
