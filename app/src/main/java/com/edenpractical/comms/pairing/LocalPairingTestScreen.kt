@@ -1779,8 +1779,9 @@ internal fun LocalPairingTestScreen(
                     }
                     var showSessionOptions by remember(attemptVersion) { mutableStateOf(false) }
                     OutlinedButton(onClick = { showSessionOptions = !showSessionOptions },
-                        modifier = Modifier.fillMaxWidth()) {
-                        Text(if (showSessionOptions) "Hide session options" else "Session options")
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                            .semantics { stateDescription = if (showSessionOptions) "Expanded" else "Collapsed" }) {
+                        Text(if (showSessionOptions) "Hide session options" else "Show session options")
                     }
                     if (showSessionOptions) {
                         val renderedToken = convenienceToken
