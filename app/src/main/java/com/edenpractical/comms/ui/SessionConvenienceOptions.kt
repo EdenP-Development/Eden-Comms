@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.MaterialTheme
@@ -13,12 +14,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
 /**
  * Presentation only. The owning verified session supplies authoritative state
  * and validates every change. No local saved state, hardware effects, permissions
- * or implicit authorization. Not mounted in a live conversation yet.
+ * or implicit authorization. Used by verified foreground conversation owners.
  */
 @Composable
 internal fun SessionConvenienceOptions(
@@ -31,27 +34,28 @@ internal fun SessionConvenienceOptions(
     alertAvailable: Boolean = false
 ) {
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Session options", style = MaterialTheme.typography.titleMedium)
+        Text("Session options", modifier = Modifier.semantics { heading() },
+            style = MaterialTheme.typography.titleMedium)
         Text(
-            "Optional settings for this phone and conversation only.",
+            "Settings apply to this phone and this conversation only.",
             style = MaterialTheme.typography.bodySmall
         )
         SessionOptionRow(
             title = "Keep screen awake",
-            description = "Prevent automatic screen timeout while this conversation is visible. Uses more battery.",
+            description = "Keep the display on while this conversation is open. Uses more battery.",
             checked = sessionAvailable && keepScreenAwake,
             enabled = sessionAvailable,
             onChange = onKeepScreenAwakeChange
         )
         if (alertAvailable) SessionOptionRow(
             title = "Connection-loss alert",
-            description = "Play a local tone if this connection unexpectedly ends. Sound settings may affect audibility.",
+            description = "Play a short tone if the active connection unexpectedly ends. Silent, vibrate and Do Not Disturb modes suppress the tone.",
             checked = sessionAvailable && connectionLossAlert,
             enabled = sessionAvailable,
             onChange = onConnectionLossAlertChange
         )
         Text(
-            if (sessionAvailable) "Both options reset when the session ends."
+            if (sessionAvailable) "Settings reset to off when the session ends."
             else "Connect and verify both phones to enable session options.",
             style = MaterialTheme.typography.bodySmall
         )
@@ -67,7 +71,7 @@ private fun SessionOptionRow(
     onChange: (Boolean) -> Unit
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
             .toggleable(value = checked, enabled = enabled, role = Role.Switch,
                 onValueChange = onChange)
             .padding(vertical = 8.dp),
