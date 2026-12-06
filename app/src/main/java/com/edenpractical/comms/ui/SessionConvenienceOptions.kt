@@ -27,7 +27,8 @@ internal fun SessionConvenienceOptions(
     connectionLossAlert: Boolean,
     onKeepScreenAwakeChange: (Boolean) -> Unit,
     onConnectionLossAlertChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    alertAvailable: Boolean = false
 ) {
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("Session options", style = MaterialTheme.typography.titleMedium)
@@ -42,7 +43,7 @@ internal fun SessionConvenienceOptions(
             enabled = sessionAvailable,
             onChange = onKeepScreenAwakeChange
         )
-        SessionOptionRow(
+        if (alertAvailable) SessionOptionRow(
             title = "Connection-loss alert",
             description = "Play a local tone if this connection unexpectedly ends. Sound settings may affect audibility.",
             checked = sessionAvailable && connectionLossAlert,
