@@ -4,6 +4,7 @@ import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.graphics.Bitmap
 import android.os.Build
+import android.view.WindowManager
 import android.view.accessibility.AccessibilityNodeInfo
 import android.accessibilityservice.AccessibilityServiceInfo
 import androidx.activity.compose.setContent
@@ -45,6 +46,9 @@ class SessionOptionsVisualTest {
         ) as MainActivity
         try {
             instrumentation.runOnMainSync {
+                activity.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                activity.setShowWhenLocked(true)
+                activity.setTurnScreenOn(true)
                 activity.setContent {
                     MaterialTheme(colorScheme = if (scene == "compact-light")
                         lightColorScheme() else darkColorScheme()) {
@@ -67,10 +71,9 @@ class SessionOptionsVisualTest {
             val serviceInfo = automation.serviceInfo
             serviceInfo.flags = serviceInfo.flags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
             automation.serviceInfo = serviceInfo
-            fun fixtureRoot(): AccessibilityNodeInfo? = automation.windows
-                .mapNotNull { it.root }
-                .firstOrNull { it.packageName?.toString() == context.packageName }
-                ?: automation.rootInActiveWindow?.takeIf { it.packageName?.toString() == context.packageName }
+            fun fixtureRoots(): List<AccessibilityNodeInfo> =
+                (listOfNotNull(automation.rootInActiveWindow) + automation.windows.mapNotNull { it.root })
+                    .filter { it.packageName?.toString() == context.packageName }
             // Compose exposes the checkable row and its label as separate nodes.
             // Match the exact label inside that row, never an unrelated sibling.
             fun containsLabel(node: AccessibilityNodeInfo?, title: String): Boolean {
@@ -98,14 +101,6 @@ class SessionOptionsVisualTest {
                     describe(node.getChild(it), depth + 1)
                 }).joinToString("\n")
             }
-            fun option(title: String): AccessibilityNodeInfo {
-                repeat(100) {
-                    instrumentation.waitForIdleSync()
-                    find(fixtureRoot(), title)?.let { return it }
-                    Thread.sleep(100)
-                }
-                error("Missing accessible switch: " + title + "\n" + describe(fixtureRoot()).take(3000))
-            }
             fun capture(suffix: String) {
                 instrumentation.waitForIdleSync()
                 Thread.sleep(500)
@@ -114,15 +109,30 @@ class SessionOptionsVisualTest {
                 output.outputStream().use { check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) }
                 bitmap.recycle()
             }
+            fun option(title: String, expected: Boolean? = null): AccessibilityNodeInfo {
+                repeat(100) {
+                    instrumentation.waitForIdleSync()
+                    fixtureRoots().forEach { root ->
+                        val found = find(root, title)
+                        if (found != null && (expected == null || found.isChecked == expected)) return found
+                    }
+                    Thread.sleep(100)
+                }
+                capture("failure")
+                val roots = fixtureRoots()
+                error("Missing accessible switch: " + title +
+                    "; fixture roots=" + roots.size + "; windows=" + automation.windows.size +
+                    "\n" + roots.joinToString("\n") { describe(it) }.take(3000))
+            }
             val wake = option("Keep screen awake")
             val loss = option("Connection-loss alert")
             check(wake.isEnabled && !wake.isChecked)
             check(loss.isEnabled && !loss.isChecked)
             capture("default")
             check(wake.performAction(AccessibilityNodeInfo.ACTION_CLICK))
-            check(option("Keep screen awake").isChecked)
+            check(option("Keep screen awake", true).isChecked)
             check(option("Connection-loss alert").performAction(AccessibilityNodeInfo.ACTION_CLICK))
-            check(option("Connection-loss alert").isChecked)
+            check(option("Connection-loss alert", true).isChecked)
             capture("enabled")
             instrumentation.runOnMainSync { available.value = false }
             Thread.sleep(500)
