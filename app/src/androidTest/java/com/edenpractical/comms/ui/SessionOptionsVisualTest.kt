@@ -5,6 +5,7 @@ import android.content.pm.ApplicationInfo
 import android.graphics.Bitmap
 import android.os.Build
 import android.view.accessibility.AccessibilityNodeInfo
+import android.accessibilityservice.AccessibilityServiceInfo
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -63,6 +64,13 @@ class SessionOptionsVisualTest {
                 }
             }
             val automation = instrumentation.uiAutomation
+            val serviceInfo = automation.serviceInfo
+            serviceInfo.flags = serviceInfo.flags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
+            automation.serviceInfo = serviceInfo
+            fun fixtureRoot(): AccessibilityNodeInfo? = automation.windows
+                .mapNotNull { it.root }
+                .firstOrNull { it.packageName?.toString() == context.packageName }
+                ?: automation.rootInActiveWindow?.takeIf { it.packageName?.toString() == context.packageName }
             fun find(node: AccessibilityNodeInfo?, title: String): AccessibilityNodeInfo? {
                 if (node == null) return null
                 val labels = listOfNotNull(node.text, node.contentDescription).joinToString(" ")
@@ -84,12 +92,12 @@ class SessionOptionsVisualTest {
                 }).joinToString("\n")
             }
             fun option(title: String): AccessibilityNodeInfo {
-                repeat(30) {
+                repeat(100) {
                     instrumentation.waitForIdleSync()
-                    find(automation.rootInActiveWindow, title)?.let { return it }
+                    find(fixtureRoot(), title)?.let { return it }
                     Thread.sleep(100)
                 }
-                error("Missing accessible switch: " + title + "\n" + describe(automation.rootInActiveWindow).take(3000))
+                error("Missing accessible switch: " + title + "\n" + describe(fixtureRoot()).take(3000))
             }
             fun capture(suffix: String) {
                 instrumentation.waitForIdleSync()
