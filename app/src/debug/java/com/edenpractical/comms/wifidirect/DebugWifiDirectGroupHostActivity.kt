@@ -8,6 +8,8 @@ import com.edenpractical.comms.audio.DebugNearbyVoicePanel
 import com.edenpractical.comms.ui.DebugVerifiedConversationPanel
 import com.edenpractical.comms.ui.SessionConvenienceOptions
 import com.edenpractical.comms.transport.SessionConveniencePolicy
+import com.edenpractical.comms.pairing.LocalConnectionLossTone
+import androidx.lifecycle.Lifecycle
 import com.edenpractical.comms.ui.DebugNearbyRecoveryGuide
 import com.edenpractical.comms.ui.DebugNearbyRecoveryPanel
 import com.edenpractical.comms.bluetooth.DebugBluetoothApprovedTextChannel
@@ -73,12 +75,43 @@ class DebugWifiDirectGroupHostActivity : ComponentActivity() {
     private val convenience = SessionConveniencePolicy()
     private var convenienceToken: SessionConveniencePolicy.Token? = null
     private var conversationAwake by mutableStateOf(false)
+    private var lossAlertEnabled by mutableStateOf(false)
+    private val lossTone by lazy { LocalConnectionLossTone(applicationContext) }
+    private var terminalAlertToken: SessionConveniencePolicy.Token? = null
 
     private fun resetConvenience() {
+        lossTone.stop()
+        terminalAlertToken?.let { convenience.cancelLossAlert(it) }
+        terminalAlertToken = null
+        lossAlertEnabled = false
         convenienceToken?.let { convenience.end(it, SessionConveniencePolicy.End.OTHER) }
         convenienceToken = null
         conversationAwake = false
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+    }
+
+    private fun queueTerminalAlert(reason: SessionConveniencePolicy.End) {
+        val current = convenienceToken ?: return
+        if (verifiedChat.phase == DebugWifiDirectApprovedTcpSession.Phase.CHAT &&
+            convenience.end(current, reason)
+        ) terminalAlertToken = current
+    }
+
+    private fun dispatchTerminalAlert(current: SessionConveniencePolicy.Token?) {
+        if (current == null) return
+        if (foreground && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) &&
+            convenience.consumeLossAlert(current)
+        ) lossTone.play()
+        convenience.cancelLossAlert(current)
+    }
+
+    private fun changeLossAlert(value: Boolean) {
+        val current = convenienceToken ?: return
+        if (!(foreground && active != null && verifiedSession != null && ready()) ||
+            verifiedChat.phase != DebugWifiDirectApprovedTcpSession.Phase.CHAT
+        ) return
+        if (convenience.set(current, SessionConveniencePolicy.Option.CONNECTION_LOSS_ALERT, value))
+            lossAlertEnabled = convenience.isEnabled(current, SessionConveniencePolicy.Option.CONNECTION_LOSS_ALERT)
     }
 
     private fun changeConversationWake(value: Boolean) {
@@ -550,14 +583,21 @@ class DebugWifiDirectGroupHostActivity : ComponentActivity() {
                             handler, canContinue = {
                                 active === token && foreground && ready()
                             },
+                            onTerminal = { reason ->
+                                if (active === token && verifiedSession === owned)
+                                    queueTerminalAlert(reason)
+                            },
                             onStatus = { phase, note ->
                                 if (active === token && verifiedSession === owned) {
                                     verifiedChat.status(phase, note)
                                     if (phase == DebugWifiDirectApprovedTcpSession.Phase.STOPPED) {
+                                        val alertToken = terminalAlertToken
+                                        terminalAlertToken = null
                                         resetConvenience()
                                         localPrivacy.close()
                                         localVoice.disable()
                                         qaEvidence.end()
+                                        dispatchTerminalAlert(alertToken)
                                     }
                                     if (phase == DebugWifiDirectApprovedTcpSession.Phase.CHAT) {
                                         // Group remains alive only for the bounded live session.
@@ -750,9 +790,10 @@ class DebugWifiDirectGroupHostActivity : ComponentActivity() {
                                     SessionConvenienceOptions(
                                         sessionAvailable = convenienceToken != null,
                                         keepScreenAwake = conversationAwake,
-                                        connectionLossAlert = false,
+                                        connectionLossAlert = lossAlertEnabled,
                                         onKeepScreenAwakeChange = { changeConversationWake(it) },
-                                        onConnectionLossAlertChange = {}
+                                        onConnectionLossAlertChange = { changeLossAlert(it) },
+                                        alertAvailable = true
                                     )
                                 }
                             )
@@ -868,6 +909,11 @@ class DebugWifiDirectGroupHostActivity : ComponentActivity() {
             registered = false
             notice = "Cannot monitor system Wi-Fi Direct changes; host test unavailable."
         }
+    }
+
+    override fun onPause() {
+        lossTone.stop()
+        super.onPause()
     }
 
     override fun onStop() {
