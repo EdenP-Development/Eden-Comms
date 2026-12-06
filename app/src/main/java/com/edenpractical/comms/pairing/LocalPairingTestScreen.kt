@@ -1783,18 +1783,19 @@ internal fun LocalPairingTestScreen(
                         Text(if (showSessionOptions) "Hide session options" else "Session options")
                     }
                     if (showSessionOptions) {
+                        val renderedToken = convenienceToken
                         SessionConvenienceOptions(
                             sessionAvailable = convenienceToken != null,
                             keepScreenAwake = conversationAwake,
                             connectionLossAlert = lossAlertEnabled,
                             onKeepScreenAwakeChange = { value ->
-                                val token = convenienceToken
+                                val token = renderedToken
                                 if (stage == "demo" && token != null &&
                                     convenience.set(token, SessionConveniencePolicy.Option.KEEP_SCREEN_AWAKE, value)
                                 ) conversationAwake = convenience.isEnabled(token, SessionConveniencePolicy.Option.KEEP_SCREEN_AWAKE)
                             },
                             onConnectionLossAlertChange = { value ->
-                                val token = convenienceToken
+                                val token = renderedToken
                                 if (stage == "demo" && token != null &&
                                     convenience.set(token, SessionConveniencePolicy.Option.CONNECTION_LOSS_ALERT, value)
                                 ) lossAlertEnabled = convenience.isEnabled(token, SessionConveniencePolicy.Option.CONNECTION_LOSS_ALERT)
