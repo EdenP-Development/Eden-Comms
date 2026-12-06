@@ -29,6 +29,10 @@ Use the [repeatable range test worksheet](EC_R01B_RANGE_TEST_WORKSHEET.md) for b
 
 Stationary outdoor line-of-sight distance steps (feet): 10, 25, 50, 75, 100, 150, 200, 300, 400, 500 only when safe and practical. Stop at unsafe conditions or link loss; no need to reach maximum. Test both directions for text and speech; record both work / text only / unstable / no link / not tested. Record transport, device models/OS, obstacles, network setup, approximate distance and repeatability. Indoors and parked vehicles as separate environments. Use synthetic content, no QR/identifiers/audio recordings in shared notes. For carrier-free test disable mobile data or use inactive SIM and verify local link; for WAN-free LAN retain powered router and permitted peer traffic. Do not disrupt emergency access. No measured results yet.
 
+## Travel Mode architecture
+
+See [EC-R01-C platform feasibility and lifecycle proposal](EC_R01C_TRAVEL_MODE_ARCHITECTURE.md). No implementation yet; stationary physical baseline remains prerequisite.
+
 ## Acceptance for future opt-in implementation
 
 Prove default inactive; explanation before permission; independent consent; denial/revocation; no mic activation from receiving or reconnect; stop after disconnect, timeout, app termination or revoked permission; visible notification when background service active; battery and lifecycle behavior; Android restrictions; no new external traffic; accessible controls; explicit negative cases and real-device verification. Maintain independent security and release gates.
