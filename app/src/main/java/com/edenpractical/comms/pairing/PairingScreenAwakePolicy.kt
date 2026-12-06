@@ -9,13 +9,13 @@ package com.edenpractical.comms.pairing
  * any messaging capability. Screen power button and OS policy still win.
  */
 internal object PairingScreenAwakePolicy {
-    fun shouldKeepOn(stage: String): Boolean = when (stage) {
+    fun shouldKeepOn(stage: String, conversationOptIn: Boolean = false): Boolean = when (stage) {
         // A QR must remain visible long enough for the other phone to scan.
         "showHost", "scanHost", "scanReply", "showReply",
         // Avoid screen timeout while an OS socket/peer approval is in progress.
-        "connecting", "approval",
-        // The foreground-only live test requires the current screen to remain up.
-        "demo" -> true
+        "connecting", "approval" -> true
+        // The verified foreground conversation stays awake only by choice.
+        "demo" -> conversationOptIn
         else -> false // checking, choose, result, error or unknown never hold.
     }
 }
