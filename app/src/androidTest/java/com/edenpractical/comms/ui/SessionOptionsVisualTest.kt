@@ -65,12 +65,23 @@ class SessionOptionsVisualTest {
             val automation = instrumentation.uiAutomation
             fun find(node: AccessibilityNodeInfo?, title: String): AccessibilityNodeInfo? {
                 if (node == null) return null
-                if (node.isCheckable && node.text?.toString()?.contains(title) == true) return node
+                val labels = listOfNotNull(node.text, node.contentDescription).joinToString(" ")
+                if (node.isCheckable && labels.contains(title)) return node
                 for (i in 0 until node.childCount) {
                     val result = find(node.getChild(i), title)
                     if (result != null) return result
                 }
                 return null
+            }
+            fun describe(node: AccessibilityNodeInfo?, depth: Int = 0): String {
+                if (node == null || depth > 12) return ""
+                // Fixture-only hierarchy; never inspect an actual conversation.
+                val line = " ".repeat(depth) + node.className +
+                    " checkable=" + node.isCheckable + " enabled=" + node.isEnabled +
+                    " text=" + node.text + " description=" + node.contentDescription
+                return (listOf(line) + (0 until node.childCount).map {
+                    describe(node.getChild(it), depth + 1)
+                }).joinToString("\n")
             }
             fun option(title: String): AccessibilityNodeInfo {
                 repeat(30) {
@@ -78,7 +89,7 @@ class SessionOptionsVisualTest {
                     find(automation.rootInActiveWindow, title)?.let { return it }
                     Thread.sleep(100)
                 }
-                error("Missing accessible switch: " + title)
+                error("Missing accessible switch: " + title + "\n" + describe(automation.rootInActiveWindow).take(3000))
             }
             fun capture(suffix: String) {
                 instrumentation.waitForIdleSync()
