@@ -1,5 +1,9 @@
 # Eden Comms — Product & Design Bible
 
+## EC-ROADMAP-01 — Owner-approved direction (2026-12-05)
+
+[User-controlled capability expansion](EC_ROADMAP_01_USER_CONTROLLED_CAPABILITIES.md): privacy by default, capability by choice. Optional session capabilities are explained, explicitly authorized, visibly active only as needed and immediately revocable. Travel Mode, carrier-free use, range characterization, headset/physical PTT and future hotspot/group/mesh exploration are staged proposals, not first-release requirements. Current charter and release gates take precedence; no implementation authorized by this entry alone.
+
 **Version:** 0.1 · **Consolidated:** November 10, 2026 · **Status:** working
 reference for owner review, not an independently approved product/release.
 
