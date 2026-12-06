@@ -13,18 +13,37 @@ class ForegroundScreenAwakeGuards(unittest.TestCase):
         screen = SCREEN.read_text()
         policy = POLICY.read_text()
         self.assertIn("val pairingView = LocalView.current", screen)
-        self.assertIn("DisposableEffect(pairingView, stage)", screen)
-        self.assertIn("PairingScreenAwakePolicy.shouldKeepOn(stage)", screen)
+        self.assertIn("DisposableEffect(pairingView, stage, conversationAwake)", screen)
+        self.assertIn("PairingScreenAwakePolicy.shouldKeepOn(stage, conversationAwake)", screen)
         self.assertIn("pairingView.keepScreenOn = keepAwake", screen)
         self.assertIn("onDispose { pairingView.keepScreenOn = false }", screen)
         self.assertIn('"showHost", "scanHost", "scanReply", "showReply"', policy)
         self.assertIn('"connecting", "approval"', policy)
-        self.assertIn('"demo" -> true', policy)
+        self.assertIn('"demo" -> conversationOptIn', policy)
         self.assertIn("else -> false", policy)
         # Our existing foreground-only connection monitor must not be relaxed.
         self.assertIn("Lifecycle.Event.ON_STOP", screen)
         self.assertIn("stopTest()", screen)
         self.assertIn("clearTemporaryPairing()", screen)
+
+    def test_conversation_wake_authorization_is_session_scoped(self):
+        screen = SCREEN.read_text()
+        policy = POLICY.read_text()
+        self.assertIn("conversationOptIn: Boolean = false", policy)
+        self.assertIn("var conversationAwake by remember { mutableStateOf(false) }", screen)
+        reset = screen.split("fun resetConvenience() {", 1)[1].split("\n    }", 1)[0]
+        self.assertIn("convenience.end(", reset)
+        self.assertIn("convenienceToken = null", reset)
+        self.assertIn("conversationAwake = false", reset)
+        self.assertIn("fun stopTest() {\n        resetConvenience()", screen)
+        self.assertIn("resetConvenience()\n                            val ending = probe\n                            qaFinish", screen)
+        self.assertIn("removeObserver(observer)\n            resetConvenience()", screen)
+        approved = screen.split("LanDemoSession.Phase.APPROVAL_COMPLETE -> {", 1)[1].split("LanDemoSession.Phase.SENT", 1)[0]
+        self.assertIn("DebugApprovalGate.State.CONFIRMED", approved)
+        self.assertIn("resetConvenience()", approved)
+        self.assertIn("convenience.beginVerifiedSession()", approved)
+        self.assertEqual(screen.count("convenience.beginVerifiedSession()"), 1)
+        self.assertIn('if (stage == "demo" && token != null &&', screen)
 
     def test_no_wakelock_service_credential_or_release_capability(self):
         policy = POLICY.read_text()
