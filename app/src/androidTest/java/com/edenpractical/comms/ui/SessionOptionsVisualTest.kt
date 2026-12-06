@@ -1,0 +1,110 @@
+package com.edenpractical.comms.ui
+
+import android.content.Intent
+import android.content.pm.ApplicationInfo
+import android.graphics.Bitmap
+import android.os.Build
+import android.view.accessibility.AccessibilityNodeInfo
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.test.platform.app.InstrumentationRegistry
+import com.edenpractical.comms.MainActivity
+import java.io.File
+import org.junit.Test
+
+/** Synthetic presentation only: no peer, transport, microphone or real consent. */
+class SessionOptionsVisualTest {
+    @Test fun renderAndToggleOptions() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val context = instrumentation.targetContext
+        val args = InstrumentationRegistry.getArguments()
+        check(context.packageName == "com.edenpractical.comms.preview")
+        check(context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0)
+        check(Build.FINGERPRINT.contains("generic", true) ||
+            Build.FINGERPRINT.contains("sdk_gphone", true))
+        check(args.getString("edenDisposableQa") == "true")
+        val scene = args.getString("edenScene") ?: error("Scene required")
+        check(scene in setOf("normal-dark", "compact-light", "large-text-dark"))
+        val awake = mutableStateOf(false)
+        val alert = mutableStateOf(false)
+        val available = mutableStateOf(true)
+        val activity = instrumentation.startActivitySync(
+            Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        ) as MainActivity
+        try {
+            instrumentation.runOnMainSync {
+                activity.setContent {
+                    MaterialTheme(colorScheme = if (scene == "compact-light")
+                        lightColorScheme() else darkColorScheme()) {
+                        Surface(Modifier.fillMaxSize()) {
+                            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
+                                SessionConvenienceOptions(
+                                    sessionAvailable = available.value,
+                                    keepScreenAwake = awake.value,
+                                    connectionLossAlert = alert.value,
+                                    onKeepScreenAwakeChange = { awake.value = it },
+                                    onConnectionLossAlertChange = { alert.value = it },
+                                    alertAvailable = true
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+            val automation = instrumentation.uiAutomation
+            fun find(node: AccessibilityNodeInfo?, title: String): AccessibilityNodeInfo? {
+                if (node == null) return null
+                if (node.isCheckable && node.text?.toString()?.contains(title) == true) return node
+                for (i in 0 until node.childCount) {
+                    val result = find(node.getChild(i), title)
+                    if (result != null) return result
+                }
+                return null
+            }
+            fun option(title: String): AccessibilityNodeInfo {
+                repeat(30) {
+                    instrumentation.waitForIdleSync()
+                    find(automation.rootInActiveWindow, title)?.let { return it }
+                    Thread.sleep(100)
+                }
+                error("Missing accessible switch: " + title)
+            }
+            fun capture(suffix: String) {
+                instrumentation.waitForIdleSync()
+                Thread.sleep(500)
+                val bitmap = checkNotNull(automation.takeScreenshot())
+                val output = File(context.filesDir, "session-options-" + scene + "-" + suffix + ".png")
+                output.outputStream().use { check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) }
+                bitmap.recycle()
+            }
+            val wake = option("Keep screen awake")
+            val loss = option("Connection-loss alert")
+            check(wake.isEnabled && !wake.isChecked)
+            check(loss.isEnabled && !loss.isChecked)
+            capture("default")
+            check(wake.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+            check(option("Keep screen awake").isChecked)
+            check(option("Connection-loss alert").performAction(AccessibilityNodeInfo.ACTION_CLICK))
+            check(option("Connection-loss alert").isChecked)
+            capture("enabled")
+            instrumentation.runOnMainSync { available.value = false }
+            Thread.sleep(500)
+            check(!option("Keep screen awake").isEnabled && !option("Keep screen awake").isChecked)
+            check(!option("Connection-loss alert").isEnabled && !option("Connection-loss alert").isChecked)
+            capture("unavailable")
+        } finally {
+            instrumentation.runOnMainSync { activity.finish() }
+        }
+    }
+}
