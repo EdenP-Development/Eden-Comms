@@ -58,6 +58,8 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.edenpractical.comms.model.ConnectionMethod
 import com.edenpractical.comms.transport.NearbyDiscoverySession
+import com.edenpractical.comms.transport.SessionConveniencePolicy
+import com.edenpractical.comms.ui.SessionConvenienceOptions
 
 /**
  * Debug-build-only Bluetooth CLASSIC inquiry. No paired-device access, device
@@ -115,6 +117,29 @@ class DebugBluetoothDiscoveryActivity : ComponentActivity() {
     // F2-K: only the last sanitised stage emitted by the real TLS worker.
     // No peer IDs, certificate material, message content or history.
     private var verifiedProof by mutableStateOf<DebugBluetoothVerifiedStage?>(null)
+    private val convenience = SessionConveniencePolicy()
+    private var convenienceToken: SessionConveniencePolicy.Token? = null
+    private var conversationAwake by mutableStateOf(false)
+
+    private fun resetConvenience() {
+        convenienceToken?.let { convenience.end(it, SessionConveniencePolicy.End.OTHER) }
+        convenienceToken = null
+        conversationAwake = false
+        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+    }
+
+    private fun changeConversationWake(value: Boolean) {
+        val token = convenienceToken ?: return
+        if (!foreground || !chatReady ||
+            linkPhase != DebugRfcommAttemptGate.Phase.LINK_OPEN ||
+            !hasConnectPermission()
+        ) return
+        if (!convenience.set(token, SessionConveniencePolicy.Option.KEEP_SCREEN_AWAKE, value)) return
+        conversationAwake = convenience.isEnabled(token, SessionConveniencePolicy.Option.KEEP_SCREEN_AWAKE)
+        if (conversationAwake) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+    }
+
     private val linkController: DebugRfcommLinkController by lazy {
         DebugRfcommLinkController(
             handler = handler,
@@ -124,6 +149,7 @@ class DebugBluetoothDiscoveryActivity : ComponentActivity() {
                 linkPhase = phase
                 linkStatus = description
                 if (phase == DebugRfcommAttemptGate.Phase.STOPPED) {
+                    resetConvenience()
                     chatReady = false
                     chatDraft = ""
                     chatSendFeedback = ""
@@ -151,6 +177,8 @@ class DebugBluetoothDiscoveryActivity : ComponentActivity() {
                 qaEvidence.observe(event)
                 when (event) {
                     is DebugBluetoothApprovedTextChannel.Event.Ready -> {
+                        resetConvenience()
+                        convenienceToken = convenience.beginVerifiedSession()
                         chatReady = true
                         chatSendFeedback = ""
                         approvalPending = false
@@ -374,6 +402,7 @@ class DebugBluetoothDiscoveryActivity : ComponentActivity() {
                             DebugVerifiedConversationPanel(
                                 method = "Bluetooth",
                                 onDisconnect = {
+                                    resetConvenience()
                                     localVoice.disable()
                                     linkController.disconnect()
                                 },
@@ -392,7 +421,16 @@ class DebugBluetoothDiscoveryActivity : ComponentActivity() {
                                 },
                                 talkContent = { DebugNearbyVoicePanel(localVoice) },
                                 privacyContent = { DebugVerifiedNearbyPrivacyPanel(localPrivacy) },
-                                qaContent = { DebugNearbyQaPanel(qaEvidence) }
+                                qaContent = { DebugNearbyQaPanel(qaEvidence) },
+                                sessionOptionsContent = {
+                                    SessionConvenienceOptions(
+                                        sessionAvailable = convenienceToken != null,
+                                        keepScreenAwake = conversationAwake,
+                                        connectionLossAlert = false,
+                                        onKeepScreenAwakeChange = { changeConversationWake(it) },
+                                        onConnectionLossAlertChange = {}
+                                    )
+                                }
                             )
                         } else {
                         // Only an actual stopped link earns restart instructions.
@@ -667,6 +705,7 @@ class DebugBluetoothDiscoveryActivity : ComponentActivity() {
 
     override fun onStop() {
         foreground = false
+        resetConvenience()
         val token = attempt
         if (token != null) discoveryState.onBackground(token)
         stopHardware()
@@ -693,6 +732,7 @@ class DebugBluetoothDiscoveryActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        resetConvenience()
         stopHardware()
         clearCandidateMemory()
         linkController.background()
