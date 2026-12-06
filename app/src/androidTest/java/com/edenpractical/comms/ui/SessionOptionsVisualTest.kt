@@ -11,6 +11,8 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.core.view.WindowCompat
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -49,11 +51,13 @@ class SessionOptionsVisualTest {
                 activity.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                 activity.setShowWhenLocked(true)
                 activity.setTurnScreenOn(true)
+                WindowCompat.getInsetsController(activity.window, activity.window.decorView)
+                    .isAppearanceLightStatusBars = scene == "compact-light"
                 activity.setContent {
                     MaterialTheme(colorScheme = if (scene == "compact-light")
                         lightColorScheme() else darkColorScheme()) {
                         Surface(Modifier.fillMaxSize()) {
-                            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
+                            Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(16.dp)) {
                                 SessionConvenienceOptions(
                                     sessionAvailable = available.value,
                                     keepScreenAwake = awake.value,
