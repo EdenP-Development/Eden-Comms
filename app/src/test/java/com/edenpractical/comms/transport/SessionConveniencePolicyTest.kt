@@ -90,4 +90,43 @@ class SessionConveniencePolicyTest {
         assertFalse(a.end(tokenB, End.UNEXPECTED_LINK_LOSS))
         assertFalse(b.isEnabled(tokenB, Option.CONNECTION_LOSS_ALERT))
     }
+
+    @Test fun lossAlertCanBeConsumedOnlyOnce() {
+        val p = SessionConveniencePolicy()
+        val t = p.beginVerifiedSession()
+        p.set(t, Option.CONNECTION_LOSS_ALERT, true)
+        assertFalse(p.consumeLossAlert(t))
+        assertTrue(p.end(t, End.UNEXPECTED_LINK_LOSS))
+        assertTrue(p.consumeLossAlert(t))
+        assertFalse(p.consumeLossAlert(t))
+    }
+
+    @Test fun replacementInvalidatesQueuedAlert() {
+        val p = SessionConveniencePolicy()
+        val t = p.beginVerifiedSession()
+        p.set(t, Option.CONNECTION_LOSS_ALERT, true)
+        p.end(t, End.UNEXPECTED_LINK_LOSS)
+        p.beginVerifiedSession()
+        assertFalse(p.consumeLossAlert(t))
+    }
+
+    @Test fun cancellationIsScopedToEndedToken() {
+        val p = SessionConveniencePolicy()
+        val old = p.beginVerifiedSession()
+        val t = p.beginVerifiedSession()
+        p.set(t, Option.CONNECTION_LOSS_ALERT, true)
+        p.end(t, End.UNEXPECTED_LINK_LOSS)
+        p.cancelLossAlert(old)
+        assertFalse(p.consumeLossAlert(old))
+        p.cancelLossAlert(t)
+        assertFalse(p.consumeLossAlert(t))
+    }
+
+    @Test fun normalEndNeverQueuesAlert() {
+        val p = SessionConveniencePolicy()
+        val t = p.beginVerifiedSession()
+        p.set(t, Option.CONNECTION_LOSS_ALERT, true)
+        p.end(t, End.USER_DISCONNECT)
+        assertFalse(p.consumeLossAlert(t))
+    }
 }
