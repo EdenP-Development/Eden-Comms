@@ -1,5 +1,7 @@
 package com.edenpractical.comms.wifidirect
 
+import com.edenpractical.comms.transport.SessionConveniencePolicy
+
 import android.os.Handler
 import android.os.Build
 import com.edenpractical.comms.bluetooth.DebugBluetoothTlsProbeInput
@@ -34,7 +36,8 @@ internal class DebugWifiDirectApprovedTcpSession(
     private val onApprovalReady: (Boolean) -> Unit,
     private val onText: (DebugBluetoothApprovedTextChannel.Event) -> Unit,
     // Public pin metadata for optional user-owned storage, NOT authentication.
-    private val onApprovedIdentity: (ByteArray, ByteArray) -> Unit = { _, _ -> }
+    private val onApprovedIdentity: (ByteArray, ByteArray) -> Unit = { _, _ -> },
+    private val onTerminal: (SessionConveniencePolicy.End) -> Unit = {}
 ) : Closeable {
     companion object {
         const val PORT = 39_762 // distinct from zero-payload P2P reachability
@@ -129,7 +132,7 @@ internal class DebugWifiDirectApprovedTcpSession(
                     process(token, outbound, request)
                 }
             } catch (_: Exception) {
-                stop(token, "Wi-Fi Direct socket, authentication or session failed.")
+                stop(token, "Wi-Fi Direct socket, authentication or session failed.", SessionConveniencePolicy.End.UNEXPECTED_LINK_LOSS)
             } finally {
                 request.close()
                 stop(token, "Wi-Fi Direct session ended; start fresh QR to reconnect.")
@@ -278,7 +281,7 @@ internal class DebugWifiDirectApprovedTcpSession(
 
     private fun textEvent(token: Attempt, event: DebugBluetoothApprovedTextChannel.Event) {
         if (event is DebugBluetoothApprovedTextChannel.Event.Failed) {
-            stop(token, "Wi-Fi Direct encrypted writer failed; connection closed.")
+            stop(token, "Wi-Fi Direct encrypted writer failed; connection closed.", SessionConveniencePolicy.End.UNEXPECTED_LINK_LOSS)
             return
         }
         handler.post {
@@ -322,7 +325,8 @@ internal class DebugWifiDirectApprovedTcpSession(
         stop(token, "Disconnected; fresh QR and approvals required to reconnect.")
     }
 
-    private fun stop(token: Attempt, note: String) {
+    private fun stop(token: Attempt, note: String,
+                     reason: SessionConveniencePolicy.End = SessionConveniencePolicy.End.OTHER) {
         val closeListener: ServerSocket?
         val closeSocket: Socket?
         val closeDecision: DebugBluetoothConsentDecision?
@@ -352,6 +356,7 @@ internal class DebugWifiDirectApprovedTcpSession(
                 if (active != null || lastStopped !== token) return@post
             }
             onApprovalReady(false)
+            onTerminal(reason)
             onStatus(Phase.STOPPED, note)
         }
     }
