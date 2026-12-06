@@ -71,10 +71,17 @@ class SessionOptionsVisualTest {
                 .mapNotNull { it.root }
                 .firstOrNull { it.packageName?.toString() == context.packageName }
                 ?: automation.rootInActiveWindow?.takeIf { it.packageName?.toString() == context.packageName }
+            // Compose exposes the checkable row and its label as separate nodes.
+            // Match the exact label inside that row, never an unrelated sibling.
+            fun containsLabel(node: AccessibilityNodeInfo?, title: String): Boolean {
+                if (node == null) return false
+                if (node.text?.toString() == title ||
+                    node.contentDescription?.toString() == title) return true
+                return (0 until node.childCount).any { containsLabel(node.getChild(it), title) }
+            }
             fun find(node: AccessibilityNodeInfo?, title: String): AccessibilityNodeInfo? {
                 if (node == null) return null
-                val labels = listOfNotNull(node.text, node.contentDescription).joinToString(" ")
-                if (node.isCheckable && labels.contains(title)) return node
+                if (node.isCheckable && containsLabel(node, title)) return node
                 for (i in 0 until node.childCount) {
                     val result = find(node.getChild(i), title)
                     if (result != null) return result
