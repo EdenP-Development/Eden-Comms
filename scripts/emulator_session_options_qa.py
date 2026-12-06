@@ -1,5 +1,4 @@
 """Disposable preview-only emulator UI qualification. No real sessions or audio."""
-import os
 from pathlib import Path
 import re
 import subprocess
@@ -42,6 +41,17 @@ def main():
                          "-e", "class", "com.edenpractical.comms.ui.SessionOptionsVisualTest",
                          "-e", "edenDisposableQa", "true", "-e", "edenScene", scene, RUNNER)
             if not re.search(r"OK \(1 test\)", result) or "FAILURES!!!" in result:
+                # Only this guarded synthetic fixture is executed. Keep its test
+                # exception and stack frames, not general device logs.
+                diagnostic = [line for line in result.splitlines()
+                              if line.startswith(("INSTRUMENTATION_STATUS: stack=",
+                                                  "INSTRUMENTATION_STATUS: Error=",
+                                                  "INSTRUMENTATION_STATUS_CODE:",
+                                                  "INSTRUMENTATION_CODE:",
+                                                  "INSTRUMENTATION_RESULT: shortMsg="))
+                              or line.lstrip().startswith(("java.lang.", "at com.edenpractical.",
+                                                           "Caused by:", "FAILURES!!!", "Tests run:"))]
+                print("\n".join(diagnostic)[:4000], flush=True)
                 raise RuntimeError("Session options instrumentation failed: " + scene)
             for state in ("default", "enabled", "unavailable"):
                 name = f"session-options-{scene}-{state}.png"
