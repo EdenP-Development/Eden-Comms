@@ -105,8 +105,9 @@ class DebugWifiDirectGroupHostActivity : ComponentActivity() {
         convenience.cancelLossAlert(current)
     }
 
-    private fun changeLossAlert(value: Boolean) {
-        val current = convenienceToken ?: return
+    private fun changeLossAlert(renderedToken: SessionConveniencePolicy.Token?, value: Boolean) {
+        val current = renderedToken ?: return
+        if (convenienceToken !== current) return
         if (!(foreground && active != null && verifiedSession != null && ready()) ||
             verifiedChat.phase != DebugWifiDirectApprovedTcpSession.Phase.CHAT
         ) return
@@ -114,8 +115,9 @@ class DebugWifiDirectGroupHostActivity : ComponentActivity() {
             lossAlertEnabled = convenience.isEnabled(current, SessionConveniencePolicy.Option.CONNECTION_LOSS_ALERT)
     }
 
-    private fun changeConversationWake(value: Boolean) {
-        val current = convenienceToken ?: return
+    private fun changeConversationWake(renderedToken: SessionConveniencePolicy.Token?, value: Boolean) {
+        val current = renderedToken ?: return
+        if (convenienceToken !== current) return
         if (!(foreground && active != null && verifiedSession != null && ready()) ||
             verifiedChat.phase != DebugWifiDirectApprovedTcpSession.Phase.CHAT
         ) return
@@ -793,12 +795,13 @@ class DebugWifiDirectGroupHostActivity : ComponentActivity() {
                                 privacyContent = { DebugVerifiedNearbyPrivacyPanel(localPrivacy) },
                                 qaContent = { DebugNearbyQaPanel(qaEvidence) },
                                 sessionOptionsContent = {
+                                    val renderedToken = convenienceToken
                                     SessionConvenienceOptions(
                                         sessionAvailable = convenienceToken != null,
                                         keepScreenAwake = conversationAwake,
                                         connectionLossAlert = lossAlertEnabled,
-                                        onKeepScreenAwakeChange = { changeConversationWake(it) },
-                                        onConnectionLossAlertChange = { changeLossAlert(it) },
+                                        onKeepScreenAwakeChange = { changeConversationWake(renderedToken, it) },
+                                        onConnectionLossAlertChange = { changeLossAlert(renderedToken, it) },
                                         alertAvailable = true
                                     )
                                 }
