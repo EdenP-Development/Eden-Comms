@@ -50,7 +50,8 @@ def main():
                                                   "INSTRUMENTATION_CODE:",
                                                   "INSTRUMENTATION_RESULT: shortMsg="))
                               or line.lstrip().startswith(("java.lang.", "at com.edenpractical.",
-                                                           "Caused by:", "FAILURES!!!", "Tests run:"))]
+                                                           "Caused by:", "FAILURES!!!", "Tests run:"))
+                              or "checkable=" in line]
                 print("\n".join(diagnostic)[:4000], flush=True)
                 raise RuntimeError("Session options instrumentation failed: " + scene)
             for state in ("default", "enabled", "unavailable"):
