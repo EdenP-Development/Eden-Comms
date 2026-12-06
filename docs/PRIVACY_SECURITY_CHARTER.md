@@ -2,6 +2,10 @@
 Status: **normative project requirements; not evidence of an audited product**. Date: 2026-11-03.
 Owner: Eden Practical / Eden Comms.
 
+## EC-ROADMAP-01 — Owner-directed capability design (2026-12-05)
+
+Privacy by default, capability by choice. See [approved design direction and proposed roadmap](EC_ROADMAP_01_USER_CONTROLLED_CAPABILITIES.md). Optional capability design must meet all existing normative MUSTs; user consent does not waive authentication, encryption, retention, permission minimization or fail-closed teardown. Background receiving, headset PTT and future transports remain proposed, not activated; any changes to current lifecycle constraints require explicit reviewed design and acceptance. No continuous mic or silent reconnect. Current internal 10159 remains frozen.
+
 ## Mission and user promise
 Eden Comms exists to provide understandable, direct, private communication between nearby people. We are not building a surveillance, advertising, social, or cloud communications product.
 
