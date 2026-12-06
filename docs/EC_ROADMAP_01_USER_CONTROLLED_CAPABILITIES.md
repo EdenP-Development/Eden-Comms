@@ -25,6 +25,8 @@ Travel Mode is a proposed future milestone, not a Beta 1 blocker. Towing and sep
 
 ## Range worksheet (optional, not counted in 54-case matrix)
 
+Use the [repeatable range test worksheet](EC_R01B_RANGE_TEST_WORKSHEET.md) for bidirectional sample counts, parked-vehicle and carrier/WAN-free checks. Roadmap documentation CI 47586216031 passed.
+
 Stationary outdoor line-of-sight distance steps (feet): 10, 25, 50, 75, 100, 150, 200, 300, 400, 500 only when safe and practical. Stop at unsafe conditions or link loss; no need to reach maximum. Test both directions for text and speech; record both work / text only / unstable / no link / not tested. Record transport, device models/OS, obstacles, network setup, approximate distance and repeatability. Indoors and parked vehicles as separate environments. Use synthetic content, no QR/identifiers/audio recordings in shared notes. For carrier-free test disable mobile data or use inactive SIM and verify local link; for WAN-free LAN retain powered router and permitted peer traffic. Do not disrupt emergency access. No measured results yet.
 
 ## Acceptance for future opt-in implementation
