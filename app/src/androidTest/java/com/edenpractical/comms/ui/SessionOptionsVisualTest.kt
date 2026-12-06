@@ -109,23 +109,24 @@ class SessionOptionsVisualTest {
                 output.outputStream().use { check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) }
                 bitmap.recycle()
             }
-            fun option(title: String, expected: Boolean? = null): AccessibilityNodeInfo {
+            fun option(title: String, expected: Boolean? = null, enabled: Boolean? = null): AccessibilityNodeInfo {
                 repeat(100) {
                     instrumentation.waitForIdleSync()
                     fixtureRoots().forEach { root ->
                         val found = find(root, title)
-                        if (found != null && (expected == null || found.isChecked == expected)) return found
+                        if (found != null && (expected == null || found.isChecked == expected) &&
+                            (enabled == null || found.isEnabled == enabled)) return found
                     }
                     Thread.sleep(100)
                 }
                 capture("failure")
                 val roots = fixtureRoots()
-                error("Missing accessible switch: " + title +
+                error("Expected accessible switch state: " + title + "; checked=" + expected + "; enabled=" + enabled +
                     "; fixture roots=" + roots.size + "; windows=" + automation.windows.size +
                     "\n" + roots.joinToString("\n") { describe(it) }.take(3000))
             }
-            val wake = option("Keep screen awake")
-            val loss = option("Connection-loss alert")
+            val wake = option("Keep screen awake", false, true)
+            val loss = option("Connection-loss alert", false, true)
             check(wake.isEnabled && !wake.isChecked)
             check(loss.isEnabled && !loss.isChecked)
             capture("default")
@@ -135,9 +136,10 @@ class SessionOptionsVisualTest {
             check(option("Connection-loss alert", true).isChecked)
             capture("enabled")
             instrumentation.runOnMainSync { available.value = false }
-            Thread.sleep(500)
-            check(!option("Keep screen awake").isEnabled && !option("Keep screen awake").isChecked)
-            check(!option("Connection-loss alert").isEnabled && !option("Connection-loss alert").isChecked)
+            val disabledWake = option("Keep screen awake", false, false)
+            val disabledLoss = option("Connection-loss alert", false, false)
+            check(!disabledWake.isEnabled && !disabledWake.isChecked)
+            check(!disabledLoss.isEnabled && !disabledLoss.isChecked)
             capture("unavailable")
         } finally {
             instrumentation.runOnMainSync { activity.finish() }
