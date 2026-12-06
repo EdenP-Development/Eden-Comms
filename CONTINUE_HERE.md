@@ -1,5 +1,9 @@
 # Continue Eden Comms
 
+## EC-ROADMAP-01 — Owner feedback and future capability direction (2026-12-05 UTC)
+
+Owner reports positive initial appearance/functionality impression; two-phone test remains NOT RUN (0/54). [User-controlled capability expansion](docs/EC_ROADMAP_01_USER_CONTROLLED_CAPABILITIES.md) records agreed doctrine, towing/separate-vehicle use case, optional range worksheet and staged Travel Mode design. Maintain frozen internal 10159; next actual work is stationary physical qualification, then optional range characterization. Future capability implementation requires separate justified increment and reviewed lifecycle/security acceptance. No new runtime change, permission, signing or public release. NO-SHIP.
+
 ## EC-I18J — engineering assurance consolidated (2026-12-05 UTC)
 
 Frozen internal 10159 remains the controlled field target, source 6da50066e62f507eae091da897ea153165f269ff, APK SHA256 bba590a24fa11de2848f554a820eceff5981d0c6fd99fe9178df45fe380eeeb5. Latest completed documentation CI 47423576799 passed. 460 regression, 40 exact visual, independent SDK v2/v3, 38 isolated instrumentation passed. 142 resolved coordinates screened with zero OSV matches after Guava remediation; not exhaustive security clearance. Licensing and native evidence: [attribution draft](docs/evidence/internal-10159-attribution-draft.md), [class reconciliation](docs/evidence/internal-10159-class-reconciliation.md). 12/12 native hash matches; 23,917 DEX definitions, 17,648 unique library name matches, 1,496 unmatched app namespace, 4,773 other unmatched names all consistent with synthetic/resource/compiler patterns; no bytecode equivalence claim. Seven private evidence archives preserved and independently restored as recorded. Exact libyuv revision and final production attribution/SBOM remain open. Hub BUS-02 updated with reusable approach.
