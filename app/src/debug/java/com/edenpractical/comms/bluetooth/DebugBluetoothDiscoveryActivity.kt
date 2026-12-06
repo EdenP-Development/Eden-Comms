@@ -58,6 +58,8 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.edenpractical.comms.model.ConnectionMethod
 import com.edenpractical.comms.transport.NearbyDiscoverySession
+import androidx.lifecycle.Lifecycle
+import com.edenpractical.comms.pairing.LocalConnectionLossTone
 import com.edenpractical.comms.transport.SessionConveniencePolicy
 import com.edenpractical.comms.ui.SessionConvenienceOptions
 
@@ -120,8 +122,15 @@ class DebugBluetoothDiscoveryActivity : ComponentActivity() {
     private val convenience = SessionConveniencePolicy()
     private var convenienceToken: SessionConveniencePolicy.Token? = null
     private var conversationAwake by mutableStateOf(false)
+    private var lossAlertEnabled by mutableStateOf(false)
+    private val lossTone by lazy { LocalConnectionLossTone(applicationContext) }
+    private var terminalAlertToken: SessionConveniencePolicy.Token? = null
 
     private fun resetConvenience() {
+        lossTone.stop()
+        terminalAlertToken?.let { convenience.cancelLossAlert(it) }
+        terminalAlertToken = null
+        lossAlertEnabled = false
         convenienceToken?.let { convenience.end(it, SessionConveniencePolicy.End.OTHER) }
         convenienceToken = null
         conversationAwake = false
@@ -140,6 +149,16 @@ class DebugBluetoothDiscoveryActivity : ComponentActivity() {
         else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
 
+    private fun changeLossAlert(value: Boolean) {
+        val token = convenienceToken ?: return
+        if (!foreground || !chatReady ||
+            linkPhase != DebugRfcommAttemptGate.Phase.LINK_OPEN ||
+            !hasConnectPermission()
+        ) return
+        if (convenience.set(token, SessionConveniencePolicy.Option.CONNECTION_LOSS_ALERT, value))
+            lossAlertEnabled = convenience.isEnabled(token, SessionConveniencePolicy.Option.CONNECTION_LOSS_ALERT)
+    }
+
     private val linkController: DebugRfcommLinkController by lazy {
         DebugRfcommLinkController(
             handler = handler,
@@ -149,6 +168,8 @@ class DebugBluetoothDiscoveryActivity : ComponentActivity() {
                 linkPhase = phase
                 linkStatus = description
                 if (phase == DebugRfcommAttemptGate.Phase.STOPPED) {
+                    val alertToken = terminalAlertToken
+                    terminalAlertToken = null
                     resetConvenience()
                     chatReady = false
                     chatDraft = ""
@@ -162,7 +183,19 @@ class DebugBluetoothDiscoveryActivity : ComponentActivity() {
                     // restart the actual two-phone flow with fresh codes.
                     qrCoordinator.clear()
                     clearCandidateMemory()
+                    if (alertToken != null) {
+                        if (foreground && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) &&
+                            hasConnectPermission() && convenience.consumeLossAlert(alertToken)
+                        ) lossTone.play()
+                        convenience.cancelLossAlert(alertToken)
+                    }
                 }
+            },
+            onTerminal = { why ->
+                val token = convenienceToken
+                if (token != null && chatReady &&
+                    convenience.end(token, BluetoothConvenienceEndReason.classify(why))
+                ) terminalAlertToken = token
             },
             onApprovalReady = { available ->
                 approvalPending = available
@@ -426,9 +459,10 @@ class DebugBluetoothDiscoveryActivity : ComponentActivity() {
                                     SessionConvenienceOptions(
                                         sessionAvailable = convenienceToken != null,
                                         keepScreenAwake = conversationAwake,
-                                        connectionLossAlert = false,
+                                        connectionLossAlert = lossAlertEnabled,
                                         onKeepScreenAwakeChange = { changeConversationWake(it) },
-                                        onConnectionLossAlertChange = {}
+                                        onConnectionLossAlertChange = { changeLossAlert(it) },
+                                        alertAvailable = true
                                     )
                                 }
                             )
@@ -701,6 +735,11 @@ class DebugBluetoothDiscoveryActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         foreground = true
+    }
+
+    override fun onPause() {
+        lossTone.stop()
+        super.onPause()
     }
 
     override fun onStop() {
