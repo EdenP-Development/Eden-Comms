@@ -53,6 +53,15 @@ def main():
                                                            "Caused by:", "FAILURES!!!", "Tests run:"))
                               or "checkable=" in line]
                 print("\n".join(diagnostic)[:4000], flush=True)
+                # Preserve available fixture screenshots without marking the scene passed.
+                for state in ("default", "enabled", "unavailable", "failure"):
+                    name = f"session-options-{scene}-{state}.png"
+                    try:
+                        png = adb("exec-out", "run-as", PACKAGE, "cat", "files/" + name, binary=True)
+                        if png.startswith(b"\x89PNG\r\n\x1a\n"):
+                            (OUT / name).write_bytes(png)
+                    except subprocess.CalledProcessError:
+                        pass
                 raise RuntimeError("Session options instrumentation failed: " + scene)
             for state in ("default", "enabled", "unavailable"):
                 name = f"session-options-{scene}-{state}.png"
