@@ -41,8 +41,10 @@ class SessionOptionsVisualTest {
             Build.FINGERPRINT.contains("sdk_gphone", true))
         check(args.getString("edenDisposableQa") == "true")
         val scene = args.getString("edenScene") ?: error("Scene required")
-        check(scene in setOf("normal-dark", "compact-light", "large-text-dark", "panel-bluetooth", "panel-p2p"))
+        check(scene in setOf("normal-dark", "compact-light", "large-text-dark", "panel-bluetooth", "panel-p2p", "lan-compact"))
         val panel = scene.startsWith("panel-")
+        val lan = scene == "lan-compact"
+        val identity = mutableStateOf(1)
         val disconnected = mutableStateOf(false)
         val leaveTalk = java.util.concurrent.atomic.AtomicInteger(0)
         val awake = mutableStateOf(false)
@@ -83,6 +85,11 @@ class SessionOptionsVisualTest {
                                             qaContent = { Text("Synthetic QA fixture") },
                                             sessionOptionsContent = options
                                         ) else Text("Synthetic session ended")
+                                    }
+                                } else if (lan) {
+                                    NearbyAppearance {
+                                        Text("Synthetic LAN conversation fixture")
+                                        LanSessionOptionsDisclosure(sessionIdentity = identity.value, content = options)
                                     }
                                 } else options()
                             }
@@ -147,7 +154,7 @@ class SessionOptionsVisualTest {
             }
             fun revealAfterMiss(attempt: Int) {
                 // Search both directions, bounded; never bypass the actual UI.
-                if (panel && attempt >= 5 && attempt % 5 == 0) {
+                if ((panel || lan) && attempt >= 5 && attempt % 5 == 0) {
                     scrollFixture((attempt / 25) % 2 == 0)
                 }
             }
@@ -176,6 +183,16 @@ class SessionOptionsVisualTest {
                 }
                 return null
             }
+            fun awaitLabel(title: String) {
+                repeat(100) { attempt ->
+                    instrumentation.waitForIdleSync()
+                    if (fixtureRoots().any { actionable(it, title) != null }) return
+                    revealAfterMiss(attempt)
+                    Thread.sleep(100)
+                }
+                capture("failure")
+                error("Missing disclosure label: " + title)
+            }
             fun clickLabel(title: String) {
                 repeat(100) { attempt ->
                     instrumentation.waitForIdleSync()
@@ -193,6 +210,11 @@ class SessionOptionsVisualTest {
                 check(fixtureRoots().none { find(it, "Keep screen awake") != null })
                 clickLabel("SHOW SESSION OPTIONS")
             }
+            if (lan) {
+                awaitLabel("Show session options")
+                check(fixtureRoots().none { find(it, "Keep screen awake") != null })
+                clickLabel("Show session options")
+            }
             val wake = option("Keep screen awake", false, true)
             val loss = option("Connection-loss alert", false, true)
             check(wake.isEnabled && !wake.isChecked)
@@ -209,6 +231,24 @@ class SessionOptionsVisualTest {
             check(!disabledWake.isEnabled && !disabledWake.isChecked)
             check(!disabledLoss.isEnabled && !disabledLoss.isChecked)
             capture("unavailable")
+            if (lan) {
+                clickLabel("Hide session options")
+                awaitLabel("Show session options")
+                check(fixtureRoots().none { find(it, "Keep screen awake") != null })
+                clickLabel("Show session options")
+                option("Keep screen awake", false, false)
+                instrumentation.runOnMainSync {
+                    identity.value += 1
+                    awake.value = false
+                    alert.value = false
+                    available.value = true
+                }
+                awaitLabel("Show session options")
+                check(fixtureRoots().none { find(it, "Keep screen awake") != null })
+                clickLabel("Show session options")
+                option("Keep screen awake", false, true)
+                option("Connection-loss alert", false, true)
+            }
             if (panel) {
                 clickLabel("HIDE SESSION OPTIONS")
                 clickLabel("TALK")
