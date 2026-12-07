@@ -132,14 +132,34 @@ class SessionOptionsVisualTest {
                 output.outputStream().use { check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) }
                 bitmap.recycle()
             }
+            fun scrollContainer(node: AccessibilityNodeInfo?): AccessibilityNodeInfo? {
+                if (node == null) return null
+                if (node.isScrollable && node.className?.toString() == "android.widget.ScrollView") return node
+                for (i in 0 until node.childCount) {
+                    scrollContainer(node.getChild(i))?.let { return it }
+                }
+                return null
+            }
+            fun scrollFixture(forward: Boolean): Boolean {
+                val action = if (forward) AccessibilityNodeInfo.ACTION_SCROLL_FORWARD
+                    else AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD
+                return fixtureRoots().any { scrollContainer(it)?.performAction(action) == true }
+            }
+            fun revealAfterMiss(attempt: Int) {
+                // Search both directions, bounded; never bypass the actual UI.
+                if (panel && attempt >= 5 && attempt % 5 == 0) {
+                    scrollFixture((attempt / 25) % 2 == 0)
+                }
+            }
             fun option(title: String, expected: Boolean? = null, enabled: Boolean? = null): AccessibilityNodeInfo {
-                repeat(100) {
+                repeat(100) { attempt ->
                     instrumentation.waitForIdleSync()
                     fixtureRoots().forEach { root ->
                         val found = find(root, title)
                         if (found != null && (expected == null || found.isChecked == expected) &&
                             (enabled == null || found.isEnabled == enabled)) return found
                     }
+                    revealAfterMiss(attempt)
                     Thread.sleep(100)
                 }
                 capture("failure")
@@ -157,12 +177,13 @@ class SessionOptionsVisualTest {
                 return null
             }
             fun clickLabel(title: String) {
-                repeat(100) {
+                repeat(100) { attempt ->
                     instrumentation.waitForIdleSync()
                     for (root in fixtureRoots()) {
                         val target = actionable(root, title)
                         if (target != null && target.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return
                     }
+                    revealAfterMiss(attempt)
                     Thread.sleep(100)
                 }
                 capture("failure")
@@ -177,7 +198,7 @@ class SessionOptionsVisualTest {
             check(wake.isEnabled && !wake.isChecked)
             check(loss.isEnabled && !loss.isChecked)
             capture("default")
-            check(wake.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+            check(option("Keep screen awake", false, true).performAction(AccessibilityNodeInfo.ACTION_CLICK))
             check(option("Keep screen awake", true).isChecked)
             check(option("Connection-loss alert").performAction(AccessibilityNodeInfo.ACTION_CLICK))
             check(option("Connection-loss alert", true).isChecked)
