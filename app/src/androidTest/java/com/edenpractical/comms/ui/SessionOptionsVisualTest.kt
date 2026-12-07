@@ -17,6 +17,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import com.edenpractical.comms.appearance.NearbyAppearance
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.mutableStateOf
@@ -39,7 +41,10 @@ class SessionOptionsVisualTest {
             Build.FINGERPRINT.contains("sdk_gphone", true))
         check(args.getString("edenDisposableQa") == "true")
         val scene = args.getString("edenScene") ?: error("Scene required")
-        check(scene in setOf("normal-dark", "compact-light", "large-text-dark"))
+        check(scene in setOf("normal-dark", "compact-light", "large-text-dark", "panel-bluetooth", "panel-p2p"))
+        val panel = scene.startsWith("panel-")
+        val disconnected = mutableStateOf(false)
+        val leaveTalk = java.util.concurrent.atomic.AtomicInteger(0)
         val awake = mutableStateOf(false)
         val alert = mutableStateOf(false)
         val available = mutableStateOf(true)
@@ -58,14 +63,28 @@ class SessionOptionsVisualTest {
                         lightColorScheme() else darkColorScheme()) {
                         Surface(Modifier.fillMaxSize()) {
                             Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(16.dp)) {
-                                SessionConvenienceOptions(
+                                val options: @androidx.compose.runtime.Composable () -> Unit = { SessionConvenienceOptions(
                                     sessionAvailable = available.value,
                                     keepScreenAwake = awake.value,
                                     connectionLossAlert = alert.value,
                                     onKeepScreenAwakeChange = { awake.value = it },
                                     onConnectionLossAlertChange = { alert.value = it },
                                     alertAvailable = true
-                                )
+                                ) }
+                                if (panel) {
+                                    NearbyAppearance {
+                                        if (!disconnected.value) DebugVerifiedConversationPanel(
+                                            method = if (scene == "panel-bluetooth") "Bluetooth" else "Wi-Fi Direct",
+                                            onDisconnect = { disconnected.value = true },
+                                            onLeaveTalk = { leaveTalk.incrementAndGet() },
+                                            textContent = { Text("Synthetic text fixture") },
+                                            talkContent = { Text("Synthetic talk fixture") },
+                                            privacyContent = { Text("Synthetic privacy fixture") },
+                                            qaContent = { Text("Synthetic QA fixture") },
+                                            sessionOptionsContent = options
+                                        ) else Text("Synthetic session ended")
+                                    }
+                                } else options()
                             }
                         }
                     }
@@ -129,6 +148,30 @@ class SessionOptionsVisualTest {
                     "; fixture roots=" + roots.size + "; windows=" + automation.windows.size +
                     "\n" + roots.joinToString("\n") { describe(it) }.take(3000))
             }
+            fun actionable(node: AccessibilityNodeInfo?, title: String): AccessibilityNodeInfo? {
+                if (node == null) return null
+                if (node.isClickable && containsLabel(node, title)) return node
+                for (i in 0 until node.childCount) {
+                    actionable(node.getChild(i), title)?.let { return it }
+                }
+                return null
+            }
+            fun clickLabel(title: String) {
+                repeat(100) {
+                    instrumentation.waitForIdleSync()
+                    for (root in fixtureRoots()) {
+                        val target = actionable(root, title)
+                        if (target != null && target.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return
+                    }
+                    Thread.sleep(100)
+                }
+                capture("failure")
+                error("Missing actionable fixture label: " + title)
+            }
+            if (panel) {
+                check(fixtureRoots().none { find(it, "Keep screen awake") != null })
+                clickLabel("SHOW SESSION OPTIONS")
+            }
             val wake = option("Keep screen awake", false, true)
             val loss = option("Connection-loss alert", false, true)
             check(wake.isEnabled && !wake.isChecked)
@@ -145,6 +188,15 @@ class SessionOptionsVisualTest {
             check(!disabledWake.isEnabled && !disabledWake.isChecked)
             check(!disabledLoss.isEnabled && !disabledLoss.isChecked)
             capture("unavailable")
+            if (panel) {
+                clickLabel("HIDE SESSION OPTIONS")
+                clickLabel("TALK")
+                clickLabel("TEXT")
+                check(leaveTalk.get() > 0)
+                clickLabel("DISCONNECT THIS TEST SESSION")
+                instrumentation.waitForIdleSync()
+                check(disconnected.value)
+            }
         } finally {
             instrumentation.runOnMainSync { activity.finish() }
         }
