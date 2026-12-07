@@ -34,6 +34,7 @@ def main():
             ("large-text-dark", "1080x2340", "1.5"),
             ("panel-bluetooth", "1080x2340", "1.0"),
             ("panel-p2p", "720x1280", "1.0"),
+            ("lan-compact", "720x1280", "1.0"),
         ):
             adb("shell", "wm", "size", size)
             adb("shell", "wm", "density", "320")
