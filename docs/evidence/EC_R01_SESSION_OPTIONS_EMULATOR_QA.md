@@ -21,3 +21,6 @@ Evidence: runs 47685675793 (hierarchy), 47692071853 (two scenes passed), 4769441
 
 ## Boundaries
 Internal 10159 unchanged. No live peers, real consent, microphone or connection loss tone exercised. Physical two-phone acceptance and independent review remain open. Draft PR 310; no release authorization.
+
+## Corrected visual checkpoint — 2026-12-07
+Source 007c2865f92a071eafceecdc69f2c8b4de2ecbaa; emulator run 47696195147 success. Ordinary Android checks run 47696201315 at documentation-only successor 3af695fa3bcf23a2b4209026d5149cd8739a40f7 success. Artifact 16007032272, 574732 bytes, SHA-256 246b80ea223c4c33070035d17beb1d8138b32392b83279b8d10644eb5d2dd264. ZIP CRC verified, nine PNGs decoded and contact sheet visually inspected. System bar overlap and light status icon contrast corrected; all three configurations show distinguishable switch states and no visible truncation. Generic Material synthetic component fixture only, not integrated screens or physical acceptance. Central lessons index LL-038 committed at Eden-Development-Standards 380c76b1e96f60b1bffe72428ad69064c593b148.
