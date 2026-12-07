@@ -56,6 +56,7 @@ import com.edenpractical.comms.transport.WifiLanEndpoint
 import com.edenpractical.comms.transport.LanConvenienceEndReason
 import com.edenpractical.comms.transport.SessionConveniencePolicy
 import com.edenpractical.comms.ui.SessionConvenienceOptions
+import com.edenpractical.comms.ui.LanSessionOptionsDisclosure
 import com.edenpractical.comms.ui.FieldFrame
 import com.edenpractical.comms.appearance.supportingAccent
 import com.edenpractical.comms.appearance.LocalAppearance
@@ -1777,13 +1778,7 @@ internal fun LocalPairingTestScreen(
                                 .semantics { stateDescription = "Talk mode selected" }) { Text("TALK") }
                         }
                     }
-                    var showSessionOptions by remember(attemptVersion) { mutableStateOf(false) }
-                    OutlinedButton(onClick = { showSessionOptions = !showSessionOptions },
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                            .semantics { stateDescription = if (showSessionOptions) "Expanded" else "Collapsed" }) {
-                        Text(if (showSessionOptions) "Hide session options" else "Show session options")
-                    }
-                    if (showSessionOptions) {
+                    LanSessionOptionsDisclosure(sessionIdentity = attemptVersion) {
                         val renderedToken = convenienceToken
                         SessionConvenienceOptions(
                             sessionAvailable = convenienceToken != null,
