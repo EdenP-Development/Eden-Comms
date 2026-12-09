@@ -53,6 +53,10 @@ import com.edenpractical.comms.transport.LanWifiChangedException
 import com.edenpractical.comms.transport.WifiLinkContinuity
 import com.edenpractical.comms.transport.LocalIpv4Policy
 import com.edenpractical.comms.transport.WifiLanEndpoint
+import com.edenpractical.comms.transport.LanConvenienceEndReason
+import com.edenpractical.comms.transport.SessionConveniencePolicy
+import com.edenpractical.comms.ui.SessionConvenienceOptions
+import com.edenpractical.comms.ui.LanSessionOptionsDisclosure
 import com.edenpractical.comms.ui.FieldFrame
 import com.edenpractical.comms.appearance.supportingAccent
 import com.edenpractical.comms.appearance.LocalAppearance
@@ -138,9 +142,21 @@ internal fun LocalPairingTestScreen(
     // only a pairing/chat usability request, never a background WakeLock.
     // Retired automatically on any stage transition, back navigation or
     // composition removal. Backgrounding still stops the test socket below.
+    val convenience = remember { SessionConveniencePolicy() }
+    var convenienceToken by remember { mutableStateOf<SessionConveniencePolicy.Token?>(null) }
+    var conversationAwake by remember { mutableStateOf(false) }
+    var lossAlertEnabled by remember { mutableStateOf(false) }
+    val lossTone = remember(context) { LocalConnectionLossTone(context) }
+    fun resetConvenience() {
+        lossTone.stop()
+        lossAlertEnabled = false
+        convenienceToken?.let { convenience.end(it, SessionConveniencePolicy.End.OTHER) }
+        convenienceToken = null
+        conversationAwake = false
+    }
     val pairingView = LocalView.current
-    DisposableEffect(pairingView, stage) {
-        val keepAwake = PairingScreenAwakePolicy.shouldKeepOn(stage)
+    DisposableEffect(pairingView, stage, conversationAwake) {
+        val keepAwake = PairingScreenAwakePolicy.shouldKeepOn(stage, conversationAwake)
         pairingView.keepScreenOn = keepAwake
         onDispose { pairingView.keepScreenOn = false }
     }
@@ -667,6 +683,7 @@ internal fun LocalPairingTestScreen(
     }
 
     fun stopTest() {
+        resetConvenience()
         // Ignore messages posted by previous or cancelled attempts.
         attemptVersion += 1
         liveVoiceHandle?.cancel()
@@ -1019,6 +1036,8 @@ internal fun LocalPairingTestScreen(
                             privacyHidden = false
                             peerTalking = false
                             showClearConfirmation = false
+                            resetConvenience()
+                            convenienceToken = convenience.beginVerifiedSession()
                             stage = "demo"
                             status = "Debug session confirmed. Presets and short test text available."
                         }
@@ -1136,7 +1155,17 @@ internal fun LocalPairingTestScreen(
                             // Apply the first valid terminal event only. Close
                             // and advance the attempt before writing result
                             // state so already-posted events cannot replay it.
+                            val alertToken = convenienceToken
+                            val alert = stage == "demo" && alertToken != null &&
+                                convenience.end(alertToken, LanConvenienceEndReason.classify(event.endCode))
                             stopTest()
+                            if (alert && alertToken != null) {
+                                if ((context as? LifecycleOwner)?.lifecycle?.currentState
+                                        ?.isAtLeast(Lifecycle.State.RESUMED) == true &&
+                                    convenience.consumeLossAlert(alertToken)
+                                ) lossTone.play()
+                                convenience.cancelLossAlert(alertToken)
+                            }
                             qaFinish = LocalQaReport.Finish.REMOTE_OR_LINK_STOPPED
                             qaEndCode = event.endCode
                             qaFailureCode = null
@@ -1314,6 +1343,7 @@ internal fun LocalPairingTestScreen(
     val lifecycleOwner = context as? LifecycleOwner
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_PAUSE) lossTone.stop()
             if (event == Lifecycle.Event.ON_RESUME) {
                 micAllowed = context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) ==
                     PackageManager.PERMISSION_GRANTED
@@ -1357,6 +1387,7 @@ internal fun LocalPairingTestScreen(
         lifecycleOwner?.lifecycle?.addObserver(observer)
         onDispose {
             lifecycleOwner?.lifecycle?.removeObserver(observer)
+            resetConvenience()
             // Invalidate already posted callbacks before closing the socket.
             attemptVersion += 1
             tapSendGate?.cancel()
@@ -1747,6 +1778,27 @@ internal fun LocalPairingTestScreen(
                                 .semantics { stateDescription = "Talk mode selected" }) { Text("TALK") }
                         }
                     }
+                    LanSessionOptionsDisclosure(sessionIdentity = attemptVersion) {
+                        val renderedToken = convenienceToken
+                        SessionConvenienceOptions(
+                            sessionAvailable = convenienceToken != null,
+                            keepScreenAwake = conversationAwake,
+                            connectionLossAlert = lossAlertEnabled,
+                            onKeepScreenAwakeChange = { value ->
+                                val token = renderedToken
+                                if (stage == "demo" && token != null &&
+                                    convenience.set(token, SessionConveniencePolicy.Option.KEEP_SCREEN_AWAKE, value)
+                                ) conversationAwake = convenience.isEnabled(token, SessionConveniencePolicy.Option.KEEP_SCREEN_AWAKE)
+                            },
+                            onConnectionLossAlertChange = { value ->
+                                val token = renderedToken
+                                if (stage == "demo" && token != null &&
+                                    convenience.set(token, SessionConveniencePolicy.Option.CONNECTION_LOSS_ALERT, value)
+                                ) lossAlertEnabled = convenience.isEnabled(token, SessionConveniencePolicy.Option.CONNECTION_LOSS_ALERT)
+                            },
+                            alertAvailable = true
+                        )
+                    }
                     if (!talkSelected) {
                     // Make actual development text the PRIMARY interaction.
                     // Fixed phrases, packet counts and TLS diagnostics remain
@@ -1920,6 +1972,7 @@ internal fun LocalPairingTestScreen(
                         onClick = {
                             conversationFocus.clearFocus(force = true)
                             conversationKeyboard?.hide()
+                            resetConvenience()
                             val ending = probe
                             qaFinish = LocalQaReport.Finish.USER_ENDED
                             probe = null

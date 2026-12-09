@@ -1,5 +1,7 @@
 package com.edenpractical.comms.wifidirect
 
+import com.edenpractical.comms.transport.SessionConveniencePolicy
+
 import android.content.Context
 import android.content.pm.PackageManager
 import android.net.MacAddress
@@ -32,7 +34,8 @@ internal class DebugWifiDirectTargetLinkController(
     private val onVerifiedApproval: (Boolean) -> Unit = {},
     private val onVerifiedText: (DebugBluetoothApprovedTextChannel.Event) -> Unit = {},
     // Optional UI-only record after confirmed same-session TLS, never a pin allowlist.
-    private val onApprovedIdentity: (ByteArray, ByteArray) -> Unit = { _, _ -> }
+    private val onApprovedIdentity: (ByteArray, ByteArray) -> Unit = { _, _ -> },
+    private val onVerifiedTerminal: (SessionConveniencePolicy.End) -> Unit = {}
 ) {
     private val gate = DebugWifiDirectTargetLinkGate()
     private val handler = Handler(Looper.getMainLooper())
@@ -384,6 +387,10 @@ internal class DebugWifiDirectTargetLinkController(
                             handler, canContinue = {
                                 current === token && readyAndForeground()
                             },
+                            onTerminal = { reason ->
+                                if (current === token && verifiedSession === owned)
+                                    onVerifiedTerminal(reason)
+                            },
                             onStatus = { state, message ->
                                 if (current === token && verifiedSession === owned) {
                                     onVerifiedStatus(state, message)
@@ -495,8 +502,16 @@ internal class DebugWifiDirectTargetLinkController(
         val submitted = gate.snapshot().submitted
         if (gate.active(token)) gate.stop(token, reason)
         current = null
+        val hadVerifiedSession = verifiedSession != null
         verifiedSession?.close()
         verifiedSession = null
+        if (hadVerifiedSession) {
+            if (reason == DebugWifiDirectTargetLinkGate.End.RADIO_LOST ||
+                reason == DebugWifiDirectTargetLinkGate.End.CHANNEL_LOST
+            ) onVerifiedTerminal(SessionConveniencePolicy.End.UNEXPECTED_LINK_LOSS)
+            onVerifiedStatus(DebugWifiDirectApprovedTcpSession.Phase.STOPPED,
+                "Wi-Fi Direct session closed; fresh QR and approvals required.")
+        }
         pendingVerifiedRequest?.close()
         pendingVerifiedRequest = null
         tcpProbe?.close()

@@ -58,6 +58,10 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.edenpractical.comms.model.ConnectionMethod
 import com.edenpractical.comms.transport.NearbyDiscoverySession
+import androidx.lifecycle.Lifecycle
+import com.edenpractical.comms.pairing.LocalConnectionLossTone
+import com.edenpractical.comms.transport.SessionConveniencePolicy
+import com.edenpractical.comms.ui.SessionConvenienceOptions
 
 /**
  * Debug-build-only Bluetooth CLASSIC inquiry. No paired-device access, device
@@ -115,6 +119,48 @@ class DebugBluetoothDiscoveryActivity : ComponentActivity() {
     // F2-K: only the last sanitised stage emitted by the real TLS worker.
     // No peer IDs, certificate material, message content or history.
     private var verifiedProof by mutableStateOf<DebugBluetoothVerifiedStage?>(null)
+    private val convenience = SessionConveniencePolicy()
+    private var convenienceToken: SessionConveniencePolicy.Token? = null
+    private var conversationAwake by mutableStateOf(false)
+    private var lossAlertEnabled by mutableStateOf(false)
+    private val lossTone by lazy { LocalConnectionLossTone(applicationContext) }
+    private var terminalAlertToken: SessionConveniencePolicy.Token? = null
+
+    private fun resetConvenience() {
+        lossTone.stop()
+        terminalAlertToken?.let { convenience.cancelLossAlert(it) }
+        terminalAlertToken = null
+        lossAlertEnabled = false
+        convenienceToken?.let { convenience.end(it, SessionConveniencePolicy.End.OTHER) }
+        convenienceToken = null
+        conversationAwake = false
+        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+    }
+
+    private fun changeConversationWake(renderedToken: SessionConveniencePolicy.Token?, value: Boolean) {
+        val token = renderedToken ?: return
+        if (convenienceToken !== token) return
+        if (!foreground || !chatReady ||
+            linkPhase != DebugRfcommAttemptGate.Phase.LINK_OPEN ||
+            !hasConnectPermission()
+        ) return
+        if (!convenience.set(token, SessionConveniencePolicy.Option.KEEP_SCREEN_AWAKE, value)) return
+        conversationAwake = convenience.isEnabled(token, SessionConveniencePolicy.Option.KEEP_SCREEN_AWAKE)
+        if (conversationAwake) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+    }
+
+    private fun changeLossAlert(renderedToken: SessionConveniencePolicy.Token?, value: Boolean) {
+        val token = renderedToken ?: return
+        if (convenienceToken !== token) return
+        if (!foreground || !chatReady ||
+            linkPhase != DebugRfcommAttemptGate.Phase.LINK_OPEN ||
+            !hasConnectPermission()
+        ) return
+        if (convenience.set(token, SessionConveniencePolicy.Option.CONNECTION_LOSS_ALERT, value))
+            lossAlertEnabled = convenience.isEnabled(token, SessionConveniencePolicy.Option.CONNECTION_LOSS_ALERT)
+    }
+
     private val linkController: DebugRfcommLinkController by lazy {
         DebugRfcommLinkController(
             handler = handler,
@@ -124,6 +170,9 @@ class DebugBluetoothDiscoveryActivity : ComponentActivity() {
                 linkPhase = phase
                 linkStatus = description
                 if (phase == DebugRfcommAttemptGate.Phase.STOPPED) {
+                    val alertToken = terminalAlertToken
+                    terminalAlertToken = null
+                    resetConvenience()
                     chatReady = false
                     chatDraft = ""
                     chatSendFeedback = ""
@@ -136,7 +185,19 @@ class DebugBluetoothDiscoveryActivity : ComponentActivity() {
                     // restart the actual two-phone flow with fresh codes.
                     qrCoordinator.clear()
                     clearCandidateMemory()
+                    if (alertToken != null) {
+                        if (foreground && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) &&
+                            hasConnectPermission() && convenience.consumeLossAlert(alertToken)
+                        ) lossTone.play()
+                        convenience.cancelLossAlert(alertToken)
+                    }
                 }
+            },
+            onTerminal = { why ->
+                val token = convenienceToken
+                if (token != null && chatReady &&
+                    convenience.end(token, BluetoothConvenienceEndReason.classify(why))
+                ) terminalAlertToken = token
             },
             onApprovalReady = { available ->
                 approvalPending = available
@@ -151,6 +212,8 @@ class DebugBluetoothDiscoveryActivity : ComponentActivity() {
                 qaEvidence.observe(event)
                 when (event) {
                     is DebugBluetoothApprovedTextChannel.Event.Ready -> {
+                        resetConvenience()
+                        convenienceToken = convenience.beginVerifiedSession()
                         chatReady = true
                         chatSendFeedback = ""
                         approvalPending = false
@@ -374,6 +437,7 @@ class DebugBluetoothDiscoveryActivity : ComponentActivity() {
                             DebugVerifiedConversationPanel(
                                 method = "Bluetooth",
                                 onDisconnect = {
+                                    resetConvenience()
                                     localVoice.disable()
                                     linkController.disconnect()
                                 },
@@ -392,7 +456,18 @@ class DebugBluetoothDiscoveryActivity : ComponentActivity() {
                                 },
                                 talkContent = { DebugNearbyVoicePanel(localVoice) },
                                 privacyContent = { DebugVerifiedNearbyPrivacyPanel(localPrivacy) },
-                                qaContent = { DebugNearbyQaPanel(qaEvidence) }
+                                qaContent = { DebugNearbyQaPanel(qaEvidence) },
+                                sessionOptionsContent = {
+                                    val renderedToken = convenienceToken
+                                    SessionConvenienceOptions(
+                                        sessionAvailable = convenienceToken != null,
+                                        keepScreenAwake = conversationAwake,
+                                        connectionLossAlert = lossAlertEnabled,
+                                        onKeepScreenAwakeChange = { changeConversationWake(renderedToken, it) },
+                                        onConnectionLossAlertChange = { changeLossAlert(renderedToken, it) },
+                                        alertAvailable = true
+                                    )
+                                }
                             )
                         } else {
                         // Only an actual stopped link earns restart instructions.
@@ -665,8 +740,14 @@ class DebugBluetoothDiscoveryActivity : ComponentActivity() {
         foreground = true
     }
 
+    override fun onPause() {
+        lossTone.stop()
+        super.onPause()
+    }
+
     override fun onStop() {
         foreground = false
+        resetConvenience()
         val token = attempt
         if (token != null) discoveryState.onBackground(token)
         stopHardware()
@@ -693,6 +774,7 @@ class DebugBluetoothDiscoveryActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        resetConvenience()
         stopHardware()
         clearCandidateMemory()
         linkController.background()

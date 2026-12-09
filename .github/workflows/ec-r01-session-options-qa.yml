@@ -1,0 +1,62 @@
+name: EC-R01 session options emulator QA
+on:
+  push:
+    branches: [feat/ec-r01c6-session-capabilities]
+    paths:
+      - '.github/workflows/ec-r01-session-options-qa.yml'
+      - 'scripts/emulator_session_options_qa.py'
+      - 'app/src/androidTest/java/com/edenpractical/comms/ui/SessionOptionsVisualTest.kt'
+      - 'app/src/main/java/com/edenpractical/comms/ui/SessionConvenienceOptions.kt'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ec-r01-session-options-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  emulator:
+    if: github.repository == 'EdenP-Development/Eden-Comms' && github.ref == 'refs/heads/feat/ec-r01c6-session-capabilities'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.1'
+      - name: Install Android platform
+        run: |
+          set -euo pipefail
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -n 1)"
+          test -n "$SDKMANAGER"
+          "$SDKMANAGER" 'platforms;android-37.0' 'build-tools;36.0.0'
+      - name: Build isolated preview and instrumentation APK
+        run: gradle --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest -PedenOfflinePreview=true -PedenOfflinePreviewVersionCode=200001 "-PedenSourceRevision=$GITHUB_SHA"
+      - name: Enable emulator acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Render and exercise session options
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -camera-front none
+          script: python3 scripts/emulator_session_options_qa.py
+      - name: Publish synthetic presentation screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ec-r01-session-options-${{ github.sha }}
+          path: qa-results/session-options/*.png
+          if-no-files-found: warn
+          retention-days: 3

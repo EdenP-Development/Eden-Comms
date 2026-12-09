@@ -6,6 +6,10 @@ import com.edenpractical.comms.qa.DebugNearbyQaPanel
 import com.edenpractical.comms.audio.DebugNearbyVoiceOwner
 import com.edenpractical.comms.audio.DebugNearbyVoicePanel
 import com.edenpractical.comms.ui.DebugVerifiedConversationPanel
+import com.edenpractical.comms.ui.SessionConvenienceOptions
+import com.edenpractical.comms.transport.SessionConveniencePolicy
+import com.edenpractical.comms.pairing.LocalConnectionLossTone
+import androidx.lifecycle.Lifecycle
 import com.edenpractical.comms.ui.DebugNearbyRecoveryGuide
 import com.edenpractical.comms.ui.DebugNearbyRecoveryPanel
 import com.edenpractical.comms.bluetooth.DebugBluetoothApprovedTextChannel
@@ -68,6 +72,61 @@ class DebugWifiDirectGroupHostActivity : ComponentActivity() {
     private val gate = DebugWifiDirectGroupHostGate()
     private val preparation = DebugWifiDirectQrCoordinator()
     private val verifiedChat = DebugWifiDirectChatUiState()
+    private val convenience = SessionConveniencePolicy()
+    private var convenienceToken: SessionConveniencePolicy.Token? = null
+    private var conversationAwake by mutableStateOf(false)
+    private var lossAlertEnabled by mutableStateOf(false)
+    private val lossTone by lazy { LocalConnectionLossTone(applicationContext) }
+    private var terminalAlertToken: SessionConveniencePolicy.Token? = null
+
+    private fun resetConvenience() {
+        lossTone.stop()
+        terminalAlertToken?.let { convenience.cancelLossAlert(it) }
+        terminalAlertToken = null
+        lossAlertEnabled = false
+        convenienceToken?.let { convenience.end(it, SessionConveniencePolicy.End.OTHER) }
+        convenienceToken = null
+        conversationAwake = false
+        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+    }
+
+    private fun queueTerminalAlert(reason: SessionConveniencePolicy.End) {
+        val current = convenienceToken ?: return
+        if (verifiedChat.phase == DebugWifiDirectApprovedTcpSession.Phase.CHAT &&
+            convenience.end(current, reason)
+        ) terminalAlertToken = current
+    }
+
+    private fun dispatchTerminalAlert(current: SessionConveniencePolicy.Token?) {
+        if (current == null) return
+        if (foreground && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) &&
+            convenience.consumeLossAlert(current)
+        ) lossTone.play()
+        convenience.cancelLossAlert(current)
+    }
+
+    private fun changeLossAlert(renderedToken: SessionConveniencePolicy.Token?, value: Boolean) {
+        val current = renderedToken ?: return
+        if (convenienceToken !== current) return
+        if (!(foreground && active != null && verifiedSession != null && ready()) ||
+            verifiedChat.phase != DebugWifiDirectApprovedTcpSession.Phase.CHAT
+        ) return
+        if (convenience.set(current, SessionConveniencePolicy.Option.CONNECTION_LOSS_ALERT, value))
+            lossAlertEnabled = convenience.isEnabled(current, SessionConveniencePolicy.Option.CONNECTION_LOSS_ALERT)
+    }
+
+    private fun changeConversationWake(renderedToken: SessionConveniencePolicy.Token?, value: Boolean) {
+        val current = renderedToken ?: return
+        if (convenienceToken !== current) return
+        if (!(foreground && active != null && verifiedSession != null && ready()) ||
+            verifiedChat.phase != DebugWifiDirectApprovedTcpSession.Phase.CHAT
+        ) return
+        if (!convenience.set(current, SessionConveniencePolicy.Option.KEEP_SCREEN_AWAKE, value)) return
+        conversationAwake = convenience.isEnabled(current, SessionConveniencePolicy.Option.KEEP_SCREEN_AWAKE)
+        if (conversationAwake) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+    }
+
     private val localPrivacy by lazy { DebugVerifiedNearbyPrivacy(applicationContext) }
     private val localVoice by lazy { DebugNearbyVoiceOwner(applicationContext) }
     private val qaEvidence = DebugNearbyQaEvidence("Wi-Fi Direct • host")
@@ -127,6 +186,7 @@ class DebugWifiDirectGroupHostActivity : ComponentActivity() {
         tcpProbe = null
         verifiedSession?.close()
         verifiedSession = null
+        resetConvenience()
         verifiedChat.clear()
         localPrivacy.close()
         localVoice.disable()
@@ -152,8 +212,14 @@ class DebugWifiDirectGroupHostActivity : ComponentActivity() {
         if (active !== current || !gate.active(current)) return
         val submitted = gate.snapshot().creationSubmitted
         gate.stop(current, why)
+        if (why == DebugWifiDirectGroupHostGate.End.RADIO_LOST ||
+            why == DebugWifiDirectGroupHostGate.End.CHANNEL_LOST
+        ) queueTerminalAlert(SessionConveniencePolicy.End.UNEXPECTED_LINK_LOSS)
+        val alertToken = terminalAlertToken
+        terminalAlertToken = null
         verifiedSession?.close()
         verifiedSession = null
+        resetConvenience()
         verifiedChat.clear()
         localPrivacy.close()
         localVoice.disable()
@@ -166,6 +232,7 @@ class DebugWifiDirectGroupHostActivity : ComponentActivity() {
         poll = null
         notice = message
         refreshPhase()
+        dispatchTerminalAlert(alertToken)
         if (!submitted) {
             closeChannel(channel)
             channel = null
@@ -524,13 +591,21 @@ class DebugWifiDirectGroupHostActivity : ComponentActivity() {
                             handler, canContinue = {
                                 active === token && foreground && ready()
                             },
+                            onTerminal = { reason ->
+                                if (active === token && verifiedSession === owned)
+                                    queueTerminalAlert(reason)
+                            },
                             onStatus = { phase, note ->
                                 if (active === token && verifiedSession === owned) {
                                     verifiedChat.status(phase, note)
                                     if (phase == DebugWifiDirectApprovedTcpSession.Phase.STOPPED) {
+                                        val alertToken = terminalAlertToken
+                                        terminalAlertToken = null
+                                        resetConvenience()
                                         localPrivacy.close()
                                         localVoice.disable()
                                         qaEvidence.end()
+                                        dispatchTerminalAlert(alertToken)
                                     }
                                     if (phase == DebugWifiDirectApprovedTcpSession.Phase.CHAT) {
                                         // Group remains alive only for the bounded live session.
@@ -557,8 +632,10 @@ class DebugWifiDirectGroupHostActivity : ComponentActivity() {
                                     localPrivacy.receiveEncryptedEvent(event)
                                     qaEvidence.observe(event)
                                     when (event) {
-                                        DebugBluetoothApprovedTextChannel.Event.Ready ->
-                                            localVoice.activate(
+                                        DebugBluetoothApprovedTextChannel.Event.Ready -> {
+                                                resetConvenience()
+                                                convenienceToken = convenience.beginVerifiedSession()
+                                                localVoice.activate(
                                                 canContinue = {
                                                     foreground && active === token && ready() &&
                                                         verifiedSession === owned &&
@@ -581,7 +658,8 @@ class DebugWifiDirectGroupHostActivity : ComponentActivity() {
                                                 finishStream = {
                                                     owned?.finishLiveVoice() == true
                                                 }
-                                            )
+                                                )
+                                            }
                                         is DebugBluetoothApprovedTextChannel.Event.VoiceReceived ->
                                             Unit // Live 20ms playback, no duplicate completed clip
                                         is DebugBluetoothApprovedTextChannel.Event.LiveVoiceFrame ->
@@ -691,6 +769,7 @@ class DebugWifiDirectGroupHostActivity : ComponentActivity() {
                             DebugVerifiedConversationPanel(
                                 method = "Wi-Fi Direct",
                                 onDisconnect = {
+                                    resetConvenience()
                                     localVoice.disable()
                                     active?.let {
                                         endHost(
@@ -714,7 +793,18 @@ class DebugWifiDirectGroupHostActivity : ComponentActivity() {
                                 },
                                 talkContent = { DebugNearbyVoicePanel(localVoice) },
                                 privacyContent = { DebugVerifiedNearbyPrivacyPanel(localPrivacy) },
-                                qaContent = { DebugNearbyQaPanel(qaEvidence) }
+                                qaContent = { DebugNearbyQaPanel(qaEvidence) },
+                                sessionOptionsContent = {
+                                    val renderedToken = convenienceToken
+                                    SessionConvenienceOptions(
+                                        sessionAvailable = convenienceToken != null,
+                                        keepScreenAwake = conversationAwake,
+                                        connectionLossAlert = lossAlertEnabled,
+                                        onKeepScreenAwakeChange = { changeConversationWake(renderedToken, it) },
+                                        onConnectionLossAlertChange = { changeLossAlert(renderedToken, it) },
+                                        alertAvailable = true
+                                    )
+                                }
                             )
                         } else {
                         // Radio/group phase is observed locally, not guessed from
@@ -830,10 +920,16 @@ class DebugWifiDirectGroupHostActivity : ComponentActivity() {
         }
     }
 
+    override fun onPause() {
+        lossTone.stop()
+        super.onPause()
+    }
+
     override fun onStop() {
         foreground = false
         verifiedSession?.close()
         verifiedSession = null
+        resetConvenience()
         verifiedChat.clear()
         localPrivacy.close()
         localVoice.disable()
@@ -850,6 +946,7 @@ class DebugWifiDirectGroupHostActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        resetConvenience()
         localVoice.disable()
         localPrivacy.dispose()
         super.onDestroy()
