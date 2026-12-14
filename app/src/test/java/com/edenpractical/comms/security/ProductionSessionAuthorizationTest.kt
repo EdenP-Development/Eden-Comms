@@ -226,4 +226,56 @@ class ProductionSessionAuthorizationTest {
         assertFalse(gate.onAuthenticatedRemoteApproval(reconstructed, transcriptA))
         assertFalse(gate.approvalModelComplete)
     }
+
+    @Test fun cancelCurrentAttemptRevokesEveryActivePhase() {
+        for (stage in 0..3) {
+            val gate = ProductionSessionAuthorization()
+            val id = start(gate)
+            if (stage >= 1) assertTrue(gate.onAuthenticatedChannel(id, peer, transcriptA))
+            if (stage >= 2) assertTrue(gate.localApproved(id, transcriptA))
+            if (stage >= 3) assertTrue(gate.onAuthenticatedRemoteApproval(id, transcriptA))
+            assertTrue(gate.cancelAttempt(id))
+            assertEquals(ProductionSessionAuthorization.Phase.DISCONNECTED, gate.phase)
+            assertFalse(gate.approvalModelComplete)
+            assertFalse(gate.maySendProductionText)
+            assertFalse(gate.mayTransmitProductionVoice)
+            assertFalse(gate.cancelAttempt(id))
+            assertFalse(gate.onAuthenticatedRemoteApproval(id, transcriptA))
+            assertNotNull(gate.begin(local, peer))
+        }
+    }
+
+    @Test fun staleForeignAndReconstructedCancellationCannotRevokeCurrentAttempt() {
+        val gate = ProductionSessionAuthorization()
+        val previous = start(gate)
+        assertTrue(gate.cancelAttempt(previous))
+        val current = authenticated(gate)
+        val foreignOwner = ProductionSessionAuthorization()
+        assertTrue(foreignOwner.cancelAttempt(start(foreignOwner)))
+        val foreign = start(foreignOwner)
+        assertEquals(current.generation, foreign.generation)
+        val reconstructed = ProductionSessionAuthorization.AttemptId(current.generation)
+        for (invalid in listOf(previous, foreign, reconstructed)) {
+            assertFalse(gate.cancelAttempt(invalid))
+        }
+        assertTrue(gate.localApproved(current, transcriptA))
+        assertTrue(gate.onAuthenticatedRemoteApproval(current, transcriptA))
+        for (invalid in listOf(previous, foreign, reconstructed)) {
+            assertFalse(gate.cancelAttempt(invalid))
+        }
+        assertTrue(gate.approvalModelComplete)
+        assertTrue(gate.cancelAttempt(current))
+        assertFalse(gate.approvalModelComplete)
+    }
+
+    @Test fun cancellationCannotResetBlockedAuthenticationFailure() {
+        val gate = ProductionSessionAuthorization()
+        val id = start(gate)
+        gate.authenticationFailed(id)
+        assertFalse(gate.cancelAttempt(id))
+        assertEquals(ProductionSessionAuthorization.Phase.BLOCKED, gate.phase)
+        assertNull(gate.begin(local, peer))
+        gate.endSession()
+        assertNotNull(gate.begin(local, peer))
+    }
 }
