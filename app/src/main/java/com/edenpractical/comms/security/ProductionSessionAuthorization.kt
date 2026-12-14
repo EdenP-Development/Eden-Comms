@@ -147,7 +147,7 @@ internal class ProductionSessionAuthorization {
     /** A stale previous connection may not revoke or authorize the new one. */
     @Synchronized
     fun transportLost(attempt: AttemptId) {
-        if (attempt == currentAttempt) endSession()
+        cancelAttempt(attempt)
     }
 
     @Synchronized
@@ -160,7 +160,15 @@ internal class ProductionSessionAuthorization {
         if (attempt == currentAttempt) block()
     }
 
-    /** App pause, user Cancel, or navigation away closes all session permissions. */
+    /** Delayed cancellation may revoke only the exact current owned attempt. */
+    @Synchronized
+    fun cancelAttempt(attempt: AttemptId): Boolean {
+        if (attempt !== currentAttempt) return false
+        endSession()
+        return true
+    }
+
+    /** Owner-wide synchronous lifecycle stop; never use for a stale callback. */
     @Synchronized
     fun endSession() {
         clear()
