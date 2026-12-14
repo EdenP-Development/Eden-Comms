@@ -189,4 +189,41 @@ class ProductionSessionAuthorizationTest {
         assertTrue(gate.onAuthenticatedChannel(next, peer, transcriptB))
         assertFalse(gate.approvalModelComplete)
     }
+
+    @Test fun foreignOwnerAttemptCannotAuthenticateApproveOrRevokeCurrentOwner() {
+        val first = ProductionSessionAuthorization()
+        val second = ProductionSessionAuthorization()
+        val foreign = authenticated(first)
+        val own = start(second)
+        assertEquals(foreign.generation, own.generation)
+        assertFalse(second.onAuthenticatedChannel(foreign, peer, transcriptA))
+        second.transportLost(foreign)
+        second.authenticationFailed(foreign)
+        second.authenticatedPeerChanged(foreign)
+        assertEquals(ProductionSessionAuthorization.Phase.AWAITING_AUTHENTICATED_CHANNEL, second.phase)
+        assertTrue(second.onAuthenticatedChannel(own, peer, transcriptA))
+        assertFalse(second.localApproved(foreign, transcriptA))
+        assertFalse(second.onAuthenticatedRemoteApproval(foreign, transcriptA))
+        assertTrue(second.localApproved(own, transcriptA))
+        assertFalse(second.approvalModelComplete)
+        assertTrue(second.onAuthenticatedRemoteApproval(own, transcriptA))
+        second.transportLost(foreign)
+        second.authenticationFailed(foreign)
+        second.authenticatedPeerChanged(foreign)
+        assertTrue(second.approvalModelComplete)
+        assertFalse(second.maySendProductionText)
+        assertFalse(second.mayTransmitProductionVoice)
+    }
+
+    @Test fun reconstructedGenerationIsNotAnOwnedAttempt() {
+        val gate = ProductionSessionAuthorization()
+        val own = start(gate)
+        val reconstructed = ProductionSessionAuthorization.AttemptId(own.generation)
+        assertFalse(gate.onAuthenticatedChannel(reconstructed, peer, transcriptA))
+        gate.transportLost(reconstructed)
+        assertTrue(gate.onAuthenticatedChannel(own, peer, transcriptA))
+        assertFalse(gate.localApproved(reconstructed, transcriptA))
+        assertFalse(gate.onAuthenticatedRemoteApproval(reconstructed, transcriptA))
+        assertFalse(gate.approvalModelComplete)
+    }
 }
