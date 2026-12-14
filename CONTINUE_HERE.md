@@ -1,4 +1,22 @@
+## Shared troubleshooting and lessons learned — portfolio operating practice
+
+Before investigating a material issue, search the [Eden shared lessons learned library](https://github.com/EdenP-Development/Eden-Development-Standards/blob/main/LESSONS_LEARNED.md). This project owns recording reusable issues, meaningful failed attempts, verified fixes, workarounds and prevention lessons in the hub as they occur or at normal milestones. Link exact source/test evidence and distinguish confirmed causes from hypotheses. Keep detailed logs here; sanitize public hub entries and keep private data/locators out of public Git. If hub access is unavailable, record the pending lesson in this handoff and synchronize when authorized access returns. No duplicate reports, trivial-bug logging, or extra release gate.
+
 # Continue Eden Comms
+
+## EC-B18 — cumulative QA milestone reconciliation (2026-12-14)
+
+Pinned review head eb20185b11d0e75c9f6263fa93b4e8955fd938a4; frozen 10159 source 6da50066e62f507eae091da897ea153165f269ff. GitHub compare: 123 commits ahead, zero behind frozen baseline, 68 changed files. Draft PR #310 mergeable at inspection; 54 files relative to current PR base. No manifest or asset/resource path changes in comparison. Gradle changes isolate QA variants. Latest completed cumulative Android CI 49356027558 success (20 production authorization tests); receive-only 31 synthetic methods passed at 49335601507. No actual receive-only service. Production packaging restrictions passed; privacy, support and distribution drafts reconciled, no publication.
+
+Next integrated QA scope: retain all existing internal 10159 functions, add foreground optional screen wake, typed unexpected-loss tone and conversation-options disclosure across LAN/Bluetooth/P2P roles. Production flags remain false; no background receiving or new permissions. Existing physical baseline 0/54, convenience supplement 0/51. Six emulator scenarios at 546ba7be294f6e460e5cbcf098fe5516586a7bff passed; synthetic presentation only, not live transport qualification. Historical independent screenshot hash/CRC/visual claims in C20/C21C/C23 documentation cannot be independently substantiated from the available execution record at this checkpoint; do not rely on those claims until actual artifact bytes are verified or a fresh run is inspected. No screenshot bytes retrieved in this reconciliation.
+
+Before candidate signing: finish exact-head ordinary CI and fresh emulator qualification; verify full feature inventory and no unapproved capabilities; keep 10159 available for existing physical baseline, then authorize separate cumulative candidate with monotonic version and same private signer, exact identity and durable archive. No new candidate nominated, no signing/merge/publication. Resolve single-use receive-only service versus repeated handoff model contract before any runtime service work. Independent review, rights/SBOM, physical and actual upgrade acceptance remain open. NO-SHIP.
+
+## EC-R01-D4F — receive-only architecture handoff (draft PR #310)
+
+Foreground convenience source changes remain on this draft branch; six emulator scenarios passed at 546ba7be294f6e460e5cbcf098fe5516586a7bff (run 47880667657, 18 screenshot states). Physical supplement prepared, not executed. Frozen internal 10159 baseline remains 0/54 recorded physical cases. No new signed candidate nominated.
+
+Receive-only design: [ownership design](docs/EC_R01D_RECEIVE_ONLY_OWNERSHIP_DESIGN.md), [Android service feasibility](docs/EC_R01D_ANDROID_SERVICE_FEASIBILITY.md), [implementation contract](docs/EC_R01D_IMPLEMENTATION_CONTRACT.md). Bluetooth Classic proposed first. Test-source-only transition, service admission and combined fixtures: 25 methods covered by successful CI 49332718758. Six concurrency tests committed at 884a855890f522bd2fe08328822e7cbe9a447e9b; CI 49334070535 in progress at checkpoint, do not claim pass until verified. No actual service or ownership migration. Next verify latest CI, then physical baseline and convenience qualification / explicit candidate authorization before D5 runtime work. Do not repeat synthetic tests without a specific defect or gap. No production activation, new permissions, signing or merge authorized.
 
 ## EC-ROADMAP-01 — Owner feedback and future capability direction (2026-12-05 UTC)
 

@@ -20,7 +20,7 @@ class M5DTerminalCallbackAdmission(unittest.TestCase):
         for phase in ("ENDED", "FAILED"):
             section = self.screen.split(
                 "LanDemoSession.Phase." + phase + " -> {", 1
-            )[1].split("                        }", 1)[0]
+            )[1].split("\n                        }\n", 1)[0]
             self.assertIn("DebugSessionEventAdmission.canAcceptTerminal(", section)
             self.assertIn("thisAttempt, attemptVersion, stage, transcript", section)
             self.assertIn("return@post", section)

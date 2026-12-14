@@ -35,7 +35,8 @@ internal class DebugRfcommLinkController(
     private val onTextEvent: (DebugBluetoothApprovedTextChannel.Event) -> Unit = {},
     // UI metadata ONLY, never consulted by the transport or security gate.
     // Emitted after the real QR/TLS/exporter and BOTH final confirmations.
-    private val onApprovedIdentity: (ByteArray, ByteArray) -> Unit = { _, _ -> }
+    private val onApprovedIdentity: (ByteArray, ByteArray) -> Unit = { _, _ -> },
+    private val onTerminal: (DebugRfcommAttemptGate.End) -> Unit = {}
 ) {
     companion object {
         // Fixed DEMO SDP UUID, not a secret or a peer identity.
@@ -541,6 +542,7 @@ internal class DebugRfcommLinkController(
                     "Bluetooth encrypted test chat ended. A fresh QR exchange " +
                         "and both approvals are required to reconnect."
             }
+            onTerminal(why)
             onState(DebugRfcommAttemptGate.Phase.STOPPED, reason)
         }
     }

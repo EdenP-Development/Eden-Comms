@@ -48,3 +48,34 @@ class ReleaseBoundaryTests(unittest.TestCase):
                          (badging, "")):
             with self.assertRaises(ValueError):
                 qa.inspect_manifest(bad, xml, expected)
+
+
+    def test_foreground_service_boundary(self):
+        qa.inspect_service_boundary("", "")
+        for permission in ("FOREGROUND_SERVICE", "FOREGROUND_SERVICE_CONNECTED_DEVICE",
+                           "FOREGROUND_SERVICE_MICROPHONE", "FOREGROUND_SERVICE_FUTURE_TYPE"):
+            value = "android.permission." + permission
+            for badging, tree in ((value, ""), ("", value)):
+                with self.subTest(permission=permission, tree=bool(tree)):
+                    with self.assertRaisesRegex(ValueError, "Foreground service permission"):
+                        qa.inspect_service_boundary(badging, tree)
+        with self.assertRaisesRegex(ValueError, "Foreground service type"):
+            qa.inspect_service_boundary("", "A: android:foregroundServiceType(0x01010599)=(type 0x10)0x10")
+
+    def test_only_inert_camera_metadata_service_allowed(self):
+        metadata = ('E: service (line=40)\n'
+                    '  A: android:name(0x01010003)="androidx.camera.core.impl.MetadataHolderService"\n'
+                    '  A: android:enabled(0x0101000e)=(type 0x12)0x0\n'
+                    '  A: android:exported(0x01010010)=(type 0x12)0x0\n'
+                    '  E: meta-data (line=41)\n')
+        qa.inspect_service_boundary("", metadata)
+        for invalid in (
+            metadata.replace("androidx.camera.core.impl.MetadataHolderService", "com.edenpractical.comms.ReceiveService"),
+            metadata.replace("0x12)0x0", "0x12)0xffffffff", 1),
+            metadata.replace("android:exported", "android:other"),
+            metadata + 'E: service (line=50)\n A: android:name="sample.OtherService"',
+            "E: service (line=40)\n",
+        ):
+            with self.subTest(tree=invalid):
+                with self.assertRaises(ValueError):
+                    qa.inspect_service_boundary("", invalid)

@@ -53,11 +53,13 @@ internal fun DebugVerifiedConversationPanel(
     textContent: @Composable () -> Unit,
     talkContent: @Composable () -> Unit,
     privacyContent: @Composable () -> Unit,
-    qaContent: @Composable () -> Unit
+    qaContent: @Composable () -> Unit,
+    sessionOptionsContent: (@Composable () -> Unit)? = null
 ) {
     var selection by remember { mutableStateOf("text") }
     var showPrivacy by remember { mutableStateOf(false) }
     var showQa by remember { mutableStateOf(false) }
+    var showSessionOptions by remember { mutableStateOf(false) }
     val selectedColors = if (LocalAppearance.current == AppearancePreference.EPS)
         ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary,
             contentColor = MaterialTheme.colorScheme.onSecondary)
@@ -176,6 +178,16 @@ internal fun DebugVerifiedConversationPanel(
                      else "SHOW LOCAL PRIVACY OPTIONS")
             }
             if (showPrivacy) privacyContent()
+            if (sessionOptionsContent != null) {
+                TextButton(
+                    onClick = { showSessionOptions = !showSessionOptions },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                        .semantics { stateDescription = if (showSessionOptions) "Expanded" else "Collapsed" }
+                ) {
+                    Text(if (showSessionOptions) "HIDE SESSION OPTIONS" else "SHOW SESSION OPTIONS")
+                }
+                if (showSessionOptions) sessionOptionsContent()
+            }
             TextButton(
                 onClick = { showQa = !showQa },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)

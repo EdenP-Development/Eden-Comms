@@ -14,7 +14,9 @@ import java.security.MessageDigest
  * An attempt ID is an event-ordering marker, NOT a secret or an auth token.
  */
 internal class ProductionSessionAuthorization {
-    internal data class AttemptId internal constructor(val generation: Long)
+    // Identity equality deliberately fences attempts across different owners,
+    // even when their diagnostic generation numbers are equal.
+    internal class AttemptId internal constructor(val generation: Long)
 
     enum class Phase {
         DISCONNECTED, AWAITING_AUTHENTICATED_CHANNEL,
@@ -145,7 +147,7 @@ internal class ProductionSessionAuthorization {
     /** A stale previous connection may not revoke or authorize the new one. */
     @Synchronized
     fun transportLost(attempt: AttemptId) {
-        if (attempt == currentAttempt) endSession()
+        cancelAttempt(attempt)
     }
 
     @Synchronized
@@ -158,7 +160,15 @@ internal class ProductionSessionAuthorization {
         if (attempt == currentAttempt) block()
     }
 
-    /** App pause, user Cancel, or navigation away closes all session permissions. */
+    /** Delayed cancellation may revoke only the exact current owned attempt. */
+    @Synchronized
+    fun cancelAttempt(attempt: AttemptId): Boolean {
+        if (attempt !== currentAttempt) return false
+        endSession()
+        return true
+    }
+
+    /** Owner-wide synchronous lifecycle stop; never use for a stale callback. */
     @Synchronized
     fun endSession() {
         clear()

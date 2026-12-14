@@ -152,6 +152,19 @@ android {
     }
 }
 
+// QA version overrides apply to defaultConfig; never create a release variant
+// in a QA-configured invocation. Variant-level exclusion covers aggregate tasks
+// as well as direct assemble/bundle requests, without guessing task names.
+androidComponents {
+    beforeVariants(selector().withBuildType("release")) { variant ->
+        if (providers.gradleProperty("edenOfflinePreview").isPresent ||
+            providers.gradleProperty("edenOfflinePreviewVersionCode").isPresent ||
+            providers.gradleProperty("edenInternalTestVersionCode").isPresent) {
+            variant.enable = false
+        }
+    }
+}
+
 tasks.named("preBuild").configure { dependsOn(prepareEpsArtwork) }
 
 dependencies {

@@ -7,9 +7,15 @@ import org.junit.Test
 class PairingScreenAwakePolicyTest {
     @Test fun onlyActualPairingAndForegroundChatNeedWakefulness() {
         for (stage in listOf("showHost", "scanHost", "scanReply", "showReply",
-            "connecting", "approval", "demo")) {
+            "connecting", "approval")) {
             assertTrue(stage, PairingScreenAwakePolicy.shouldKeepOn(stage))
         }
+    }
+
+    @Test fun conversationWakeRequiresOptIn() {
+        assertFalse(PairingScreenAwakePolicy.shouldKeepOn("demo"))
+        assertTrue(PairingScreenAwakePolicy.shouldKeepOn("demo", true))
+        assertFalse(PairingScreenAwakePolicy.shouldKeepOn("result", true))
     }
 
     @Test fun homeIdleFailureAndCompletedScreensReleaseWakefulness() {
