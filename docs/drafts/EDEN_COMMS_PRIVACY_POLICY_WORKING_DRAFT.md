@@ -1,9 +1,9 @@
 # Eden Comms — Privacy Policy Working Draft (NOT PUBLISHED)
 
-Revised November 27, 2026. Internal product/legal draft for source checkpoint 50b506a71548be32d3c82a513f7f3bef1e7b8b45, debug internal 10049. Supersedes the November 4 phrase-only prototype description; earlier revision remains in Git history. Not a governing public policy. See [data handling register](../DATA_HANDLING_REGISTER.md) and [security charter](../PRIVACY_SECURITY_CHARTER.md). Implementation descriptions are source/design evidence only, not an independent audit or production capability claim.
+Revised December 14, 2026. Internal working draft reconciled to frozen debug internal 10159 (6da50066e62f507eae091da897ea153165f269ff). Draft PR #310 is a separate development scope. Supersedes the November 4 phrase-only prototype description; earlier revision remains in Git history. Not a governing public policy. See [data handling register](../DATA_HANDLING_REGISTER.md) and [security charter](../PRIVACY_SECURITY_CHARTER.md). Implementation descriptions are source/design evidence only, not an independent audit or production capability claim.
 
 ## Publication blockers
-- Confirm exact legal publisher, monitored privacy/support contact, audience, regions, applicable legal requirements and effective date.
+- Confirm required responsible publisher particulars, audience, regions, applicable legal requirements and effective date. Reuse owner-confirmed shared monitored support form; verify delivery and jurisdiction-specific sufficiency.
 - Reconcile exact non-debug release artifact, merged manifest, SDKs/transitive dependencies, actual network behavior, retention/deletion, backup and device-transfer behavior.
 - Complete physical acceptance and independent security review; resolve mandatory charter gates before public functional beta.
 - Select approved stable HTTPS hosting and verify public access; link only approved policy from app/listing. Verify selected store's current declarations independently.
@@ -11,14 +11,14 @@ Revised November 27, 2026. Internal product/legal draft for source checkpoint 50
 
 ## Draft for review
 
-**Publisher:** [CONFIRM LEGAL PUBLISHER]  
+**Publisher brand:** Eden Practical [CONFIRM REQUIRED RESPONSIBLE OPERATOR PARTICULARS]  
 **Effective date:** [CONFIRM ON PUBLICATION]  
-**Privacy contact:** [CONFIRM MONITORED CONTACT]  
+**Privacy contact:** [Private support form](https://eden-practical.pages.dev/support) (owner-confirmed monitored route; delivery verification pending)  
 **Policy URL:** [CONFIRM APPROVED HOSTED URL]
 
 ### 1. About Eden Comms
 
-Eden Comms is being developed for nearby, one-to-one communication on Android. The current experimental debug build includes same-Wi-Fi, Bluetooth Classic and Wi-Fi Direct pairing, typed messages and short push-to-talk voice transmissions. These functions are development tests, not approved production services. Do not use them for confidential or emergency-critical communication. The intended scope does not require a publisher-operated account, cloud message relay, advertising or analytics.
+Eden Comms is being developed for nearby, one-to-one communication on Android. Frozen internal 10159 includes experimental same-Wi-Fi, Bluetooth Classic and Wi-Fi Direct pairing, typed messages and short push-to-talk voice transmissions. These functions are development tests, not approved production services. Do not use them for confidential or emergency-critical communication. The intended scope does not require a publisher-operated account, cloud message relay, advertising or analytics. The restricted non-debug build currently disables production connection, messaging and voice, and experimental saved history and peer memory. It is not a functional public beta.
 
 ### 2. Information used
 
@@ -28,6 +28,10 @@ Eden Comms is being developed for nearby, one-to-one communication on Android. T
 - **Optional local history:** After verification, you may choose to save subsequent confirmed text on your own phone using experimental local encryption. Records may include direction, timestamps, identifiers and the verified peer fingerprint. Choices range from one hour to 30 days; session-only remains the default for each new conversation.
 - **Optional remembered peer:** A separate choice retains public peer fingerprint and expiry information locally. Remembering a phone does not grant approval or bypass fresh verification.
 - **Settings and diagnostics:** Appearance preferences persist locally. A local QA summary may be explicitly copied; the clipboard and any destination you select are outside the app's exclusive control.
+
+### Development-only additions (not in frozen 10159)
+
+A separate development branch adds optional session-local screen wake and a short local connection-loss tone. Both choices default off for each newly verified conversation. They are not intended to persist or be sent to the peer. Screen wake may increase battery use; the tone is intended to respect system sound settings and is not an emergency warning. Physical qualification remains pending. Background receiving is design/test-only, not implemented; this draft does not authorize future background processing or microphone use.
 
 ### 3. Permissions
 
@@ -47,7 +51,15 @@ QR verification, bilateral approval, TLS and local encryption are experimental i
 
 ### 7. Audience, regions and inquiries
 
-[CONFIRM intended audience and minors policy, supported jurisdictions, legally required disclosures and rights/request handling, verified monitored contact, effective date and revision process.] A separate accurate policy is required for the exact distributed build. Store declarations and policy links must match that build.
+[CONFIRM intended audience and minors policy, supported jurisdictions, legally required disclosures and rights/request handling, required operator particulars, contact sufficiency, effective date and revision process.] A separate accurate policy is required for the exact distributed build. Store declarations and policy links must match that build.
+
+### 8. Support and private inquiries
+
+The Eden Practical support page links to an owner-monitored private form for privacy, safety and support inquiries. Do not submit private messages, audio, pairing QR codes, keys or other secrets. Supply only necessary issue details; a reply address is optional unless a reply is requested. The form and its provider process submitted information separately from the app; verify actual fields, retention, recipients and provider disclosures before public release. Public comments are not the channel for confidential requests.
+
+## Internal publication checklist
+
+Before publishing, adapt to the hub product privacy template with linked contents, actual release/version/platform scope, data and permission tables, accounts, user content and safety, audience and children's privacy, purchases, analytics/advertising, sharing, third-party services, rights, international considerations and policy changes as applicable. Do not assert absent features or legal compliance without release-specific evidence. Remove internal notes and development-only descriptions not applicable to the actual distributed build.
 
 ## Stop rule
 
