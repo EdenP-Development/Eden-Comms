@@ -4,6 +4,12 @@ Before investigating a material issue, search the [Eden shared lessons learned l
 
 # Continue Eden Comms
 
+## EC-R01-D4F — receive-only architecture handoff (draft PR #310)
+
+Foreground convenience source changes remain on this draft branch; six emulator scenarios passed at 546ba7be294f6e460e5cbcf098fe5516586a7bff (run 47880667657, 18 screenshot states). Physical supplement prepared, not executed. Frozen internal 10159 baseline remains 0/54 recorded physical cases. No new signed candidate nominated.
+
+Receive-only design: [ownership design](docs/EC_R01D_RECEIVE_ONLY_OWNERSHIP_DESIGN.md), [Android service feasibility](docs/EC_R01D_ANDROID_SERVICE_FEASIBILITY.md), [implementation contract](docs/EC_R01D_IMPLEMENTATION_CONTRACT.md). Bluetooth Classic proposed first. Test-source-only transition, service admission and combined fixtures: 25 methods covered by successful CI 49332718758. Six concurrency tests committed at 884a855890f522bd2fe08328822e7cbe9a447e9b; CI 49334070535 in progress at checkpoint, do not claim pass until verified. No actual service or ownership migration. Next verify latest CI, then physical baseline and convenience qualification / explicit candidate authorization before D5 runtime work. Do not repeat synthetic tests without a specific defect or gap. No production activation, new permissions, signing or merge authorized.
+
 ## EC-ROADMAP-01 — Owner feedback and future capability direction (2026-12-05 UTC)
 
 Owner reports positive initial appearance/functionality impression; two-phone test remains NOT RUN (0/54). [User-controlled capability expansion](docs/EC_ROADMAP_01_USER_CONTROLLED_CAPABILITIES.md) records agreed doctrine, towing/separate-vehicle use case, optional range worksheet and staged Travel Mode design. Maintain frozen internal 10159; next actual work is stationary physical qualification, then optional range characterization. Future capability implementation requires separate justified increment and reviewed lifecycle/security acceptance. No new runtime change, permission, signing or public release. NO-SHIP.
