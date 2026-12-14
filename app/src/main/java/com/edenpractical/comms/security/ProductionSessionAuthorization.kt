@@ -14,7 +14,9 @@ import java.security.MessageDigest
  * An attempt ID is an event-ordering marker, NOT a secret or an auth token.
  */
 internal class ProductionSessionAuthorization {
-    internal data class AttemptId internal constructor(val generation: Long)
+    // Identity equality deliberately fences attempts across different owners,
+    // even when their diagnostic generation numbers are equal.
+    internal class AttemptId internal constructor(val generation: Long)
 
     enum class Phase {
         DISCONNECTED, AWAITING_AUTHENTICATED_CHANNEL,
