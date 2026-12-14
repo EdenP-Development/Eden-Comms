@@ -34,8 +34,31 @@ def require(condition, reason):
     if not condition:
         raise ValueError(reason)
 
+
+def inspect_service_boundary(badging, tree):
+    # No foreground service capability is authorized in the restricted release.
+    require(not re.search(r"android\.permission\.FOREGROUND_SERVICE(?:_[A-Z0-9_]+)?\b",
+                          badging + "\n" + tree), "Foreground service permission")
+    require(not re.search(r"(?m)^\s*A: android:foregroundServiceType\b", tree),
+            "Foreground service type")
+    # CameraX declares an inert metadata holder. Only this exact disabled,
+    # non-exported dependency component is provisionally permitted.
+    for block in re.split(r"(?m)^\s*E:\s+", tree)[1:]:
+        if not re.match(r"service\b", block):
+            continue
+        names = re.findall(r'(?m)^\s*A: android:name(?:\(0x[0-9a-fA-F]+\))?="([^"]+)"', block)
+        require(names == ["androidx.camera.core.impl.MetadataHolderService"],
+                "Unapproved release service")
+        for flag in ("enabled", "exported"):
+            values = re.findall(r"(?m)^\s*A: android:" + flag +
+                r"(?:\(0x[0-9a-fA-F]+\))?=\(type 0x12\)(0x[0-9a-fA-F]+)", block)
+            require(len(values) == 1 and int(values[0], 16) == 0,
+                    "CameraX metadata service must remain disabled and non-exported")
+
+
 def inspect_manifest(badging, tree, expected):
     require(parse_apk_badging(badging) == expected, "Release package/version mismatch")
+    inspect_service_boundary(badging, tree)
     require("application-debuggable" not in badging, "Debuggable application")
     require(not re.search(r"(?m)^\s*E: instrumentation\b", tree), "Instrumentation entrypoint")
     for name in ("allowBackup", "usesCleartextTraffic"):
