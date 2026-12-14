@@ -1,0 +1,14 @@
+# EC-B14 — Production packaging boundary
+
+Source audit at frozen 10159 commit 6da50066e62f507eae091da897ea153165f269ff; 2026-12-14. Draft development branch only. Latest ordinary CI 49337564097 succeeded at 2ca657c96be03d624dead62e2e5e0c3b68f5cf79. No new build, signing or release authorization.
+
+## Existing boundaries
+Main manifest declares INTERNET (local sockets), ACCESS_NETWORK_STATE and CAMERA, disables backup and cleartext, references backup rules and exposes launcher MainActivity. Debug overlay adds Bluetooth, nearby Wi-Fi, bounded legacy location and microphone permissions and six non-exported test activities. Neither source manifest declares FGS. Actual merged manifest may include dependency contributions; source declarations are not a complete APK permission inventory.
+
+Release source has disabled history and peer-memory stores; production authorization model and release capability lockdown remain separate from internal communication paths. Existing android-debug.yml executes release-only storage tests and assembles unsigned release for static manifest/DEX inspection. audit_release_boundary.py checks package/version, debuggability, backup/cleartext flags, selected forbidden permissions, debug activities and diagnostic/storage tokens. Passing this check means restricted release boundary only, not functional public beta.
+
+## Specific gap / next targeted improvement
+Current static audit uses selected deny lists and does not explicitly reject foreground service permissions or new service components. No service currently declared, but future receive-only work makes accidental inclusion a concrete regression concern. Extend audit and fixtures to reject unauthorized FGS permissions and service declarations while release remains locked down; review merged manifest for legitimate dependency components before broad component exclusions. Do not assume all service components are malicious; pin approved dependency exceptions if needed. Also reconcile preview/internal version overrides (defaultConfig applies to both variants, preview suffix only debug); existing CI builds unsigned release without overrides and checks baseline identity. Future release task must explicitly prohibit QA overrides for production packaging.
+
+## Production readiness
+Do not flip capability flags, copy debug activities into main, add permissions or sign release to make public beta appear functional. Independently review authenticated adapter and actual transport, voice and privacy gates; admit capabilities individually after physical acceptance. Pin exact production source, package/version/channel, merged permissions/components, actual DEX/native inventory, data disclosures, independent security review, rights, signer/recovery, install-over and owner approval. Frozen internal 10159 remains private physical baseline. Background receiving is separate future scope. NO-SHIP.
