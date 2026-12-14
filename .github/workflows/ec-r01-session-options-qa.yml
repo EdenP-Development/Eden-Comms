@@ -7,6 +7,9 @@ on:
       - 'scripts/emulator_session_options_qa.py'
       - 'app/src/androidTest/java/com/edenpractical/comms/ui/SessionOptionsVisualTest.kt'
       - 'app/src/main/java/com/edenpractical/comms/ui/SessionConvenienceOptions.kt'
+      - 'app/src/main/java/com/edenpractical/comms/pairing/LocalPairingTestScreen.kt'
+      - 'app/src/debug/java/com/edenpractical/comms/ui/DebugVerifiedConversationPanel.kt'
+      - 'app/build.gradle.kts'
   workflow_dispatch:
 permissions:
   contents: read
@@ -58,5 +61,5 @@ jobs:
         with:
           name: ec-r01-session-options-${{ github.sha }}
           path: qa-results/session-options/*.png
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 3
