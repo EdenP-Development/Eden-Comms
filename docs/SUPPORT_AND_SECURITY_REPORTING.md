@@ -1,10 +1,10 @@
 # EC-B05 — Support, troubleshooting and confidential reporting readiness
 
-2026-11-27. Status: internal documentation, active development. No public support service, contact, SLA or storefront established. Applies hub [BUS-06](https://github.com/EdenP-Development/Eden-Development-Standards/blob/main/CUSTOMER_SUPPORT.md) and [support intake template](https://github.com/EdenP-Development/Eden-Development-Standards/blob/main/templates/SUPPORT_INTAKE.md); stricter [Privacy and Security Charter](PRIVACY_SECURITY_CHARTER.md) governs.
+Reconciled 2026-12-14. Status: internal documentation, active development. Owner-confirmed shared private contact route exists; Eden Comms public release, support delivery drill and storefront remain unapproved. No SLA. Applies hub [BUS-06](https://github.com/EdenP-Development/Eden-Development-Standards/blob/main/CUSTOMER_SUPPORT.md) and [support intake template](https://github.com/EdenP-Development/Eden-Development-Standards/blob/main/templates/SUPPORT_INTAKE.md); stricter [Privacy and Security Charter](PRIVACY_SECURITY_CHARTER.md) governs.
 
 ## Tester help — draft, not public service
 
-Use harmless test content only. Internal 10049 is the consolidated runtime candidate; see [exact receipt](evidence/internal-10049-receipt.json). Debug functionality is not a production secure messenger or emergency service. Physical compatibility and independent security review remain open.
+Use harmless test content only. Frozen internal 10159 is the controlled runtime candidate; see [exact receipt](evidence/internal-10159-acceptance.md) and [field quick-start](INTERNAL_10159_FIELD_QUICKSTART.md). Draft PR #310 is separate and not a signed candidate. Debug functionality is not a production secure messenger or emergency service. Physical compatibility and independent security review remain open.
 
 | Symptom | Safe first action |
 |---|---|
@@ -16,13 +16,18 @@ Use harmless test content only. Internal 10049 is the consolidated runtime candi
 | Talk unavailable or interrupted | Check explicit mic permission and floor status; release Talk, stop the session if unexpected behavior occurs. Never grant unrelated permissions. Actual audio latency/intelligibility remains unverified. |
 | Unexpected microphone activity, approval bypass or retained content | Stop testing and disconnect; revoke affected permission if appropriate. Do not continue the affected workflow; treat as a confidential security/privacy report. Preserve only minimal safe evidence. |
 | History or remembered peer concern | Use the relevant local retention/erase/forget controls. Identity reset is separate and may invalidate pairing. Do not promise remote deletion, secure flash erasure or recovery of expired content. |
+| Optional wake or loss tone unavailable | These options are development-branch features, not part of frozen 10159. In a future approved candidate, check the current conversation choice and system sound settings; no guaranteed alert or battery behavior. Background receiving is not implemented. |
 | Large text or navigation problem | Report device/OS, orientation and font scaling; share only sanitized disconnected-screen evidence. Do not capture private conversation or QR screens. |
 
 ## Minimal intake
 
 For an ordinary bug record version/build, channel, Android major version and device model if useful (no serial), method, host/join role, sanitized steps, expected and observed behavior, frequency and safe workaround. Use synthetic text/audio; optional screenshots must contain no QR, conversations, identifiers or sensitive settings. Do not request raw logs, keys, passwords, full backups, actual recordings, addresses or private message bodies. QA counts may be copied explicitly and reviewed before sharing. No automatic telemetry.
 
-Public issues are for sanitized non-sensitive defects only. Confidential reports require an owner-approved private route. GitHub private vulnerability reporting is a candidate, not verified/enabled by this work; no confidential details should be posted publicly. Until a route is confirmed, do not solicit confidential reports through the draft or promise public support.
+Public issues are for sanitized non-sensitive defects only. Use the owner-confirmed private form linked at https://eden-practical.pages.dev/support for confidential security, privacy and safety inquiries, per hub BUS-06 decision 2026-12-05. Do not post secrets or exploit details publicly. GitHub private vulnerability reporting is not verified/enabled by this work. Form delivery, access, retention and jurisdiction-specific sufficiency remain to be verified. Reply address optional unless requesting a reply. No emergency response or guaranteed response time.
+
+## Customer-facing intake draft
+
+Use the private support form for sensitive issues. Provide only product/version, Android version and device model if relevant, connection method and role, what happened, expected behavior, steps and frequency. Optional sanitized screenshots or reviewed QA counts only. If requesting a reply, supply a contact address. Do not provide passwords, keys, QR codes, fingerprints, conversations, recordings, full backups or device serial numbers. If unexpected microphone use or verification bypass is suspected, disconnect and stop using the affected feature; report privately. Do not send additional sensitive material to reproduce the issue.
 
 ## Internal triage and incident workflow
 
@@ -39,7 +44,8 @@ Fixes follow exact-source CI, appropriate physical regression, signing/upgrade c
 
 ## Readiness checklist (not executed)
 
-- [ ] Confirm owner-approved legal publisher and monitored support contact.
+- [x] Reuse owner-confirmed monitored shared support form (hub BUS-06, 2026-12-05).
+- [ ] Confirm legally required responsible operator particulars and contact sufficiency for selected distribution.
 - [ ] Verify confidential security/privacy route with harmless independent-account test; verify access restrictions and recovery.
 - [ ] Establish proportionate support record retention, deletion and access rules before collection.
 - [ ] Run synthetic ordinary bug, data-loss and security-report routing drills; do not use real customer data.
