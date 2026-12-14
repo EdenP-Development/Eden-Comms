@@ -1,5 +1,18 @@
 # EC-B09 — Independent security review brief
 
+## EC-B17D — production adapter review entry (2026-12-14)
+
+Draft PR #310 source 74142a9cabec7d63b976b9fe6141160f924c8f5a. Android CI 49356027558: success. ProductionSessionAuthorization now uses attempt-object identity and scoped cancellation; 20 dedicated test methods. The model remains unwired and does not authenticate a socket. See [adapter contract](EC_B17_PRODUCTION_ADAPTER_BOUNDARY.md). No production flags enabled.
+
+Request independent review of these concrete integration questions before live production adapter work:
+- Inspect actual TLS provider, peer-pin enforcement, reciprocal QR proof, RFC9266 exporter support and commitment/control binding in the current LAN debug path. Determine what can be reused without weakening the protocol; unsupported providers must fail closed.
+- Verify unique connection ownership and correspondence between actual authenticated socket, current attempt, commitment and both approvals. Confirm that user-interface events, raw packet parsing, reconstructed attempts and previous owners cannot confer authorization.
+- Review admission immediately before enqueue/write and incoming delivery; cancellation, terminal callbacks, blocked writes, socket closure and concurrent reconnect. Distinguish revocation of future admission from bytes already in flight.
+- Review API compatibility, timeout/expiry, foreground lifecycle, actual permission handling, no unintended traffic, and failure/recovery behavior on physical devices.
+- Keep LAN text as proposed first engineering lane, not a reduced-scope owner-facing release; qualify voice, other transports, optional persistence and background receiving separately. Preserve cumulative internal candidate requirements.
+
+Independent reviewer not selected or commissioned; no assessment performed. Frozen 10159 physical acceptance remains 0/54 recorded. Further synthetic policy expansion is not a substitute for review or hardware evidence. No production activation, signing, release, or new permissions. NO-SHIP.
+
 ## EC-I17O-F — current readiness (2026-12-04 UTC)
 
 Frozen controlled physical QA target: internal 10159, source 6da50066e62f507eae091da897ea153165f269ff. [Acceptance](evidence/internal-10159-acceptance.md), [recovery](evidence/internal-10159-private-archive.md), [field guide](INTERNAL_10159_FIELD_QUICKSTART.md). This supersedes older candidate nominations below. Guava 33.7.2-android verified in both variants; 142 resolved coordinates screened with zero OSV matches (not exhaustive security clearance). 460 regression checks, 40 exact APK visual captures, independent SDK v2/v3 signature and 38 isolated instrumentation cases passed. Four private archives independently restored as recorded in recovery receipt. Historical 10143 remains preserved; not required to install it for testing. Physical 0/54, actual private-signer upgrade, independent security review, exact shipped licenses/rights/data/support/storefront clearance, owner signing custody recovery, second offline encrypted copy and final production artifact authorization remain open. NO-SHIP. No production functionality enabled. Proceed only with owner-consented device preflight and existing physical matrix. No new runtime changes justified.
