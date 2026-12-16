@@ -22,8 +22,8 @@ class ChatFirstUiContractTests(unittest.TestCase):
         self.assertEqual(2, self.main.count('onChatPreview = { navigate("connect") }'))
         # M4-UI08 clarifies that this is an unreviewed development test,
         # while keeping the original Home -> pairing navigation contract.
-        self.assertEqual(2, self.main.count('detail = "Connect first • test text"'))
-        self.assertEqual(2, self.main.count('detail = "Connect first • test talk"'))
+        self.assertEqual(2, self.main.count('detail = "Connect to text"'))
+        self.assertEqual(2, self.main.count('detail = "Connect to talk"'))
         self.assertIn('onChatSandbox = { navigate("chat-preview") }', self.main)
         self.assertIn('title = "Text layout sandbox"', self.main)
         self.assertIn('onPairingTest = { navigate("pairing-test") }', self.main)
