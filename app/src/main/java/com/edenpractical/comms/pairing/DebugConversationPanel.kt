@@ -36,7 +36,7 @@ import kotlinx.coroutines.launch
  * send policy, socket and disconnect. The parent owns explicit opt-in
  * history; this panel itself never touches files, network or peer trust.
  *
- * A bounded 220dp viewport avoids unbounded nested scroll in the route.
+ * A bounded keyboard-aware viewport avoids unbounded nested scroll in the route.
  * User scrolling away from the bottom suspends auto-follow. A manual
  * Jump to latest control is available without inventing an unread receipt.
  */
@@ -59,6 +59,8 @@ internal fun DebugConversationPanel(
     onHistoryRead: () -> Unit,
     onHistoryErase: () -> Unit
 ) {
+    val density = LocalDensity.current
+    val keyboardVisible = WindowInsets.ime.getBottom(density) > 0
     val scroll = rememberScrollState()
     val scope = rememberCoroutineScope()
     var followNewest by remember { mutableStateOf(true) }
@@ -87,7 +89,7 @@ internal fun DebugConversationPanel(
                 }
             }
     }
-    LaunchedEffect(transcript.writtenHere, transcript.receivedHere, hidden) {
+    LaunchedEffect(transcript.writtenHere, transcript.receivedHere, hidden, keyboardVisible) {
         if (!hidden && followNewest) {
             withFrameNanos { }
             autoScrolling = true
@@ -191,7 +193,7 @@ internal fun DebugConversationPanel(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(220.dp)
+                    .height(if (keyboardVisible) 140.dp else 300.dp)
                     .clip(CutCornerShape(6.dp))
                     .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.32f))
                     .verticalScroll(scroll)
@@ -199,7 +201,7 @@ internal fun DebugConversationPanel(
             ) {
                 if (transcript.visible.isEmpty()) {
                     Column(
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 55.dp),
+                        modifier = Modifier.fillMaxWidth().padding(vertical = if (keyboardVisible) 12.dp else 32.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
