@@ -41,7 +41,8 @@ class ChatFirstUiContractTests(unittest.TestCase):
         self.assertIn("End chat and disconnect", active)
 
     def test_temporary_chat_remains_bounded_and_non_receipted(self):
-        self.assertIn(".height(220.dp)", self.panel)
+        self.assertIn(".height(if (keyboardVisible) 140.dp else 300.dp)", self.panel)
+        self.assertIn("WindowInsets.ime.getBottom(density) > 0", self.panel)
         self.assertIn(".verticalScroll(scroll)", self.panel)
         self.assertIn("DebugTextDraftPolicy.accepts(value)", self.panel)
         self.assertIn("DebugTextDraftPolicy.maySend(draft)", self.panel)
