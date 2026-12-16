@@ -512,20 +512,15 @@ internal fun DebugConversationPanel(
                 }
             )
         }
-        Text(
-            "This development chat ends after 30 minutes from test-link readiness. " +
-                "The link also closes if the peer stops responding.",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Text(
-            "Session-only is the default. The live screen clears when you " +
+        FieldHelp(
+            question = "Session duration and privacy",
+            answer = "This development chat ends after 30 minutes from test-link readiness. " +
+                "The link also closes if the peer stops responding. " +
+                "Session-only is the default. The live screen clears when you " +
                 "disconnect. Saved local history exists only if explicitly enabled. " +
                 "Clear my screen doesn't delete saved history. " +
                 "Your keyboard or screenshots may still retain text; " +
-                "the other person may keep copies.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+                "the other person may keep copies."
         )
     }
 }
