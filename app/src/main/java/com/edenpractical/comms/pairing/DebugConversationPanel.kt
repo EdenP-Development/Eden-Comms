@@ -284,15 +284,20 @@ internal fun DebugConversationPanel(
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                 ) { Text("Jump to latest") }
             }
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val stacked = PairingTestUiCopy.useStackedActions(
+                    maxWidth.value, LocalDensity.current.fontScale
+                )
+                val composer: @Composable (Modifier) -> Unit = { modifier ->
             OutlinedTextField(
                 value = draft,
                 onValueChange = { value ->
                     if (DebugTextDraftPolicy.accepts(value)) onDraftChange(value)
                 },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = modifier,
                 label = { Text("Test message") },
                 placeholder = { Text("Write a short test message…") },
-                minLines = 2,
+                minLines = 1,
                 maxLines = 4,
                 supportingText = {
                     Text("${DebugTextDraftPolicy.codePoints(draft)}/280 characters • Test only")
@@ -303,14 +308,30 @@ internal fun DebugConversationPanel(
                 }),
                 shape = CutCornerShape(6.dp)
             )
+                }
+                val send: @Composable (Modifier) -> Unit = { modifier ->
             Button(
                 onClick = onSend,
                 enabled = DebugTextDraftPolicy.maySend(draft),
                 colors = ButtonDefaults.buttonColors(containerColor = actionFill(), contentColor = actionContent()),
-                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                modifier = modifier.heightIn(min = 52.dp),
                 shape = CutCornerShape(6.dp)
             ) {
-                Text("SEND TEST MESSAGE", fontWeight = FontWeight.Bold)
+                Text("SEND TEST MESSAGE", fontWeight = FontWeight.Bold, modifier = Modifier.widthIn(max = 96.dp))
+            }
+                }
+                if (stacked) {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        composer(Modifier.fillMaxWidth())
+                        send(Modifier.fillMaxWidth())
+                    }
+                } else {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        composer(Modifier.weight(1f))
+                        send(Modifier)
+                    }
+                }
             }
             Text(
                 DebugConversationUiCopy.counts(transcript.writtenHere, transcript.receivedHere),
