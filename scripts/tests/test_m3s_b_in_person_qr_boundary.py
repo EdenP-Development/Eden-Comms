@@ -47,7 +47,7 @@ class M3sBQrPreparation(unittest.TestCase):
         for marker in (
             'FLAG_DEBUGGABLE', 'WindowManager.LayoutParams.FLAG_SECURE',
             'LocalPairingQrDisplay(', 'LocalPairingQrScanner(',
-            'ADVANCED', 'IN-PERSON COMPARISON',
+            'Advanced: QR check without radio', 'IN-PERSON COMPARISON',
             'onPayload = preparation::scanned',
             'preparation.clear()', 'override fun onStop()',
             'handler.removeCallbacks(expireCheck)',
@@ -55,10 +55,10 @@ class M3sBQrPreparation(unittest.TestCase):
             '3 — SCAN THE HOST\'S ACKNOWLEDGEMENT QR'
         ):
             # ADVANCED QR check is in preflight, not the QR scanner screen.
-            target = self.preflight if marker == "ADVANCED" else self.screen
+            target = self.preflight if marker == "Advanced: QR check without radio" else self.screen
             self.assertIn(marker, target, marker)
         self.assertIn('DebugWifiDirectQrActivity::class.java', self.preflight)
-        self.assertIn('ADVANCED • QR CHECK WITHOUT RADIO', self.preflight)
+        self.assertIn('Advanced: QR check without radio', self.preflight)
 
     def test_zero_radio_target_or_communication_authority(self):
         for source in (self.codec, self.coordinator, self.screen):
