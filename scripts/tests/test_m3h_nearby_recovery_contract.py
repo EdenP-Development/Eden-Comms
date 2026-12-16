@@ -63,9 +63,9 @@ class NearbyRecoveryUiContractTest(unittest.TestCase):
         # M6-A admits only the real DEBUG flows; no method selection
         # indicates a verified connection or release messaging capability.
         main = (SRC / "MainActivity.kt").read_text()
-        self.assertIn("DEVELOPMENT MODE • These are real experimental connection ", main)
-        self.assertIn("No radio search or conversation can start here.", main)
-        self.assertIn("A radio signal is not proof of who holds the other phone.", main)
+        self.assertIn("Development test • Avoid sensitive information.", main)
+        self.assertIn("Connections are unavailable in this build.", main)
+        self.assertIn("A nearby device is not proof of identity.", main)
         self.assertIn("Connection test only • Both phones need the same Wi-Fi.", self.screen)
         for flag in ("CAN_CONNECT", "CAN_SEND_MESSAGES", "CAN_TRANSMIT_VOICE"):
             self.assertIn("const val " + flag + " = false", self.release)
