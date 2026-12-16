@@ -860,6 +860,7 @@ class DebugWifiDirectGroupHostActivity : ComponentActivity() {
                             }
                         }
                          Button(
+                            shape = CutCornerShape(6.dp),
                             onClick = { startVerifiedHostChat() },
                             enabled = foreground && active != null &&
                                 verifiedSession == null &&
@@ -867,22 +868,25 @@ class DebugWifiDirectGroupHostActivity : ComponentActivity() {
                                 phase == DebugWifiDirectGroupHostGate.Phase.HOST_OBSERVED &&
                                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
                             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
-                        ) { Text("START AUTHENTICATED TEST SESSION") }
+                        ) { Text("Start verification") }
                         Text(tcpNotice)
                         OutlinedButton(
+                            shape = CutCornerShape(6.dp),
                             onClick = { requestTcpHostReachability() },
                             enabled = foreground && active != null && !tcpAttempted &&
                                 phase == DebugWifiDirectGroupHostGate.Phase.HOST_OBSERVED,
                             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
-                        ) { Text("RUN 5-SECOND TCP LISTENER TEST — NO DATA") }
+                        ) { Text("Advanced: test listener (5 sec, no data)") }
                         Button(
+                            shape = CutCornerShape(6.dp),
                             onClick = { startHost() },
                             enabled = foreground && registered && active == null &&
                                 preparation.readyForVerifiedTransport(true) &&
                                 phase != DebugWifiDirectGroupHostGate.Phase.CLEANING,
                             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
-                        ) { Text("HOST TEMPORARY WI-FI DIRECT GROUP") }
+                        ) { Text("Host connection") }
                         OutlinedButton(
+                            shape = CutCornerShape(6.dp),
                             onClick = {
                                 active?.let {
                                     endHost(it, DebugWifiDirectGroupHostGate.End.USER_STOP,
@@ -891,7 +895,7 @@ class DebugWifiDirectGroupHostActivity : ComponentActivity() {
                             },
                             enabled = active != null,
                             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
-                        ) { Text("STOP AND REMOVE TEST GROUP") }
+                        ) { Text("Stop and remove connection group") }
                         Text("Debug text and live push-to-talk require fresh in-person " +
                             "QR, actual pinned TLS, and both human approvals and " +
                             "encrypted final confirmations. Optional local peer memory " +
