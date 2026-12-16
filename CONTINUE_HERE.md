@@ -4,6 +4,11 @@ Before investigating a material issue, search the [Eden shared lessons learned l
 
 # Continue Eden Comms
 
+## EC-UX08B — keyboard-aware viewport (2026-12-16)
+
+EC-UX08A exact head e1ce4efbe6035b0eb0bbb571951de7922f968883 passed Android debug checks 49762790786. EC-UX08B source 49d4e6c90d38e6b52bec59fa54dafdea89879623 changes LAN chat transcript viewport from fixed 220dp to bounded 300dp with keyboard closed and 140dp with IME visible; empty state padding reduced and existing follow-newest behavior reruns on keyboard changes without enabling follow when user has scrolled away. Existing send, privacy, consent and transport logic unchanged. Hub 787a3da / ESIP / ECO baseline retained. Actual keyboard and viewport behavior requires visual QA; CI pending. Secondary disclosure cleanup remains next, followed by other transports. No signing, merge or release; preserve internal 10160.
+
+
 ## EC-UX08A — adaptive conversation composer (2026-12-16)
 
 Hub 787a3dab559264870408e4dd79840f7f17ae2ff7 reviewed: ESIP continuation/waiting rule and ECO assignments retained. EC-UX07C exact head bfb2741f2368bd3f74412ab81c98967e9b5c6e8c Android debug checks run 49761000299 completed successfully; draft PR #311 remains active. EC-UX08A source commit f473ac7e227ee05780c0442f164bde672c81a3b2 adapts LAN DebugConversationPanel composer to side-by-side send at normal width and stacked controls for narrow width/large font; starts at one line, retains four-line limit, draft validation, IME send, privacy gate and existing label. No transport or signing changes. CI and visual/keyboard acceptance pending; do not infer physical verification. Next inspect CI and actual keyboard/viewport behavior, then adapt remaining conversation layouts and secondary disclosures. Preserve internal 10160 and NO-SHIP.
