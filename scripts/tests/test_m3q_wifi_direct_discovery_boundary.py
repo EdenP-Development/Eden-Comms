@@ -20,7 +20,7 @@ class M3qSourceBoundary(unittest.TestCase):
 
     def test_user_start_forward_only_platform_and_bounded_cancellation(self):
         for phrase in (
-            "FLAG_DEBUGGABLE", "START 30-SECOND SEARCH", "STOP SEARCH",
+            "FLAG_DEBUGGABLE", "Find nearby devices (30 sec)", "Stop search",
             "WifiP2pManager.WIFI_P2P_STATE_CHANGED_ACTION",
             "WifiP2pManager.WIFI_P2P_DISCOVERY_CHANGED_ACTION",
             "WifiP2pManager.WIFI_P2P_PEERS_CHANGED_ACTION",
