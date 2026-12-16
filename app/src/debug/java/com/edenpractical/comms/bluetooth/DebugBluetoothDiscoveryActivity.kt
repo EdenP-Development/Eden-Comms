@@ -530,7 +530,7 @@ class DebugBluetoothDiscoveryActivity : ComponentActivity() {
                                     DebugRfcommAttemptGate.Phase.LINK_OPEN
                                 ) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
                             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
-                        ) { Text("HOST ONE-TIME BLUETOOTH TEST LINK") }
+                        ) { Text("Host connection") }
                         }
 
                         // Critical link status, consent and disconnect belong
@@ -563,7 +563,7 @@ class DebugBluetoothDiscoveryActivity : ComponentActivity() {
                                     }
                                 },
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
-                            ) { Text("APPROVE THIS TEST SESSION") }
+                            ) { Text("Approve") }
                             OutlinedButton(
                                 shape = CutCornerShape(6.dp),
                                 onClick = {
@@ -574,7 +574,7 @@ class DebugBluetoothDiscoveryActivity : ComponentActivity() {
                                     }
                                 },
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
-                            ) { Text("DECLINE AND CLOSE SESSION") }
+                            ) { Text("Decline") }
                         }
                         OutlinedButton(
                             shape = CutCornerShape(6.dp),
@@ -584,7 +584,7 @@ class DebugBluetoothDiscoveryActivity : ComponentActivity() {
                                 DebugRfcommAttemptGate.Phase.LINK_OPEN
                             ),
                             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
-                        ) { Text("DISCONNECT BLUETOOTH TEST LINK") }
+                        ) { Text("Disconnect") }
                         }
                         Text(
                             "Bluetooth Classic • two devices • experimental encrypted text " +
@@ -608,8 +608,8 @@ class DebugBluetoothDiscoveryActivity : ComponentActivity() {
                                 onClick = { showRawScanner = !showRawScanner },
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                             ) {
-                                Text(if (showRawScanner) "HIDE RAW RADIO DIAGNOSTICS"
-                                     else "ADVANCED • RAW RADIO SCAN")
+                                Text(if (showRawScanner) "Hide diagnostics"
+                                     else "Advanced diagnostics")
                             }
                         }
                         if (showRadioSearch) {
@@ -627,13 +627,13 @@ class DebugBluetoothDiscoveryActivity : ComponentActivity() {
                                     DebugRfcommAttemptGate.Phase.LINK_OPEN
                                 ) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
                             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
-                        ) { Text("START 30-SECOND TEST SEARCH") }
+                        ) { Text("Find nearby devices (30 sec)") }
                         OutlinedButton(
                             shape = CutCornerShape(6.dp),
                             onClick = { stopByUser() },
                             enabled = busy,
                             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
-                        ) { Text("STOP SEARCH AND CLEAR RESULTS") }
+                        ) { Text("Stop search and clear results") }
                         if (candidateRows.isNotEmpty()) {
                             Text(
                                 "Unverified nearby signals — these can include unrelated " +
@@ -655,7 +655,7 @@ class DebugBluetoothDiscoveryActivity : ComponentActivity() {
                                 shape = CutCornerShape(6.dp),
                                 onClick = { clearCandidateMemory() },
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
-                            ) { Text("CLEAR ALL SIGNAL RESULTS") }
+                            ) { Text("Clear results") }
                         }
                         if (selectedOrdinal != null) {
                             Text(
@@ -667,7 +667,7 @@ class DebugBluetoothDiscoveryActivity : ComponentActivity() {
                                 shape = CutCornerShape(6.dp),
                                 onClick = { clearCandidateMemory() },
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
-                            ) { Text("FORGET SELECTED SIGNAL") }
+                            ) { Text("Clear selected device") }
                         }
                         if (qrCoordinator.stage ==
                             DebugBluetoothQrCoordinator.Stage.JOIN_PREPARED &&
@@ -687,7 +687,7 @@ class DebugBluetoothDiscoveryActivity : ComponentActivity() {
                                     DebugRfcommAttemptGate.Phase.LINK_OPEN
                                 ) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
                             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
-                        ) { Text("JOIN STAGED UNVERIFIED SIGNAL") }
+                        ) { Text("Connect to unverified device") }
                         }
                         } // JOIN-only radio search; otherwise keep QR flow uncluttered.
                         // Optional technical explanation: no need to parse
