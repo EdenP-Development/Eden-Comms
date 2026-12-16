@@ -111,8 +111,8 @@ class DebugBluetoothInquiryContractTest(unittest.TestCase):
         self.assertIn('title = "Bluetooth discovery test"', self.app)
         self.assertIn("ApplicationInfo.FLAG_DEBUGGABLE != 0", self.app)
         self.assertIn("Automatic Eden Comms peer discovery is OFF and NOT IMPLEMENTED", self.policy)
-        self.assertIn("No radio search or conversation can start here.", self.app)
-        self.assertIn("A radio signal is not proof of who holds the other phone.", self.app)
+        self.assertIn("Connections are unavailable in this build.", self.app)
+        self.assertIn("A nearby device is not proof of identity.", self.app)
         self.assertIn("No saved peer record can skip these checks.", self.app)
         self.assertIn("NearbyMethodCatalog.select(method, debug)", self.app)
         # Debug-only scanner must not exist in the release source set.
