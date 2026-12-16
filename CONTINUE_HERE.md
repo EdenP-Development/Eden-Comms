@@ -14,6 +14,8 @@ Owner physical observations: installed build 10160 with expected source/signer p
 
 Commander intent: preserve complete existing functionality and angular graphite/olive and gold/purple themes; make ordinary connection and conversation actions immediately usable, concise contextual safety copy, advanced details collapsed, keyboard-aware message composer, big accessible PTT, consistent navigation/permissions/recovery. Keep existing QR flow and security gates while separately researching authenticated camera-independent pairing and deliberate remembered-peer reconnect; no short PIN substitution, silent reconnect, weakened consent or new remote relay. Inspect screenshot restrictions before any change; no global bypass. Voice duration/session limits separate qualification. No new signed build until cohesive UI milestone verified. NO-SHIP.
 
+Owner terminology decision: use device-oriented, evergreen customer-facing wording throughout the overhaul. Use device/other device/remembered devices instead of phone/other phone/remembered phones, including tablet-compatible flows. People approve; devices authenticate and connect. Retain actual Android system terminology, historical evidence, technical identifiers and protocol semantics. Do not imply support for untested hardware or other platforms. Update affected UI assertions as each screen is migrated.
+
 Next EC-UX02: inspect shared FieldVisuals/FieldDisclosures and screen-capture guards, then implement compact presentation increment on this branch; use existing tests and focused actual UI QA. Keep existing 54-case baseline and 51-case convenience matrix outstanding; update evidence only for observed cases. No new permissions or signing changes.
 
 ## EC-B18 — cumulative QA milestone reconciliation (2026-12-14)
