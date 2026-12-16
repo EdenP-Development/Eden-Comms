@@ -48,6 +48,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -330,7 +331,7 @@ class DebugWifiDirectGroupHostActivity : ComponentActivity() {
                             gate.groupSeen(current, true)) {
                             refreshPhase()
                             notice = "Android reports a local temporary group owner. " +
-                                "No other phone has been authenticated or messaged."
+                                "No other device has been authenticated or messaged."
                         }
                     }
                     DebugWifiDirectGroupHostGate.Phase.HOST_OBSERVED -> {
@@ -843,8 +844,8 @@ class DebugWifiDirectGroupHostActivity : ComponentActivity() {
                         Text(notice)
                         Text(verifiedChat.note)
                         if (verifiedChat.approvalPending) {
-                            Text("TLS, QR, and exporter checks passed. " +
-                                "Approve only while physically with the intended person.")
+                            Text("Confirm connection. Only approve if you are physically with the intended person. " +
+                                "Both users must approve and finish verification before test text or voice. Avoid sensitive information.")
                             Button(onClick = {
                                 if (verifiedSession?.approve() == true)
                                     verifiedChat.approval(false)
