@@ -48,6 +48,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -750,7 +751,7 @@ class DebugWifiDirectDiscoveryActivity : ComponentActivity() {
                             }
                         }
                         Text("OPTIONAL DEVELOPMENT LINK • A selected nearby radio could " +
-                            "be the wrong phone. QR preparation does NOT bind this " +
+                            "be the wrong device. QR preparation does NOT bind this " +
                             "candidate to an Eden Comms identity. Android may show " +
                             "a system Wi-Fi Direct invitation. No messages are sent.")
                         Button(
@@ -768,8 +769,8 @@ class DebugWifiDirectDiscoveryActivity : ComponentActivity() {
                         Text(targetNotice)
                         Text(verifiedChat.note)
                         if (verifiedChat.approvalPending) {
-                            Text("Actual TLS/QR/exporter proofs passed. " +
-                                "Approve only when beside the intended person.")
+                            Text("Confirm connection. Only approve if you are physically with the intended person. " +
+                                "Both users must approve and finish verification before test text or voice. Avoid sensitive information.")
                             Button(
                                 onClick = {
                                     if (targetController?.approveVerified() == true)
