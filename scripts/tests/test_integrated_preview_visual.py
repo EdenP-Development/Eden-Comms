@@ -41,8 +41,8 @@ class IntegratedPreviewVisual(unittest.TestCase):
         for required in (
             'tap("CONNECT NEARBY")',
             'capture(output, "02-method-chooser"',
-            '["Choose how the phones connect"]',
-            'tap("USE SAME WI-FI", scroll=True)',
+            '["Choose a connection"]',
+            'tap("Use same Wi-Fi", scroll=True)',
             'report["idle_wifi_modes"]["normal"] = inspect_idle_choice()',
             'tap("Voice / PTT", scroll=True)',
             '"12-voice-connect-chooser"',
@@ -98,7 +98,7 @@ class IntegratedPreviewVisual(unittest.TestCase):
             self.assertEqual(6, seek.call_count)
             self.assertEqual(6, len(report["screens"]))
             self.assertEqual(6, len({screen["scene"] for screen in report["screens"]}))
-            for label in ("USE SAME WI-FI", "USE BLUETOOTH", "USE WI-FI DIRECT"):
+            for label in ("Use same Wi-Fi", "Use Bluetooth", "Use Wi-Fi Direct"):
                 self.assertTrue(any(label in screen["labels"] for screen in report["screens"]))
             self.assertTrue(all(call.kwargs.get("scroll") is True for call in seek.call_args_list))
         s = DRIVER.read_text()
@@ -113,7 +113,9 @@ class IntegratedPreviewVisual(unittest.TestCase):
         self.assertIn("if (!stackStatus) NearbyMethodStatus(enabled)", card)
         self.assertIn("if (stackStatus) NearbyMethodStatus(enabled)", card)
         self.assertIn('if (enabled) "TEST ONLY" else "UNAVAILABLE"', card)
-        self.assertIn("method.setupHint", card)
+        self.assertNotIn("method.setupHint", card)
+        self.assertIn("avoid guest networks", app)
+        self.assertIn("Both devices on the same Wi-Fi", app)
         self.assertIn("enabled = enabled", card)
         self.assertIn("onClick = onAction", card)
 
@@ -168,9 +170,9 @@ class IntegratedPreviewVisual(unittest.TestCase):
             'onLocalWifi = { navigate("pairing-test") }',
             'onBluetooth = { launchDebugMethod(ConnectionMethod.BLUETOOTH) }',
             'onWifiDirect = { launchDebugMethod(ConnectionMethod.WIFI_DIRECT) }',
-            'actionLabel = "USE SAME WI-FI"',
-            'actionLabel = "USE BLUETOOTH"',
-            'actionLabel = "USE WI-FI DIRECT"',
+            'actionLabel = "Use same Wi-Fi"',
+            'actionLabel = "Use Bluetooth"',
+            'actionLabel = "Use Wi-Fi Direct"',
             'ConnectionStatus("Not connected"',
         ):
             self.assertIn(required, s, required)
@@ -182,9 +184,9 @@ class IntegratedPreviewVisual(unittest.TestCase):
         g = GUIDE.read_text()
         for required in (
             "Home → CONNECT NEARBY",
-            "USE SAME WI-FI",
-            "USE BLUETOOTH",
-            "USE WI-FI DIRECT",
+            "Use same Wi-Fi",
+            "Use Bluetooth",
+            "Use Wi-Fi Direct",
             "independently approve",
             "real connected conversation",
             "DISCONNECT THIS TEST SESSION",
