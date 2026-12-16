@@ -1660,7 +1660,7 @@ internal fun LocalPairingTestScreen(
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Text(
-                        "Development test • Avoid sensitive information. Both users must approve.",
+                        "Development test • Both users must approve before test text or voice. Avoid sensitive information.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
