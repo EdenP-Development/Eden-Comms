@@ -14,24 +14,24 @@ class BluetoothGuideSourceContract(unittest.TestCase):
         self.assertLess(activity.index("DebugBluetoothJourneyCue.current("),
                         activity.index("DebugBluetoothQrPanel(qrCoordinator)"))
         self.assertLess(activity.index("DebugBluetoothQrPanel(qrCoordinator)"),
-                        activity.index('Text("START 30-SECOND TEST SEARCH")'))
+                        activity.index('Text("Find nearby devices (30 sec)")'))
         self.assertIn("if (showRadioSearch)", activity)
         self.assertIn("DebugBluetoothQrCoordinator.Stage.JOIN_PREPARED ||", activity)
         self.assertIn("showRawScanner", activity)
-        self.assertIn("ADVANCED • RAW RADIO SCAN", activity)
+        self.assertIn("Advanced diagnostics", activity)
         self.assertIn("linkPhase !in setOf(", activity)
         self.assertIn("DebugRfcommAttemptGate.Phase.STOPPED",
                       (DIR / "DebugBluetoothJourneyCue.kt").read_text())
-        self.assertIn('Text("HOST ONE-TIME BLUETOOTH TEST LINK")', activity)
-        self.assertIn('Text("JOIN STAGED UNVERIFIED SIGNAL")', activity)
-        self.assertEqual(1, activity.count("HOST ONE-TIME BLUETOOTH TEST LINK"))
-        self.assertEqual(1, activity.count("JOIN STAGED UNVERIFIED SIGNAL"))
+        self.assertIn('Text("Host connection")', activity)
+        self.assertIn('Text("Connect to unverified device")', activity)
+        self.assertEqual(1, activity.count("Host connection"))
+        self.assertEqual(1, activity.count("Connect to unverified device"))
         self.assertLess(activity.index("DebugBluetoothQrPanel(qrCoordinator)"),
-                        activity.index("HOST ONE-TIME BLUETOOTH TEST LINK"))
+                        activity.index("Host connection"))
         self.assertIn("approvalPending &&", activity)
         self.assertIn("linkController.approve()", activity)
         self.assertIn("linkController.decline()", activity)
-        self.assertIn('Text("DISCONNECT BLUETOOTH TEST LINK")', activity)
+        self.assertIn('Text("Disconnect")', activity)
 
     def test_terminal_clears_qr_and_untrusted_radio_candidate(self):
         activity = (DIR / "DebugBluetoothDiscoveryActivity.kt").read_text()
