@@ -4,6 +4,11 @@ Before investigating a material issue, search the [Eden shared lessons learned l
 
 # Continue Eden Comms
 
+## EC-UX08A — adaptive conversation composer (2026-12-16)
+
+Hub 787a3dab559264870408e4dd79840f7f17ae2ff7 reviewed: ESIP continuation/waiting rule and ECO assignments retained. EC-UX07C exact head bfb2741f2368bd3f74412ab81c98967e9b5c6e8c Android debug checks run 49761000299 completed successfully; draft PR #311 remains active. EC-UX08A source commit f473ac7e227ee05780c0442f164bde672c81a3b2 adapts LAN DebugConversationPanel composer to side-by-side send at normal width and stacked controls for narrow width/large font; starts at one line, retains four-line limit, draft validation, IME send, privacy gate and existing label. No transport or signing changes. CI and visual/keyboard acceptance pending; do not infer physical verification. Next inspect CI and actual keyboard/viewport behavior, then adapt remaining conversation layouts and secondary disclosures. Preserve internal 10160 and NO-SHIP.
+
+
 ## EC-UX01 — consumer experience overhaul (2026-12-16)
 
 ESIP reviewed hub 72b7ada7f9406d746dea14c3c2baf875901a3591: SESSION_INITIALIZATION, ECO consolidation, branch lifecycle, release policy, relevant LL-004/015/030/031/038, design bible and prior UX reset. ECO assignments acknowledged: independent private signer recovery, Gradle wrapper/reproducibility and rights review remain open; preserve specialist workflows. Hub now prefers Uptodown for initial EPS distribution; no Comms channel or public release authorization follows from that decision.
