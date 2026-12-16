@@ -70,8 +70,8 @@ class DebugBluetoothInquiryContractTest(unittest.TestCase):
             "observations = discoveryState.snapshot().observations"
         ):
             self.assertIn(marker, self.scanner, marker)
-        self.assertIn("START 30-SECOND TEST SEARCH", self.scanner)
-        self.assertIn("STOP SEARCH", self.scanner)
+        self.assertIn("Find nearby devices (30 sec)", self.scanner)
+        self.assertIn("Stop search", self.scanner)
         self.assertIn("enabled = !busy && pendingLink == PendingLink.NONE", self.scanner)
 
     def test_stop_scanning_and_stale_results_are_bounded_without_leaking_peer_identity(self):
