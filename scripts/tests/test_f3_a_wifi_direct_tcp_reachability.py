@@ -54,7 +54,7 @@ class F3AReachabilityBoundary(unittest.TestCase):
             "info.groupFormed", "info.isGroupOwner", "info.groupOwnerAddress",
             "DebugWifiDirectP2pInterface.resolve(",
             "DebugWifiDirectTcpProbe.Role.HOST", "tcpProbe?.close()",
-            "RUN 5-SECOND TCP LISTENER TEST — NO DATA",
+            "Advanced: test listener (5 sec, no data)",
             "gate.snapshot().phase != DebugWifiDirectGroupHostGate.Phase.HOST_OBSERVED",
             "active !== token", "!foreground", "tcpAttempted = true",
         ):
@@ -71,7 +71,7 @@ class F3AReachabilityBoundary(unittest.TestCase):
         ):
             self.assertIn(marker, self.join, marker)
         for marker in (
-            "TEST ONE TCP CONNECTION — NO DATA OR TRUST",
+            "Advanced: test link (no data or trust)",
             "targetController?.requestTcpJoinReachability()",
             "targetController?.canAttemptTcp() == true",
             "targetController?.stop(DebugWifiDirectTargetLinkGate.End.BACKGROUND)"
