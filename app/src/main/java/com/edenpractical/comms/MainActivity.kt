@@ -497,7 +497,6 @@ private fun HomeScreen(
     onHelp: () -> Unit
 ) {
     // Keep the primary entry point above secondary explanations.
-    FieldSectionHeader("NEARBY", null)
     Text(
         "Nearby text and voice. No account. Session-only by default.",
         style = MaterialTheme.typography.bodySmall,
@@ -522,9 +521,8 @@ private fun HomeScreen(
         Spacer(Modifier.width(10.dp))
         Text("CONNECT NEARBY", fontWeight = FontWeight.Bold, letterSpacing = 0.3.sp)
     }
-    FieldSectionHeader("COMMUNICATION", null)
     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-        // Two narrow cards can crowd their text on compact and large-font phones.
+        // Two narrow cards can crowd their text on compact and large-font devices.
         // This responsive layout changes no authorization or radio capability.
         val stackModes = HomeModeLayout.shouldStack(
             maxWidth.value, LocalDensity.current.fontScale
@@ -539,7 +537,7 @@ private fun HomeScreen(
                     horizontal = true,
                     glyph = R.drawable.ic_eden_chat,
                     title = "Text",
-                    detail = "Connect first • test text",
+                    detail = "Connect to text",
                     onClick = onChatPreview
                 )
                 CompactModeTile(
@@ -547,7 +545,7 @@ private fun HomeScreen(
                     horizontal = true,
                     glyph = R.drawable.ic_eden_ptt,
                     title = "Voice / PTT",
-                    detail = "Connect first • test talk",
+                    detail = "Connect to talk",
                     onClick = onPtt
                 )
             }
@@ -560,20 +558,26 @@ private fun HomeScreen(
                     modifier = Modifier.weight(1f),
                     glyph = R.drawable.ic_eden_chat,
                     title = "Text",
-                    detail = "Connect first • test text",
+                    detail = "Connect to text",
                     onClick = onChatPreview
                 )
                 CompactModeTile(
                     modifier = Modifier.weight(1f),
                     glyph = R.drawable.ic_eden_ptt,
                     title = "Voice / PTT",
-                    detail = "Connect first • test talk",
+                    detail = "Connect to talk",
                     onClick = onPtt
                 )
             }
         }
     }
 
+    HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.28f))
+    Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
+        NavigationRow("Settings", "Privacy and appearance", onSettings, R.drawable.ic_eden_settings)
+        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.16f))
+        NavigationRow("How it works", "A quick guide to connecting", onHelp, R.drawable.ic_eden_info)
+    }
     FieldHelp(
         question = "What can this preview do?",
         answer = "In a development build, choose Same Wi-Fi, Bluetooth or " +
@@ -584,12 +588,6 @@ private fun HomeScreen(
             "Do not send secrets or rely on them for emergencies."
     )
 
-    HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.28f))
-    Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
-        NavigationRow("Settings", "Privacy and appearance", onSettings, R.drawable.ic_eden_settings)
-        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.16f))
-        NavigationRow("How it works", "A quick guide to connecting", onHelp, R.drawable.ic_eden_info)
-    }
     Text(
         "DEVELOPMENT TEST  /  NO PRIVATE MESSAGING",
         style = MaterialTheme.typography.labelSmall,
