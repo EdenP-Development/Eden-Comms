@@ -4,6 +4,10 @@ Before investigating a material issue, search the [Eden shared lessons learned l
 
 # Continue Eden Comms
 
+## EC-UX08F — nearby composer parity and source contracts (2026-12-18)
+
+EC-UX08B initial run 49765069289 failed obsolete LAN viewport checks; EC-UX08C corrected the source contracts and passed 49766028048. EC-UX08D e97f704 moved session duration/privacy detail into FieldHelp without deleting content; run 49767685136 passed. EC-UX08E 79cd15c Bluetooth compiled and passed unit, review-only security and permission checks on 49885930474; source inventory failed one of 470 assertions expecting the old 236dp limit. As in LL-015, update the contract rather than weaken the bounded viewport requirement. EC-UX08F mirrors Bluetooth's keyboard-aware approach into Wi-Fi Direct host/join's shared text panel and updates the M6-E contract for both: 300/140dp caps, IME-aware follow, width/font-sensitive composer, one-to-four lines, existing UTF/ACK/send gates preserved. Hub lessons blob 0e771faafae155998a142a5a19b4a4e3fadddb11 reviewed. Full CI and physical visual/keyboard verification pending. Next: check exact head CI, complete text review, then PTT UX. Draft PR #311; NO-SHIP, preserve 10160/10159, no merge/signing/publication.
+
 ## EC-UX08B — keyboard-aware viewport (2026-12-16)
 
 EC-UX08A exact head e1ce4efbe6035b0eb0bbb571951de7922f968883 passed Android debug checks 49762790786. EC-UX08B source 49d4e6c90d38e6b52bec59fa54dafdea89879623 changes LAN chat transcript viewport from fixed 220dp to bounded 300dp with keyboard closed and 140dp with IME visible; empty state padding reduced and existing follow-newest behavior reruns on keyboard changes without enabling follow when user has scrolled away. Existing send, privacy, consent and transport logic unchanged. Hub 787a3da / ESIP / ECO baseline retained. Actual keyboard and viewport behavior requires visual QA; CI pending. Secondary disclosure cleanup remains next, followed by other transports. No signing, merge or release; preserve internal 10160.
