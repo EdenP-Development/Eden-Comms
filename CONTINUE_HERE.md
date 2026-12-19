@@ -4,6 +4,10 @@ Before investigating a material issue, search the [Eden shared lessons learned l
 
 # Continue Eden Comms
 
+## EC-UX09B — Talk screen hierarchy (2026-12-19)
+
+EC-UX09A exact head 0b4328d passed Android debug checks 50434777441. EC-UX09B aligns LAN and shared nearby Talk screens: short always-visible live-use/test-only warning, prominent truthful state immediately before permission/PTT control, longer operational explanation in existing FieldHelp, LAN irreversible-audio notice and nearby accessible activation instructions retained visibly. Original callbacks, state precedence, permissions, transport, and gesture logic unchanged. Regression contracts cover warning/status/control order and preserved gates. Hub/ESIP 5440a8a previously reviewed at UX09A; no baseline or toolchain change. Full CI pending; physical acceptance outstanding. Next verify, then privacy/recovery usability pass. Draft PR #311, preserve 10160/10159, NO-SHIP.
+
 ## EC-UX09A — shared PTT touch surface (2026-12-18)
 
 EC-UX08F exact head 0455688 passed Android debug checks 50255326949; eight of twelve consumer UX workstreams CI-scope complete, actual keyboard/large-font and device acceptance separate. ESIP reviewed hub 5440a8aec30d2cf8514ac0151e827ec8d0399d51 (10 commits since 787a3da: lessons and ECO toolchain pilot only; no product toolchain adoption or release authorization). EC-UX09A makes the existing shared LAN/Bluetooth/Wi-Fi Direct hold-to-talk control visually larger, with centered text, explicit unavailable state and accessible state description. No changes to pointer lifecycle, permission requests, floor/grant, release/cancel or transport logic. Regression contracts added. Next verify CI and refine PTT status/instruction hierarchy. Preserve 10160/10159; draft #311, NO-SHIP, no signing/merge/publication. Physical PTT touch/cancel, large font and TalkBack verification outstanding.

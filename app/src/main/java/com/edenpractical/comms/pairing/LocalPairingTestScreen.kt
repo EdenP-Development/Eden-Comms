@@ -1881,10 +1881,8 @@ internal fun LocalPairingTestScreen(
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold)
                         Text(
-                            "Hold the button to transmit short audio frames over " +
-                                "the approved Wi-Fi link as you speak. Release to stop. " +
-                                "Three seconds maximum. Use tap controls for the " +
-                                "older record-then-send mode.",
+                            "Hold to speak live; release to stop. " +
+                                "Experimental test only. Not for private or emergency conversations.",
                             style = MaterialTheme.typography.bodySmall
                         )
                         // F4-E: observation-only receiving state, not a
@@ -1900,7 +1898,7 @@ internal fun LocalPairingTestScreen(
                                 !micAllowed -> "MICROPHONE PERMISSION NEEDED"
                                 else -> "READY TO TALK • TEST CONNECTION"
                             },
-                            style = MaterialTheme.typography.labelLarge,
+                            style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.semantics {
                                 liveRegion = LiveRegionMode.Polite
@@ -1957,13 +1955,21 @@ internal fun LocalPairingTestScreen(
                             style = MaterialTheme.typography.bodySmall,
                             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                         Text(
-                            "Audio starts only after an authenticated talk grant. " +
+                            "Already-transmitted sound cannot be recalled. Use harmless test speech.",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        FieldHelp(
+                            question = "How does hold-to-talk work?",
+                            answer = "Hold the button to transmit short audio frames over " +
+                                "the approved Wi-Fi link as you speak. Release to stop. " +
+                                "Three seconds maximum. Use tap controls for the " +
+                                "older record-then-send mode. " +
+                                "Audio starts only after an authenticated talk grant. " +
                                 "Already-transmitted sound cannot be recalled. " +
                                 "If both users press at once, the host arbitrates. " +
                                 "Backgrounding or disconnecting stops local audio. " +
-                                "No recording is saved. Use harmless test speech.",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                "No recording is saved. Use harmless test speech."
                         )
                     }
                     }

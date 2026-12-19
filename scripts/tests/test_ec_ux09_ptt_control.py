@@ -30,6 +30,28 @@ class EcUx09PttControl(unittest.TestCase):
         self.assertNotIn("pointerInput(enabled, recording)", source)
         self.assertNotIn("Manifest.permission.RECORD_AUDIO", source)
 
+    def test_status_and_warning_remain_visible_above_hold_control(self):
+        nearby = (ROOT / "app/src/debug/java/com/edenpractical/comms/audio/DebugNearbyVoicePanel.kt").read_text()
+        lan = (ROOT / "app/src/main/java/com/edenpractical/comms/pairing/LocalPairingTestScreen.kt").read_text()
+        lan = lan.split('Text("WALKIE-TALKIE • DEVELOPMENT TEST"', 1)[1].split('End chat and disconnect', 1)[0]
+        for source in (nearby, lan):
+            with self.subTest(panel=source[:70]):
+                control = source.index("DebugHoldToTalkControl(")
+                warning = source.index("Experimental test only. Not for private or emergency conversations.")
+                status = source.index("WAITING FOR YOUR TURN • MIC OFF")
+                help_panel = source.index('question = "How does hold-to-talk work?"')
+                self.assertLess(warning, status)
+                self.assertLess(status, control)
+                self.assertLess(control, help_panel)
+                self.assertIn("MICROPHONE PERMISSION NEEDED", source[:control])
+                self.assertIn("liveRegion = LiveRegionMode.Polite", source[:control])
+                self.assertIn("ALLOW MICROPHONE FOR THIS TEST", source[:control])
+                self.assertIn("onCancel =", source)
+                self.assertIn("onAccessibilityClick =", source)
+        self.assertIn("Already-transmitted sound cannot be recalled.", lan)
+        self.assertIn("Backgrounding or disconnecting stops local audio.", lan)
+        self.assertIn("Disconnect immediately stops microphone and playback.", nearby)
+
 
 if __name__ == "__main__":
     unittest.main()
