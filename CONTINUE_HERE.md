@@ -4,6 +4,10 @@ Before investigating a material issue, search the [Eden shared lessons learned l
 
 # Continue Eden Comms
 
+## EC-UX10A — adaptive LAN privacy selectors (2026-12-19)
+
+EC-UX09B 0ef4f4e passed all Android debug checks 50452053839; 9/12 UX workstreams complete in CI scope, not physical acceptance. EC-UX10A reuses the established width/font-scale rule for both LAN local privacy dropdowns: full-width stacked controls on narrow/large-font layouts, compact aligned rows otherwise, destructive saved-history control visually distinct. Existing hidden gate, duration policies, defaults, callbacks, local-only warnings and deletion confirmation retained. Added source contracts; CI and device verification pending. Next check CI then nearby privacy/recovery panel. Hub/ESIP 5440a8a retained. Draft PR #311, NO-SHIP, preserve internal 10160/10159.
+
 ## EC-UX09B — Talk screen hierarchy (2026-12-19)
 
 EC-UX09A exact head 0b4328d passed Android debug checks 50434777441. EC-UX09B aligns LAN and shared nearby Talk screens: short always-visible live-use/test-only warning, prominent truthful state immediately before permission/PTT control, longer operational explanation in existing FieldHelp, LAN irreversible-audio notice and nearby accessible activation instructions retained visibly. Original callbacks, state precedence, permissions, transport, and gesture logic unchanged. Regression contracts cover warning/status/control order and preserved gates. Hub/ESIP 5440a8a previously reviewed at UX09A; no baseline or toolchain change. Full CI pending; physical acceptance outstanding. Next verify, then privacy/recovery usability pass. Draft PR #311, preserve 10160/10159, NO-SHIP.

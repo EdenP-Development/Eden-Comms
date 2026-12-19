@@ -377,76 +377,72 @@ internal fun DebugConversationPanel(
                 style = MaterialTheme.typography.labelSmall)
         }
         if (!hidden && showLocalPrivacy) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
+            PrivacyChoiceLayout(
+                label = {
                     Text("Disappear on this phone",
                         style = MaterialTheme.typography.labelLarge)
                     Text("Local display timer, not remote deletion",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                Box {
-                    OutlinedButton(
-                        onClick = { showDisappearOptions = true },
-                        modifier = Modifier.heightIn(min = 48.dp)
-                    ) {
-                        Text(DebugLocalDisappearingPolicy.label(disappearAfterMs))
-                    }
-                    DropdownMenu(
-                        expanded = showDisappearOptions,
-                        onDismissRequest = { showDisappearOptions = false }
-                    ) {
-                        DebugLocalDisappearingPolicy.choices.forEach { choice ->
-                            DropdownMenuItem(
-                                text = { Text(choice.label) },
-                                onClick = {
-                                    showDisappearOptions = false
-                                    onDisappearAfterChange(choice.durationMs)
-                                }
-                            )
-                        }
-                    }
-                }
-            }
-        }
-        if (!hidden && showLocalPrivacy) {
-            Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Save messages on this phone",
-                            style = MaterialTheme.typography.labelLarge)
-                        Text("Optional • encrypted local history • future messages only",
-                            style = MaterialTheme.typography.labelSmall)
-                    }
+                },
+                choice = { choiceModifier ->
                     Box {
                         OutlinedButton(
-                            onClick = { showHistoryOptions = true },
-                            modifier = Modifier.heightIn(min = 48.dp)
-                        ) { Text(LocalHistoryPolicy.label(historyDurationMs)) }
-                        DropdownMenu(
-                            expanded = showHistoryOptions,
-                            onDismissRequest = { showHistoryOptions = false }
+                            onClick = { showDisappearOptions = true },
+                            modifier = choiceModifier.heightIn(min = 48.dp)
                         ) {
-                            LocalHistoryPolicy.choices.forEach { choice ->
+                            Text(DebugLocalDisappearingPolicy.label(disappearAfterMs))
+                        }
+                        DropdownMenu(
+                            expanded = showDisappearOptions,
+                            onDismissRequest = { showDisappearOptions = false }
+                        ) {
+                            DebugLocalDisappearingPolicy.choices.forEach { choice ->
                                 DropdownMenuItem(
                                     text = { Text(choice.label) },
                                     onClick = {
-                                        showHistoryOptions = false
-                                        onHistoryDurationChange(choice.durationMs)
+                                        showDisappearOptions = false
+                                        onDisappearAfterChange(choice.durationMs)
                                     }
                                 )
                             }
                         }
                     }
                 }
+            )
+        }
+        if (!hidden && showLocalPrivacy) {
+            Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                PrivacyChoiceLayout(
+                    label = {
+                        Text("Save messages on this phone",
+                            style = MaterialTheme.typography.labelLarge)
+                        Text("Optional • encrypted local history • future messages only",
+                            style = MaterialTheme.typography.labelSmall)
+                    },
+                    choice = { choiceModifier ->
+                        Box {
+                            OutlinedButton(
+                                onClick = { showHistoryOptions = true },
+                                modifier = choiceModifier.heightIn(min = 48.dp)
+                            ) { Text(LocalHistoryPolicy.label(historyDurationMs)) }
+                            DropdownMenu(
+                                expanded = showHistoryOptions,
+                                onDismissRequest = { showHistoryOptions = false }
+                            ) {
+                                LocalHistoryPolicy.choices.forEach { choice ->
+                                    DropdownMenuItem(
+                                        text = { Text(choice.label) },
+                                        onClick = {
+                                            showHistoryOptions = false
+                                            onHistoryDurationChange(choice.durationMs)
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                    }
+                )
                 Text(
                     "Default is session only. If enabled, only this phone stores " +
                         "new messages, for at most 30 days. The other phone chooses " +
@@ -485,6 +481,7 @@ internal fun DebugConversationPanel(
                 }
                 OutlinedButton(
                     onClick = { confirmHistoryErase = true },
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                 ) { Text("DELETE SAVED HISTORY FOR THIS PERSON") }
             }
@@ -522,6 +519,33 @@ internal fun DebugConversationPanel(
                 "Your keyboard or screenshots may still retain text; " +
                 "the other person may keep copies."
         )
+    }
+}
+
+@Composable
+private fun PrivacyChoiceLayout(
+    label: @Composable () -> Unit,
+    choice: @Composable (Modifier) -> Unit
+) {
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val stacked = PairingTestUiCopy.useStackedActions(
+            maxWidth.value, LocalDensity.current.fontScale
+        )
+        if (stacked) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column { label() }
+                choice(Modifier.fillMaxWidth())
+            }
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Column(Modifier.weight(1f)) { label() }
+                choice(Modifier)
+            }
+        }
     }
 }
 
