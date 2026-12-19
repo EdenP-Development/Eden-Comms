@@ -31,9 +31,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
 /**
@@ -101,6 +103,11 @@ internal fun DebugHoldToTalkControl(
                 contentDescription = if (recording)
                     "Transmitting short live test audio. Release to stop."
                 else "Hold to transmit live test voice, release to stop."
+                stateDescription = when {
+                    recording -> "Active"
+                    !enabled -> "Unavailable"
+                    else -> "Available to request talk"
+                }
                 if (!enabled) disabled()
                 else onClick {
                     // TalkBack/keyboard users need not perform a long press.
@@ -111,17 +118,25 @@ internal fun DebugHoldToTalkControl(
         contentAlignment = Alignment.Center
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 20.dp, vertical = 18.dp),
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Icon(painterResource(R.drawable.ic_eden_ptt), contentDescription = null,
-                tint = ink, modifier = Modifier.size(30.dp))
+                tint = ink, modifier = Modifier.size(40.dp))
             Text(
-                if (recording) "RELEASE TO STOP" else "HOLD TO TALK",
+                if (!enabled && !recording) "TALK UNAVAILABLE"
+                else if (recording) "RELEASE TO STOP" else "HOLD TO TALK",
                 color = ink,
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center
+            )
+            Text(
+                if (!enabled && !recording) "Check the status above" else "Up to 3 seconds",
+                color = ink,
+                style = MaterialTheme.typography.bodySmall,
+                textAlign = TextAlign.Center
             )
         }
     }
