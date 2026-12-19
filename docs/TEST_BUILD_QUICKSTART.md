@@ -16,11 +16,11 @@ development key, and **not safe for sensitive or emergency use**.
    or grants access by itself.
 2. **Choose one method on both phones:**
    - **Same Wi-Fi:** easiest first check; both phones on the same local
-     network. Tap **USE SAME WI-FI**, then follow **Show a code** on
+     network. Tap **Use same Wi-Fi**, then follow **Show a code** on
      Phone A and **Scan a code** on Phone B, including reciprocal QR.
-   - **Bluetooth Classic:** tap **USE BLUETOOTH** on each device and
+   - **Bluetooth Classic:** tap **Use Bluetooth** on each device and
      follow the fresh two-code setup, radio Host/Join and verification.
-   - **Wi-Fi Direct:** tap **USE WI-FI DIRECT**, complete Android
+   - **Wi-Fi Direct:** tap **Use Wi-Fi Direct**, complete Android
      support/permission preflight, choose Host/Join, then the three QR
      stages and exact Android Wi-Fi Direct link setup. No router needed.
 3. **On both phones independently approve** only after actual QR +
@@ -66,7 +66,7 @@ emulator visual check never claims to be a connected session.
    Settings and Developer Tools. Confirm app navigation, font sizes,
    and scrolling work in portrait and landscape.
 2. Tap **CONNECT NEARBY**; check that all three real connection
-   methods appear. Tap **USE SAME WI-FI** to inspect the idle QR
+   methods appear. Tap **Use same Wi-Fi** to inspect the idle QR
    guidance without creating an identity or trying to connect.
    Return to Home; Text and Voice / PTT are routes to this same
    chooser until a real mutual-approval session exists.
@@ -346,7 +346,7 @@ two-person security property.
 
 **Two-phone Bluetooth full debug conversation (current build):**
 
-1. On **both** phones choose **CONNECT NEARBY → USE BLUETOOTH**.
+1. On **both** phones choose **CONNECT NEARBY → Use Bluetooth**.
    Exchange the two fresh in-person QR codes, choose the intended
    Host/Join radio candidate and complete actual pinned TLS checks.
    A device listing, Android system bond or scanned QR alone is

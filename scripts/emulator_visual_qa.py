@@ -223,7 +223,7 @@ def capture_appearance_matrix(output, report):
             report["screens"].append(capture(output, "14-home-" + suffix, ["CONNECT NEARBY"]))
             tap("CONNECT NEARBY")
             report["screens"].append(capture(output, "15-chooser-" + suffix,
-                                             ["Choose how the phones connect"]))
+                                             ["Choose a connection"]))
     launch()
     tap("Settings", scroll=True)
     tap("EPS Signature", scroll=True)
@@ -295,9 +295,9 @@ def capture(folder, name, required):
 def capture_chooser_guidance(output, report, layout):
     """Walk the disconnected chooser top-to-bottom without activating radios."""
     for method, hint, action in (
-        ("lan", "Connect both phones to the same Wi-Fi first.", "USE SAME WI-FI"),
-        ("bluetooth", "Turn on Bluetooth on both phones.", "USE BLUETOOTH"),
-        ("wifi-direct", "Check support on both phones", "USE WI-FI DIRECT"),
+        ("lan", "Both devices on the same Wi-Fi", "Use same Wi-Fi"),
+        ("bluetooth", "Nearby devices • no router needed", "Use Bluetooth"),
+        ("wifi-direct", "Direct Wi-Fi • no router needed", "Use Wi-Fi Direct"),
     ):
         for kind, label in (("hint", hint), ("action", action)):
             seek(label, scroll=True, timeout=35)
@@ -359,8 +359,8 @@ def run(apk, output):
         # The actual app first asks for Same Wi-Fi, Bluetooth or Wi-Fi
         # Direct. Do NOT assume Home goes straight to Wi-Fi QR anymore.
         report["screens"].append(capture(output, "02-method-chooser",
-                                         ["Choose how the phones connect"]))
-        tap("USE SAME WI-FI", scroll=True)
+                                         ["Choose a connection"]))
+        tap("Use same Wi-Fi", scroll=True)
         seek("One phone shows a code", timeout=35)
         report["screens"].append(capture(output, "03-idle-qr-choice",
                                          ["One phone shows a code"]))
@@ -407,11 +407,11 @@ def run(apk, output):
             if name == "compact":
                 tap("CONNECT NEARBY", scroll=True)
                 report["screens"].append(capture(output, "10-chooser-compact",
-                                                 ["Choose how the phones connect"]))
+                                                 ["Choose a connection"]))
                 capture_chooser_guidance(output, report, "compact")
                 launch()
                 tap("CONNECT NEARBY", scroll=True)
-                tap("USE SAME WI-FI", scroll=True)
+                tap("Use same Wi-Fi", scroll=True)
                 seek("One phone shows a code", timeout=35)
                 report["screens"].append(capture(output, "11-idle-compact",
                                                  ["One phone shows a code"]))
@@ -421,7 +421,7 @@ def run(apk, output):
                 # Voice, like Text, first routes to real method selection.
                 # Never claim an unpaired emulator can show an approved mic.
                 report["screens"].append(capture(output, "12-voice-connect-chooser",
-                                                 ["Choose how the phones connect"]))
+                                                 ["Choose a connection"]))
         report["result"] = "PASS"
         return report
     except Exception as exc:

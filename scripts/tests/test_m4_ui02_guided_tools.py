@@ -87,16 +87,16 @@ class M4Ui02GuidedDeveloperTools(unittest.TestCase):
     def test_approval_warning_does_not_understate_debug_text_transmission(self):
         approval = self.pairing.split('"approval" -> {', 1)[1].split('"demo" -> {', 1)[0]
         for fragment in (
-            "Approve this test connection?",
-            "the person holding the other phone",
-            "UNREVIEWED DEBUG TEST",
-            "short typed TEST messages and preset phrases can be exchanged",
-            "Never send secrets",
-            "short voice bursts are a debug-only option",
+            "Confirm connection",
+            "Is this the person you want to communicate with? Only approve if you are sure.",
+            "Development test",
+            "Both users must approve before test text or voice",
+            "Avoid sensitive information",
             'question = "What did Eden Comms check?"',
             "pinned TLS",
-            "Approve this debug test",
-            "Decline and disconnect",
+            "not proof of who is using the other device",
+            'Text("Approve")',
+            'Text("Decline")',
         ):
             self.assertIn(fragment, approval, fragment)
         self.assertNotIn("Approval allows ONLY four fixed", approval)

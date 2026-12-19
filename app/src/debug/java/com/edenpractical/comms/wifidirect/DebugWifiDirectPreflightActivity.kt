@@ -27,6 +27,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.foundation.shape.CutCornerShape
+import com.edenpractical.comms.ui.FieldHelp
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -116,7 +118,7 @@ class DebugWifiDirectPreflightActivity : ComponentActivity() {
                 permissionAlreadyGranted = current.observation.permissionGranted
             )
         ) {
-            permissionOutcome = "No new request started; recheck this phone."
+            permissionOutcome = "No new request started; recheck this device."
             return
         }
         requestOutstanding = true
@@ -152,67 +154,64 @@ class DebugWifiDirectPreflightActivity : ComponentActivity() {
                 Surface(Modifier.fillMaxSize()) {
                     Column(
                         Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding().verticalScroll(rememberScrollState()).padding(20.dp),
-                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         com.edenpractical.comms.ui.FieldHeaderRule()
-                        Text("Wi-Fi Direct • choose Host or Join",
+                        Text("Wi-Fi Direct",
                             style = MaterialTheme.typography.titleLarge)
-                        Text("DEVELOPMENT ONLY • This setup check does not scan or connect. " +
-                            "After permission checks, choose Host on one phone and Join on the other. " +
-                            "Both still need fresh QR codes and mutual approvals before test Text/Talk.")
+                        Text("Connect without a router. Choose Host on one device and Join on the other.")
                         val observation = report?.observation
                         val state = report?.state
                         Text(when (state) {
                             DebugWifiDirectReadinessPolicy.State.NOT_SUPPORTED ->
-                                "Wi-Fi Direct not advertised by this phone."
+                                "This device does not report Wi-Fi Direct support."
                             DebugWifiDirectReadinessPolicy.State.SERVICE_MISSING ->
                                 "Wi-Fi Direct service unavailable."
                             DebugWifiDirectReadinessPolicy.State.WIFI_UNKNOWN ->
                                 "Cannot confirm Wi-Fi radio status."
                             DebugWifiDirectReadinessPolicy.State.WIFI_OFF ->
-                                "Wi-Fi radio is off."
+                                "Turn on Wi-Fi."
                             DebugWifiDirectReadinessPolicy.State.LOCATION_UNKNOWN ->
                                 "Cannot confirm Android Location Mode."
                             DebugWifiDirectReadinessPolicy.State.LOCATION_OFF ->
-                                "Android Location Mode is off; future discovery requires it."
+                                "Turn on Android Location Mode to find devices."
                             DebugWifiDirectReadinessPolicy.State.PERMISSION_MISSING ->
-                                "Future Wi-Fi Direct discovery permission has not been granted."
+                                "Permission needed to find nearby devices."
                             DebugWifiDirectReadinessPolicy.State.PREREQUISITES_OBSERVED ->
-                                "Prerequisites observed. This is NOT evidence of a working P2P link."
+                                "Ready for setup — not connected."
                             null -> "Not checked."
                         })
-                        Text("Android API: ${Build.VERSION.SDK_INT}")
-                        Text("Wi-Fi: ${observation?.wifiEnabled.readable()}")
-                        Text("Location Mode: ${observation?.locationModeEnabled.readable()}")
-                        Text(if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
-                            "Android 13+: Nearby Wi-Fi devices permission. Android may group " +
-                                "this with other Nearby devices permissions."
-                        else
-                            "Android 8–12L: precise location permission is required by " +
-                                "Android for future discovery. No coordinates are read here.")
-                        Text(if (observation?.permissionGranted == true)
-                            "Runtime permission: granted" else "Runtime permission: not granted")
-                        Text(permissionOutcome)
+                        if (observation?.permissionGranted != true) {
+                            Text(if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+                                "Android needs Nearby devices permission."
+                            else
+                                "Android needs precise location permission to find devices. No coordinates are read here.",
+                                style = MaterialTheme.typography.bodyMedium)
+                        }
                         Button(
+                            shape = CutCornerShape(7.dp),
                             onClick = { askPermission() },
                             enabled = foreground && report?.permissionRequestAllowed == true &&
                                 !requestOutstanding,
                             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
-                        ) { Text("REQUEST WI-FI DIRECT TEST PERMISSION") }
+                        ) { Text("Allow nearby access") }
                         if (requestOutstanding) {
                             OutlinedButton(
+                                shape = CutCornerShape(7.dp),
                                 onClick = {
                                     permissionGate.cancel()
                                     permissionOutcome = "Cancelled. A late result is ignored."
                                 },
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
-                            ) { Text("CANCEL PENDING REQUEST") }
+                            ) { Text("Cancel request") }
                         }
                         OutlinedButton(
+                            shape = CutCornerShape(7.dp),
                             onClick = { refresh() },
                             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
-                        ) { Text("RECHECK DEVICE SETTINGS") }
+                        ) { Text("Recheck settings") }
                         Button(
+                            shape = CutCornerShape(7.dp),
                             onClick = {
                                 if (foreground && !requestOutstanding &&
                                     report?.state ==
@@ -228,8 +227,9 @@ class DebugWifiDirectPreflightActivity : ComponentActivity() {
                                 report?.state ==
                                     DebugWifiDirectReadinessPolicy.State.PREREQUISITES_OBSERVED,
                             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
-                        ) { Text("JOIN • FIND NEARBY HOST PHONE") }
+                        ) { Text("Join • Find host device") }
                         Button(
+                            shape = CutCornerShape(7.dp),
                             onClick = {
                                 if (foreground && !requestOutstanding &&
                                     Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
@@ -247,10 +247,10 @@ class DebugWifiDirectPreflightActivity : ComponentActivity() {
                                 report?.state ==
                                     DebugWifiDirectReadinessPolicy.State.PREREQUISITES_OBSERVED,
                             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
-                        ) { Text("HOST • CREATE A TEMPORARY GROUP") }
-                        Text("Host and Join are separate foreground test steps. " +
-                            "Permission or a formed Wi-Fi Direct group alone does not verify identity.")
+                        ) { Text("Host • Start setup") }
+                        Text("Both users must verify and approve before communicating. Development test only; avoid sensitive information.", style = MaterialTheme.typography.bodySmall)
                         OutlinedButton(
+                            shape = CutCornerShape(7.dp),
                             onClick = {
                                 if (foreground && !requestOutstanding) {
                                     startActivity(
@@ -261,26 +261,34 @@ class DebugWifiDirectPreflightActivity : ComponentActivity() {
                             },
                             enabled = foreground && !requestOutstanding,
                             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
-                        ) { Text("ADVANCED • QR CHECK WITHOUT RADIO") }
+                        ) { Text("Advanced: QR check without radio") }
                         Text("QR identity preparation works without using the Wi-Fi radio. " +
                             "It does NOT identify or select an Android P2P device.")
                         if (observation?.wifiEnabled != true) {
                             OutlinedButton(
+                                shape = CutCornerShape(7.dp),
                                 onClick = { openSettings(Settings.ACTION_WIFI_SETTINGS) },
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
-                            ) { Text("OPEN ANDROID WI-FI SETTINGS") }
+                            ) { Text("Open Wi-Fi settings") }
                         }
                         if (observation?.locationModeEnabled != true) {
                             OutlinedButton(
+                                shape = CutCornerShape(7.dp),
                                 onClick = {
                                     openSettings(Settings.ACTION_LOCATION_SOURCE_SETTINGS)
                                 },
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
-                            ) { Text("OPEN ANDROID LOCATION SETTINGS") }
+                            ) { Text("Open Location settings") }
                         }
-                        Text("No permission or radio setting can establish trust. " +
-                            "Actual P2P discovery, QR verification and bilateral " +
-                            "consent require separate reviewed development.")
+                        FieldHelp(
+                            "Device setup details",
+                            "Android API: ${Build.VERSION.SDK_INT}\n" +
+                                "Wi-Fi: ${observation?.wifiEnabled.readable()}\n" +
+                                "Location Mode: ${observation?.locationModeEnabled.readable()}\n" +
+                                "Permission: ${if (observation?.permissionGranted == true) "Granted" else "Not granted"}\n" +
+                                permissionOutcome
+                        )
+                        FieldHelp("How does verification work?", "Permission and radio setup do not establish trust. Fresh QR verification and both users’ approval are required. Not independently security reviewed; do not rely on this for emergencies.")
                     }
                 }
             }

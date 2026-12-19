@@ -497,7 +497,6 @@ private fun HomeScreen(
     onHelp: () -> Unit
 ) {
     // Keep the primary entry point above secondary explanations.
-    FieldSectionHeader("NEARBY", null)
     Text(
         "Nearby text and voice. No account. Session-only by default.",
         style = MaterialTheme.typography.bodySmall,
@@ -522,9 +521,8 @@ private fun HomeScreen(
         Spacer(Modifier.width(10.dp))
         Text("CONNECT NEARBY", fontWeight = FontWeight.Bold, letterSpacing = 0.3.sp)
     }
-    FieldSectionHeader("COMMUNICATION", null)
     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-        // Two narrow cards can crowd their text on compact and large-font phones.
+        // Two narrow cards can crowd their text on compact and large-font devices.
         // This responsive layout changes no authorization or radio capability.
         val stackModes = HomeModeLayout.shouldStack(
             maxWidth.value, LocalDensity.current.fontScale
@@ -539,7 +537,7 @@ private fun HomeScreen(
                     horizontal = true,
                     glyph = R.drawable.ic_eden_chat,
                     title = "Text",
-                    detail = "Connect first • test text",
+                    detail = "Connect to text",
                     onClick = onChatPreview
                 )
                 CompactModeTile(
@@ -547,7 +545,7 @@ private fun HomeScreen(
                     horizontal = true,
                     glyph = R.drawable.ic_eden_ptt,
                     title = "Voice / PTT",
-                    detail = "Connect first • test talk",
+                    detail = "Connect to talk",
                     onClick = onPtt
                 )
             }
@@ -560,20 +558,26 @@ private fun HomeScreen(
                     modifier = Modifier.weight(1f),
                     glyph = R.drawable.ic_eden_chat,
                     title = "Text",
-                    detail = "Connect first • test text",
+                    detail = "Connect to text",
                     onClick = onChatPreview
                 )
                 CompactModeTile(
                     modifier = Modifier.weight(1f),
                     glyph = R.drawable.ic_eden_ptt,
                     title = "Voice / PTT",
-                    detail = "Connect first • test talk",
+                    detail = "Connect to talk",
                     onClick = onPtt
                 )
             }
         }
     }
 
+    HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.28f))
+    Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
+        NavigationRow("Settings", "Privacy and appearance", onSettings, R.drawable.ic_eden_settings)
+        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.16f))
+        NavigationRow("How it works", "A quick guide to connecting", onHelp, R.drawable.ic_eden_info)
+    }
     FieldHelp(
         question = "What can this preview do?",
         answer = "In a development build, choose Same Wi-Fi, Bluetooth or " +
@@ -584,12 +588,6 @@ private fun HomeScreen(
             "Do not send secrets or rely on them for emergencies."
     )
 
-    HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.28f))
-    Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
-        NavigationRow("Settings", "Privacy and appearance", onSettings, R.drawable.ic_eden_settings)
-        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.16f))
-        NavigationRow("How it works", "A quick guide to connecting", onHelp, R.drawable.ic_eden_info)
-    }
     Text(
         "DEVELOPMENT TEST  /  NO PRIVATE MESSAGING",
         style = MaterialTheme.typography.labelSmall,
@@ -608,30 +606,26 @@ private fun NearbyScreen(
         ApplicationInfo.FLAG_DEBUGGABLE != 0
     var launchNotice by remember { mutableStateOf("") }
 
-    FieldSectionHeader("CONNECTION METHODS", "Choose how the phones connect")
+    FieldSectionHeader("CONNECTION METHODS", "Choose a connection")
     Text(
-        "Pick one method on both phones, exchange the fresh codes and " +
-            "approve each other. Only after those checks can you use Text " +
-            "or Talk in the connected test screen.",
+        "Choose the same method on both devices. Verify and approve before communicating.",
         style = MaterialTheme.typography.bodyMedium
     )
     Text(
         if (debuggable)
-            "DEVELOPMENT MODE • These are real experimental connection " +
-                "paths, not reviewed secure messaging."
+            "Development test • Avoid sensitive information."
         else
-            "Connections are not enabled in this release build. " +
-                "No radio search or conversation can start here.",
+            "Connections are unavailable in this build.",
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
-    ConnectionStatus("Not connected", "Choosing a method does not establish a session")
+    ConnectionStatus("Not connected", "Choose a method to begin")
 
     NearbyMethodCard(
         method = NearbyMethodCatalog.current(ConnectionMethod.LAN),
         icon = R.drawable.ic_eden_wifi,
-        subtitle = "Easiest when both phones are on the same Wi-Fi",
-        actionLabel = "USE SAME WI-FI",
+        subtitle = "Both devices on the same Wi-Fi",
+        actionLabel = "Use same Wi-Fi",
         enabled = NearbyMethodCatalog.select(
             ConnectionMethod.LAN, debuggable
         ) == NearbyMethodCatalog.Selection.LaunchDebugLanQr,
@@ -640,8 +634,8 @@ private fun NearbyScreen(
     NearbyMethodCard(
         method = NearbyMethodCatalog.current(ConnectionMethod.BLUETOOTH),
         icon = R.drawable.ic_eden_bluetooth,
-        subtitle = "No router • both phones need Bluetooth",
-        actionLabel = "USE BLUETOOTH",
+        subtitle = "Nearby devices • no router needed",
+        actionLabel = "Use Bluetooth",
         enabled = NearbyMethodCatalog.select(
             ConnectionMethod.BLUETOOTH, debuggable
         ) == NearbyMethodCatalog.Selection.LaunchDebugBluetooth,
@@ -653,8 +647,8 @@ private fun NearbyScreen(
     NearbyMethodCard(
         method = NearbyMethodCatalog.current(ConnectionMethod.WIFI_DIRECT),
         icon = R.drawable.ic_eden_pairing_phones,
-        subtitle = "No router • check Android support, then choose Host or Join",
-        actionLabel = "USE WI-FI DIRECT",
+        subtitle = "Direct Wi-Fi • no router needed",
+        actionLabel = "Use Wi-Fi Direct",
         enabled = NearbyMethodCatalog.select(
             ConnectionMethod.WIFI_DIRECT, debuggable
         ) == NearbyMethodCatalog.Selection.LaunchDebugWifiDirectPreflight,
@@ -673,7 +667,7 @@ private fun NearbyScreen(
 
     FieldDisclosureCard(
         title = "Why codes and approvals?",
-        summary = "A radio signal is not proof of who holds the other phone.",
+        summary = "A nearby device is not proof of identity.",
         fullText = listOf(
             "All three debug methods require a fresh, in-person QR exchange, " +
                 "certificate checks, an encrypted session and approval by BOTH people. " +
@@ -682,6 +676,7 @@ private fun NearbyScreen(
                 "permissions. Wi-Fi Direct first checks Android support and " +
                 "permissions, then lets you choose Host or Join. The radio " +
                 "never connects just because this page is opened.",
+            "Same Wi-Fi: connect both devices to the same network; avoid guest networks. Bluetooth: enable Bluetooth on both devices. Wi-Fi Direct: check support and choose Host or Join.",
             NearbyDiscoveryPolicy.trustStep,
             NearbyDiscoveryPolicy.privacyStep,
             "A successful debug session is not an independent security audit. " +
@@ -728,17 +723,6 @@ private fun NearbyMethodCard(
                 }
                 if (stackStatus) NearbyMethodStatus(enabled)
             }
-        }
-        Text(
-            method.description,
-            style = MaterialTheme.typography.bodySmall
-        )
-        if (enabled) {
-            Text(
-                "Before you start: " + method.setupHint,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
         }
         OutlinedButton(
             onClick = onAction,

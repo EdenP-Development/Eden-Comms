@@ -48,6 +48,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -737,6 +738,7 @@ class DebugWifiDirectDiscoveryActivity : ComponentActivity() {
                         Text("Temporary unverified devices: ${candidateRows.size} (max 8)")
                         for (candidate in candidateRows) {
                             OutlinedButton(
+                                shape = CutCornerShape(6.dp),
                                 onClick = { selectCandidate(candidate.ordinal) },
                                 enabled = token != null && foreground &&
                                     phase == DebugWifiDirectDiscoveryGate.Phase.SCANNING,
@@ -750,10 +752,11 @@ class DebugWifiDirectDiscoveryActivity : ComponentActivity() {
                             }
                         }
                         Text("OPTIONAL DEVELOPMENT LINK • A selected nearby radio could " +
-                            "be the wrong phone. QR preparation does NOT bind this " +
+                            "be the wrong device. QR preparation does NOT bind this " +
                             "candidate to an Eden Comms identity. Android may show " +
                             "a system Wi-Fi Direct invitation. No messages are sent.")
                         Button(
+                            shape = CutCornerShape(6.dp),
                             onClick = { requestUnverifiedLink() },
                             enabled = foreground && token != null &&
                                 preparation.readyForVerifiedTransport(false) &&
@@ -764,13 +767,14 @@ class DebugWifiDirectDiscoveryActivity : ComponentActivity() {
                                 } != null &&
                                 targetController == null,
                             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
-                        ) { Text("JOIN SELECTED WI-FI DIRECT GROUP") }
+                        ) { Text("Join selected unverified device") }
                         Text(targetNotice)
                         Text(verifiedChat.note)
                         if (verifiedChat.approvalPending) {
-                            Text("Actual TLS/QR/exporter proofs passed. " +
-                                "Approve only when beside the intended person.")
+                            Text("Confirm connection. Only approve if you are physically with the intended person. " +
+                                "Both users must approve and finish verification before test text or voice. Avoid sensitive information.")
                             Button(
+                                shape = CutCornerShape(6.dp),
                                 onClick = {
                                     if (targetController?.approveVerified() == true)
                                         verifiedChat.approval(false)
@@ -778,6 +782,7 @@ class DebugWifiDirectDiscoveryActivity : ComponentActivity() {
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
                             ) { Text("APPROVE THIS P2P SESSION") }
                             OutlinedButton(
+                                shape = CutCornerShape(6.dp),
                                 onClick = {
                                     if (targetController?.declineVerified() == true)
                                         verifiedChat.approval(false)
@@ -786,19 +791,22 @@ class DebugWifiDirectDiscoveryActivity : ComponentActivity() {
                             ) { Text("DECLINE AND DISCONNECT") }
                         }
                          Button(
+                            shape = CutCornerShape(6.dp),
                             onClick = { requestVerifiedP2pText() },
                             enabled = foreground &&
                                 preparation.readyForVerifiedTransport(false) &&
                                 targetController?.canStartVerifiedText() == true,
                             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
-                        ) { Text("START AUTHENTICATED TEST SESSION") }
+                        ) { Text("Start verification") }
                         OutlinedButton(
+                            shape = CutCornerShape(6.dp),
                             onClick = { targetController?.requestTcpJoinReachability() },
                             enabled = foreground &&
                                 targetController?.canAttemptTcp() == true,
                             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
-                        ) { Text("TEST ONE TCP CONNECTION — NO DATA OR TRUST") }
+                        ) { Text("Advanced: test link (no data or trust)") }
                         OutlinedButton(
+                            shape = CutCornerShape(6.dp),
                             onClick = {
                                 targetController?.stop(
                                     DebugWifiDirectTargetLinkGate.End.USER_STOP
@@ -806,19 +814,21 @@ class DebugWifiDirectDiscoveryActivity : ComponentActivity() {
                             },
                             enabled = targetController != null,
                             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
-                        ) { Text("STOP LINK AND REQUEST GROUP REMOVAL") }
+                        ) { Text("Disconnect and request group removal") }
                         Button(
+                            shape = CutCornerShape(6.dp),
                             onClick = { startUserSearch() },
                             enabled = foreground && registered && token == null &&
                                 preparation.readyForVerifiedTransport(false) &&
                                 targetController == null,
                             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
-                        ) { Text("START 30-SECOND SEARCH") }
+                        ) { Text("Find nearby devices (30 sec)") }
                         OutlinedButton(
+                            shape = CutCornerShape(6.dp),
                             onClick = { stopByUser() },
                             enabled = token != null,
                             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
-                        ) { Text("STOP SEARCH") }
+                        ) { Text("Stop search") }
                         Text("Android radio candidates are temporary, untrusted " +
                             "and never remembered. Debug text and live push-to-talk " +
                             "require fresh in-person QR, pinned TLS and both people's " +

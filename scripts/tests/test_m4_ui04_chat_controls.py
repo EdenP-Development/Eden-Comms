@@ -35,11 +35,12 @@ class M4Ui04ConversationContract(unittest.TestCase):
 
     def test_scroll_does_not_auto_steal_reading_position(self):
         for fragment in (
-            ".height(220.dp)", ".verticalScroll(scroll)",
+            ".height(if (keyboardVisible) 140.dp else 300.dp)", ".verticalScroll(scroll)",
+            "WindowInsets.ime.getBottom(density) > 0",
             "snapshotFlow { Triple(scroll.value, scroll.maxValue, scroll.isScrollInProgress) }",
             "if (moving && !autoScrolling)",
             "followNewest = maximum - position <= 64",
-            "LaunchedEffect(transcript.writtenHere, transcript.receivedHere, hidden)",
+            "LaunchedEffect(transcript.writtenHere, transcript.receivedHere, hidden, keyboardVisible)",
             "if (!hidden && followNewest)",
             "withFrameNanos { }", "scroll.animateScrollTo(scroll.maxValue)",
             'Text("Jump to latest")', "followNewest = true",

@@ -19,6 +19,8 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.edenpractical.comms.pairing.DebugHoldToTalkControl
+import com.edenpractical.comms.ui.FieldHelp
+import androidx.compose.ui.text.font.FontWeight
 
 /**
  * Reused inside the actual authenticated Bluetooth and Wi-Fi Direct chat.
@@ -63,11 +65,8 @@ internal fun DebugNearbyVoicePanel(owner: DebugNearbyVoiceOwner) {
             style = MaterialTheme.typography.titleMedium
         )
         Text(
-            "Hold to talk for up to 3 seconds. Audio sends while you hold; " +
-                "release to stop. Only one phone can talk at a time. If the " +
-                "other person is speaking, wait and try again. Voice isn't " +
-                "intentionally saved. This is an experimental test, not " +
-                "for private or emergency conversations.",
+            "Hold to speak live; release to stop. " +
+                "Experimental test only. Not for private or emergency conversations.",
             style = MaterialTheme.typography.bodySmall
         )
         Text(
@@ -79,7 +78,8 @@ internal fun DebugNearbyVoicePanel(owner: DebugNearbyVoiceOwner) {
                 else -> "READY TO REQUEST TALK • HOLD BUTTON"
             },
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            style = MaterialTheme.typography.labelLarge
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold
         )
         if (!micAllowed) {
             Button(
@@ -108,6 +108,14 @@ internal fun DebugNearbyVoicePanel(owner: DebugNearbyVoiceOwner) {
             owner.notice,
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             style = MaterialTheme.typography.bodySmall
+        )
+        FieldHelp(
+            question = "How does hold-to-talk work?",
+            answer = "Hold to talk for up to 3 seconds. Audio sends while you hold; " +
+                "release to stop. Only one phone can talk at a time. If the " +
+                "other person is speaking, wait and try again. Voice isn't " +
+                "intentionally saved. This is an experimental test, not " +
+                "for private or emergency conversations."
         )
     }
 }

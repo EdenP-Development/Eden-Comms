@@ -35,6 +35,10 @@ class M6ETextComposerAckRecovery(unittest.TestCase):
                 "if (DebugNearbyTextUiCopy.canSubmit(draft)) onSend()",
                 "sendFeedback: String =",
                 "liveRegion = LiveRegionMode.Polite",
+                "PairingTestUiCopy.useStackedActions(maxWidth.value, density.fontScale)",
+                "minLines = 1", "maxLines = 4",
+                "composer(Modifier.weight(1f))",
+                "send(Modifier.fillMaxWidth())",
             ):
                 self.assertIn(phrase, panel, phrase)
             self.assertNotIn("it.take(280)", panel)
@@ -48,10 +52,11 @@ class M6ETextComposerAckRecovery(unittest.TestCase):
     def test_message_list_is_bounded_scrollable_without_read_position_theft(self):
         for panel in (self.bt_ui, self.p2p_ui):
             for phrase in (
-                ".heightIn(max = 236.dp)", ".verticalScroll(scroll)",
+                ".heightIn(max = if (keyboardVisible) 140.dp else 300.dp)", ".verticalScroll(scroll)",
+                "WindowInsets.ime.getBottom(density) > 0",
                 "snapshotFlow { Triple(scroll.value, scroll.maxValue, scroll.isScrollInProgress) }",
                 "if (moving && !autoScrolling)",
-                "LaunchedEffect(lines.lastOrNull()?.id, lines.lastOrNull()?.outgoing)",
+                "LaunchedEffect(lines.lastOrNull()?.id, lines.lastOrNull()?.outgoing, keyboardVisible)",
                 "if (lines.isNotEmpty() && followNewest)",
                 "scroll.animateScrollTo(scroll.maxValue)",
                 "Text(\"JUMP TO LATEST\")",

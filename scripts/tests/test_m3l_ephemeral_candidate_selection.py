@@ -73,9 +73,9 @@ class BluetoothCandidateSelectionBoundaryTest(unittest.TestCase):
         ):
             self.assertIn(required, self.activity, required)
         self.assertIn("STAGE", self.activity)
-        self.assertIn("FORGET SELECTED SIGNAL", self.activity)
-        self.assertIn("CLEAR ALL SIGNAL RESULTS", self.activity)
-        self.assertIn("STOP SEARCH AND CLEAR RESULTS", self.activity)
+        self.assertIn("Clear selected device", self.activity)
+        self.assertIn("Clear results", self.activity)
+        self.assertIn("Stop search and clear results", self.activity)
         self.assertIn("Verified Bluetooth messaging is not implemented",
                       self.activity)
         # Users cannot stage the same handles via any current production activity.

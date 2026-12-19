@@ -76,9 +76,9 @@ class DebugRfcommContractTest(unittest.TestCase):
             "onStop()",
             "watchLinkPermission()",
             "linkPermissionMonitor",
-            "HOST ONE-TIME BLUETOOTH TEST LINK",
-            "JOIN STAGED UNVERIFIED SIGNAL",
-            "DISCONNECT BLUETOOTH TEST LINK",
+            "Host connection",
+            "Connect to unverified device",
+            "Disconnect",
         ):
             self.assertIn(item, self.screen, item)
         self.assertNotIn("data class Peer", self.controller)

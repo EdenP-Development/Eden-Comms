@@ -1467,15 +1467,15 @@ internal fun LocalPairingTestScreen(
                     if (showRecreationNotice) {
                         Text(
                             "Android recreated this screen. Any previous QR pairing or " +
-                                "test conversation on this phone has ended. Nothing was " +
-                                "reconnected or restored; start both phones again with " +
+                                "test conversation on this device has ended. Nothing was " +
+                                "reconnected or restored; start both devices again with " +
                                 "fresh QR codes.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                     }
                     Text(
-                        "One phone shows a code. The other scans it.",
+                        "Show a code on one device. Scan it on the other.",
                         style = MaterialTheme.typography.bodySmall
                     )
                     Text(
@@ -1485,7 +1485,7 @@ internal fun LocalPairingTestScreen(
                     )
                     if (wifi == null) {
                         Text(
-                            "Wi-Fi must be connected on both phones. You can use a router " +
+                            "Wi-Fi must be connected on both devices. You can use a router " +
                                 "without internet. Avoid guest networks that isolate devices.",
                             style = MaterialTheme.typography.bodySmall
                         )
@@ -1497,7 +1497,7 @@ internal fun LocalPairingTestScreen(
                             onClick = {
                                 refreshWifiStatus()
                                 status = if (wifi == null) "Wi-Fi is still unavailable."
-                                    else "Wi-Fi found here. Choose a role on both phones."
+                                    else "Wi-Fi found here. Choose a role on both devices."
                             },
                             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
                         ) { Text("Check Wi-Fi again") }
@@ -1541,8 +1541,8 @@ internal fun LocalPairingTestScreen(
                     if (loading) CircularProgressIndicator(modifier = Modifier.size(28.dp))
                     FieldHelp(
                         question = "Which button should I choose?",
-                        answer = "If your phone is displaying the code, the other person " +
-                            "taps Scan a code. If their phone is displaying a code, " +
+                        answer = "If your device is displaying the code, the other person " +
+                            "taps Scan a code. If their device is displaying a code, " +
                             "you tap Scan a code. Either person can start. Keep both " +
                             "apps open and use the same Wi-Fi network."
                     )
@@ -1654,25 +1654,15 @@ internal fun LocalPairingTestScreen(
                     TextButton(onClick = { reset() }) { Text("Cancel test") }
                 }
                 "approval" -> {
-                    Text("Approve this test connection?", fontWeight = FontWeight.SemiBold)
+                    Text("Confirm connection", fontWeight = FontWeight.SemiBold)
                     Text(
-                        "Only approve if the person holding the other phone is who " +
-                            "you intended to reach. You can decline at any time.",
+                        "Is this the person you want to communicate with? Only approve if you are sure.",
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Text(
-                        "UNREVIEWED DEBUG TEST • After both phones approve and confirm, " +
-                            "short typed TEST messages and preset phrases can be exchanged. " +
-                            "Never send secrets. After approval, short voice bursts are a debug-only option.",
+                        "Development test • Both users must approve before test text or voice. Avoid sensitive information.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    FieldHelp(
-                        question = "What did Eden Comms check?",
-                        answer = "The test checked the scanned QR identities, pinned TLS " +
-                            "and matching session values. Those are technical checks, " +
-                            "not proof of who is holding the other phone or an independent " +
-                            "security certification. Both people still have to approve."
                     )
                     val localObserved = qaLocalApprovalWritten ||
                         approvalStage == DebugApprovalGate.State.LOCAL_ONLY
@@ -1688,28 +1678,29 @@ internal fun LocalPairingTestScreen(
                         style = MaterialTheme.typography.labelMedium
                     )
                     Text(
-                        "Other phone's approval: " + approvalLabels.peer,
+                        "Other user's approval: " + approvalLabels.peer,
                         style = MaterialTheme.typography.labelMedium
                     )
                     if (localObserved && peerObserved) {
                         Text(
                             when (approvalStage) {
                                 DebugApprovalGate.State.LOCAL_CONFIRMED ->
-                                    "Final check: this phone confirmed; waiting for peer."
+                                    "Waiting for the other device to confirm."
                                 DebugApprovalGate.State.PEER_CONFIRMED ->
-                                    "Final check: peer confirmed; waiting for this phone."
-                                else -> "Final check: exchanging matching session confirmations…"
+                                    "Waiting for this device to confirm."
+                                else -> "Finishing session verification…"
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                     Button(
+                        shape = CutCornerShape(6.dp),
                         onClick = {
                             when (probe?.approveForTest()) {
                                 LanDemoSession.ApprovalResult.QUEUED -> {
                                     approvalSending = true
-                                    status = "Sending your debug approval over the test link…"
+                                    status = "Sending your approval…"
                                 }
                                 LanDemoSession.ApprovalResult.ALREADY_PENDING ->
                                     status = "Your approval is already being processed."
@@ -1723,8 +1714,9 @@ internal fun LocalPairingTestScreen(
                                 DebugApprovalGate.State.PEER_ONLY
                             ),
                         modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
-                    ) { Text("Approve this debug test") }
+                    ) { Text("Approve") }
                     OutlinedButton(
+                        shape = CutCornerShape(6.dp),
                         onClick = {
                             val ending = probe
                             probe = null
@@ -1741,7 +1733,14 @@ internal fun LocalPairingTestScreen(
                             stage = "result"
                         },
                         modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
-                    ) { Text("Decline and disconnect") }
+                    ) { Text("Decline") }
+                    FieldHelp(
+                        question = "What did Eden Comms check?",
+                        answer = "The test checked the scanned QR identities, pinned TLS " +
+                            "and matching session values. Those are technical checks, " +
+                            "not proof of who is using the other device or an independent " +
+                            "security certification. Both people still have to approve."
+                    )
                 }
                 "demo" -> {
                     // Session-scoped, never restored across disconnect or recreation.
@@ -1882,10 +1881,8 @@ internal fun LocalPairingTestScreen(
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold)
                         Text(
-                            "Hold the button to transmit short audio frames over " +
-                                "the approved Wi-Fi link as you speak. Release to stop. " +
-                                "Three seconds maximum. Use tap controls for the " +
-                                "older record-then-send mode.",
+                            "Hold to speak live; release to stop. " +
+                                "Experimental test only. Not for private or emergency conversations.",
                             style = MaterialTheme.typography.bodySmall
                         )
                         // F4-E: observation-only receiving state, not a
@@ -1901,7 +1898,7 @@ internal fun LocalPairingTestScreen(
                                 !micAllowed -> "MICROPHONE PERMISSION NEEDED"
                                 else -> "READY TO TALK • TEST CONNECTION"
                             },
-                            style = MaterialTheme.typography.labelLarge,
+                            style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.semantics {
                                 liveRegion = LiveRegionMode.Polite
@@ -1958,13 +1955,21 @@ internal fun LocalPairingTestScreen(
                             style = MaterialTheme.typography.bodySmall,
                             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                         Text(
-                            "Audio starts only after an authenticated talk grant. " +
+                            "Already-transmitted sound cannot be recalled. Use harmless test speech.",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        FieldHelp(
+                            question = "How does hold-to-talk work?",
+                            answer = "Hold the button to transmit short audio frames over " +
+                                "the approved Wi-Fi link as you speak. Release to stop. " +
+                                "Three seconds maximum. Use tap controls for the " +
+                                "older record-then-send mode. " +
+                                "Audio starts only after an authenticated talk grant. " +
                                 "Already-transmitted sound cannot be recalled. " +
                                 "If both users press at once, the host arbitrates. " +
                                 "Backgrounding or disconnecting stops local audio. " +
-                                "No recording is saved. Use harmless test speech.",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                "No recording is saved. Use harmless test speech."
                         )
                     }
                     }

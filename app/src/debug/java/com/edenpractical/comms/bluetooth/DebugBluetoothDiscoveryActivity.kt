@@ -45,6 +45,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -520,6 +521,7 @@ class DebugBluetoothDiscoveryActivity : ComponentActivity() {
                                 DebugRfcommAttemptGate.Phase.LINK_OPEN
                             )) {
                         Button(
+                            shape = CutCornerShape(6.dp),
                             onClick = { beginHostLink() },
                             enabled = foreground && !busy && pendingLink == PendingLink.NONE &&
                                 qrCoordinator.stage == DebugBluetoothQrCoordinator.Stage.HOST_PREPARED &&
@@ -528,7 +530,7 @@ class DebugBluetoothDiscoveryActivity : ComponentActivity() {
                                     DebugRfcommAttemptGate.Phase.LINK_OPEN
                                 ) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
                             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
-                        ) { Text("HOST ONE-TIME BLUETOOTH TEST LINK") }
+                        ) { Text("Host connection") }
                         }
 
                         // Critical link status, consent and disconnect belong
@@ -547,23 +549,23 @@ class DebugBluetoothDiscoveryActivity : ComponentActivity() {
                             linkPhase == DebugRfcommAttemptGate.Phase.LINK_OPEN
                         ) {
                             Text(
-                                "Both phones completed the encrypted QR + TLS " +
-                                    "identity checks. APPROVE only if you are " +
-                                    "physically with the person you intended. " +
-                                    "Text stays off until both final confirmations."
+                                "Confirm connection. Only approve if you are physically with the person you intended. " +
+                                    "Both users must approve and finish verification before test text or voice. Avoid sensitive information."
                             )
                             Button(
+                                shape = CutCornerShape(6.dp),
                                 onClick = {
                                     if (linkController.approve()) {
                                         approvalPending = false
-                                        linkStatus = "You approved this one test link. " +
-                                            "Awaiting the other person's approval " +
-                                            "and two encrypted final confirmations."
+                                        linkStatus = "You approved. " +
+                                            "Waiting for the other user " +
+                                            "and final verification."
                                     }
                                 },
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
-                            ) { Text("APPROVE THIS TEST SESSION") }
+                            ) { Text("Approve") }
                             OutlinedButton(
+                                shape = CutCornerShape(6.dp),
                                 onClick = {
                                     if (linkController.decline()) {
                                         approvalPending = false
@@ -572,19 +574,20 @@ class DebugBluetoothDiscoveryActivity : ComponentActivity() {
                                     }
                                 },
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
-                            ) { Text("DECLINE AND CLOSE SESSION") }
+                            ) { Text("Decline") }
                         }
                         OutlinedButton(
+                            shape = CutCornerShape(6.dp),
                             onClick = { linkController.disconnect() },
                             enabled = linkPhase in setOf(
                                 DebugRfcommAttemptGate.Phase.CONNECTING,
                                 DebugRfcommAttemptGate.Phase.LINK_OPEN
                             ),
                             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
-                        ) { Text("DISCONNECT BLUETOOTH TEST LINK") }
+                        ) { Text("Disconnect") }
                         }
                         Text(
-                            "Bluetooth Classic • two phones • experimental encrypted text " +
+                            "Bluetooth Classic • two devices • experimental encrypted text " +
                                 "and live floor-controlled talk only after fresh QR, " +
                                 "TLS, both human approvals and final confirmations.",
                             style = MaterialTheme.typography.bodySmall
@@ -601,11 +604,12 @@ class DebugBluetoothDiscoveryActivity : ComponentActivity() {
                             ) &&
                             !busy && candidateRows.isEmpty() && selectedOrdinal == null) {
                             OutlinedButton(
+                                shape = CutCornerShape(6.dp),
                                 onClick = { showRawScanner = !showRawScanner },
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                             ) {
-                                Text(if (showRawScanner) "HIDE RAW RADIO DIAGNOSTICS"
-                                     else "ADVANCED • RAW RADIO SCAN")
+                                Text(if (showRawScanner) "Hide diagnostics"
+                                     else "Advanced diagnostics")
                             }
                         }
                         if (showRadioSearch) {
@@ -615,6 +619,7 @@ class DebugBluetoothDiscoveryActivity : ComponentActivity() {
                             )
                         Text(status, style = MaterialTheme.typography.bodyLarge)
                         Button(
+                            shape = CutCornerShape(6.dp),
                             onClick = { beginInquiry() },
                             enabled = !busy && pendingLink == PendingLink.NONE &&
                                 linkPhase !in setOf(
@@ -622,12 +627,13 @@ class DebugBluetoothDiscoveryActivity : ComponentActivity() {
                                     DebugRfcommAttemptGate.Phase.LINK_OPEN
                                 ) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
                             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
-                        ) { Text("START 30-SECOND TEST SEARCH") }
+                        ) { Text("Find nearby devices (30 sec)") }
                         OutlinedButton(
+                            shape = CutCornerShape(6.dp),
                             onClick = { stopByUser() },
                             enabled = busy,
                             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
-                        ) { Text("STOP SEARCH AND CLEAR RESULTS") }
+                        ) { Text("Stop search and clear results") }
                         if (candidateRows.isNotEmpty()) {
                             Text(
                                 "Unverified nearby signals — these can include unrelated " +
@@ -635,6 +641,7 @@ class DebugBluetoothDiscoveryActivity : ComponentActivity() {
                             )
                             for (candidate in candidateRows) {
                                 OutlinedButton(
+                                    shape = CutCornerShape(6.dp),
                                     onClick = { selectCandidate(candidate.ordinal) },
                                     enabled = foreground && hasScanPermission(),
                                     modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
@@ -645,9 +652,10 @@ class DebugBluetoothDiscoveryActivity : ComponentActivity() {
                         }
                         if (!busy && candidateRows.isNotEmpty()) {
                             OutlinedButton(
+                                shape = CutCornerShape(6.dp),
                                 onClick = { clearCandidateMemory() },
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
-                            ) { Text("CLEAR ALL SIGNAL RESULTS") }
+                            ) { Text("Clear results") }
                         }
                         if (selectedOrdinal != null) {
                             Text(
@@ -656,9 +664,10 @@ class DebugBluetoothDiscoveryActivity : ComponentActivity() {
                                     "RFCOMM still requires mutual TLS, QR proofs and both approvals before text."
                             )
                             OutlinedButton(
+                                shape = CutCornerShape(6.dp),
                                 onClick = { clearCandidateMemory() },
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
-                            ) { Text("FORGET SELECTED SIGNAL") }
+                            ) { Text("Clear selected device") }
                         }
                         if (qrCoordinator.stage ==
                             DebugBluetoothQrCoordinator.Stage.JOIN_PREPARED &&
@@ -668,6 +677,7 @@ class DebugBluetoothDiscoveryActivity : ComponentActivity() {
                                 DebugRfcommAttemptGate.Phase.LINK_OPEN
                             )) {
                         Button(
+                            shape = CutCornerShape(6.dp),
                             onClick = { beginJoinLink() },
                             enabled = foreground && !busy && pendingLink == PendingLink.NONE &&
                                 selectedOrdinal != null &&
@@ -677,7 +687,7 @@ class DebugBluetoothDiscoveryActivity : ComponentActivity() {
                                     DebugRfcommAttemptGate.Phase.LINK_OPEN
                                 ) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
                             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
-                        ) { Text("JOIN STAGED UNVERIFIED SIGNAL") }
+                        ) { Text("Connect to unverified device") }
                         }
                         } // JOIN-only radio search; otherwise keep QR flow uncluttered.
                         // Optional technical explanation: no need to parse
@@ -699,7 +709,7 @@ class DebugBluetoothDiscoveryActivity : ComponentActivity() {
                                 style = MaterialTheme.typography.titleMedium
                             )
                             Text(
-                                "Host on one phone, then scan and stage its signal on the other. " +
+                                "Host on one device, then scan and stage its signal on the other. " +
                                     "The host asks Android to make it discoverable for up to 120 seconds. " +
                                     "Android controls that visibility even after this app disconnects."
                             )
@@ -727,7 +737,7 @@ class DebugBluetoothDiscoveryActivity : ComponentActivity() {
         if (draft.isBlank()) return
         if (linkController.offerText(draft)) {
             chatDraft = ""
-            chatSendFeedback = "Queued on this phone for encrypted sending. Not yet a write or delivery receipt."
+            chatSendFeedback = "Queued on this device for encrypted sending. Not yet a write or delivery receipt."
             linkStatus = "Test text queued for encrypted Bluetooth sending."
         } else {
             chatSendFeedback = "Not queued. Draft kept. Check the connection or try again."

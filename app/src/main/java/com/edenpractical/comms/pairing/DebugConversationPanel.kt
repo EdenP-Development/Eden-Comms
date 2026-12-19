@@ -36,7 +36,7 @@ import kotlinx.coroutines.launch
  * send policy, socket and disconnect. The parent owns explicit opt-in
  * history; this panel itself never touches files, network or peer trust.
  *
- * A bounded 220dp viewport avoids unbounded nested scroll in the route.
+ * A bounded keyboard-aware viewport avoids unbounded nested scroll in the route.
  * User scrolling away from the bottom suspends auto-follow. A manual
  * Jump to latest control is available without inventing an unread receipt.
  */
@@ -59,6 +59,8 @@ internal fun DebugConversationPanel(
     onHistoryRead: () -> Unit,
     onHistoryErase: () -> Unit
 ) {
+    val density = LocalDensity.current
+    val keyboardVisible = WindowInsets.ime.getBottom(density) > 0
     val scroll = rememberScrollState()
     val scope = rememberCoroutineScope()
     var followNewest by remember { mutableStateOf(true) }
@@ -87,7 +89,7 @@ internal fun DebugConversationPanel(
                 }
             }
     }
-    LaunchedEffect(transcript.writtenHere, transcript.receivedHere, hidden) {
+    LaunchedEffect(transcript.writtenHere, transcript.receivedHere, hidden, keyboardVisible) {
         if (!hidden && followNewest) {
             withFrameNanos { }
             autoScrolling = true
@@ -191,7 +193,7 @@ internal fun DebugConversationPanel(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(220.dp)
+                    .height(if (keyboardVisible) 140.dp else 300.dp)
                     .clip(CutCornerShape(6.dp))
                     .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.32f))
                     .verticalScroll(scroll)
@@ -199,7 +201,7 @@ internal fun DebugConversationPanel(
             ) {
                 if (transcript.visible.isEmpty()) {
                     Column(
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 55.dp),
+                        modifier = Modifier.fillMaxWidth().padding(vertical = if (keyboardVisible) 12.dp else 32.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
@@ -284,15 +286,20 @@ internal fun DebugConversationPanel(
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                 ) { Text("Jump to latest") }
             }
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val stacked = PairingTestUiCopy.useStackedActions(
+                    maxWidth.value, LocalDensity.current.fontScale
+                )
+                val composer: @Composable (Modifier) -> Unit = { modifier ->
             OutlinedTextField(
                 value = draft,
                 onValueChange = { value ->
                     if (DebugTextDraftPolicy.accepts(value)) onDraftChange(value)
                 },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = modifier,
                 label = { Text("Test message") },
                 placeholder = { Text("Write a short test message…") },
-                minLines = 2,
+                minLines = 1,
                 maxLines = 4,
                 supportingText = {
                     Text("${DebugTextDraftPolicy.codePoints(draft)}/280 characters • Test only")
@@ -303,14 +310,30 @@ internal fun DebugConversationPanel(
                 }),
                 shape = CutCornerShape(6.dp)
             )
+                }
+                val send: @Composable (Modifier) -> Unit = { modifier ->
             Button(
                 onClick = onSend,
                 enabled = DebugTextDraftPolicy.maySend(draft),
                 colors = ButtonDefaults.buttonColors(containerColor = actionFill(), contentColor = actionContent()),
-                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                modifier = modifier.heightIn(min = 52.dp),
                 shape = CutCornerShape(6.dp)
             ) {
-                Text("SEND TEST MESSAGE", fontWeight = FontWeight.Bold)
+                Text("SEND TEST MESSAGE", fontWeight = FontWeight.Bold, modifier = Modifier.widthIn(max = 96.dp))
+            }
+                }
+                if (stacked) {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        composer(Modifier.fillMaxWidth())
+                        send(Modifier.fillMaxWidth())
+                    }
+                } else {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        composer(Modifier.weight(1f))
+                        send(Modifier)
+                    }
+                }
             }
             Text(
                 DebugConversationUiCopy.counts(transcript.writtenHere, transcript.receivedHere),
@@ -354,76 +377,72 @@ internal fun DebugConversationPanel(
                 style = MaterialTheme.typography.labelSmall)
         }
         if (!hidden && showLocalPrivacy) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
+            PrivacyChoiceLayout(
+                label = {
                     Text("Disappear on this phone",
                         style = MaterialTheme.typography.labelLarge)
                     Text("Local display timer, not remote deletion",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                Box {
-                    OutlinedButton(
-                        onClick = { showDisappearOptions = true },
-                        modifier = Modifier.heightIn(min = 48.dp)
-                    ) {
-                        Text(DebugLocalDisappearingPolicy.label(disappearAfterMs))
-                    }
-                    DropdownMenu(
-                        expanded = showDisappearOptions,
-                        onDismissRequest = { showDisappearOptions = false }
-                    ) {
-                        DebugLocalDisappearingPolicy.choices.forEach { choice ->
-                            DropdownMenuItem(
-                                text = { Text(choice.label) },
-                                onClick = {
-                                    showDisappearOptions = false
-                                    onDisappearAfterChange(choice.durationMs)
-                                }
-                            )
-                        }
-                    }
-                }
-            }
-        }
-        if (!hidden && showLocalPrivacy) {
-            Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Save messages on this phone",
-                            style = MaterialTheme.typography.labelLarge)
-                        Text("Optional • encrypted local history • future messages only",
-                            style = MaterialTheme.typography.labelSmall)
-                    }
+                },
+                choice = { choiceModifier ->
                     Box {
                         OutlinedButton(
-                            onClick = { showHistoryOptions = true },
-                            modifier = Modifier.heightIn(min = 48.dp)
-                        ) { Text(LocalHistoryPolicy.label(historyDurationMs)) }
-                        DropdownMenu(
-                            expanded = showHistoryOptions,
-                            onDismissRequest = { showHistoryOptions = false }
+                            onClick = { showDisappearOptions = true },
+                            modifier = choiceModifier.heightIn(min = 48.dp)
                         ) {
-                            LocalHistoryPolicy.choices.forEach { choice ->
+                            Text(DebugLocalDisappearingPolicy.label(disappearAfterMs))
+                        }
+                        DropdownMenu(
+                            expanded = showDisappearOptions,
+                            onDismissRequest = { showDisappearOptions = false }
+                        ) {
+                            DebugLocalDisappearingPolicy.choices.forEach { choice ->
                                 DropdownMenuItem(
                                     text = { Text(choice.label) },
                                     onClick = {
-                                        showHistoryOptions = false
-                                        onHistoryDurationChange(choice.durationMs)
+                                        showDisappearOptions = false
+                                        onDisappearAfterChange(choice.durationMs)
                                     }
                                 )
                             }
                         }
                     }
                 }
+            )
+        }
+        if (!hidden && showLocalPrivacy) {
+            Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                PrivacyChoiceLayout(
+                    label = {
+                        Text("Save messages on this phone",
+                            style = MaterialTheme.typography.labelLarge)
+                        Text("Optional • encrypted local history • future messages only",
+                            style = MaterialTheme.typography.labelSmall)
+                    },
+                    choice = { choiceModifier ->
+                        Box {
+                            OutlinedButton(
+                                onClick = { showHistoryOptions = true },
+                                modifier = choiceModifier.heightIn(min = 48.dp)
+                            ) { Text(LocalHistoryPolicy.label(historyDurationMs)) }
+                            DropdownMenu(
+                                expanded = showHistoryOptions,
+                                onDismissRequest = { showHistoryOptions = false }
+                            ) {
+                                LocalHistoryPolicy.choices.forEach { choice ->
+                                    DropdownMenuItem(
+                                        text = { Text(choice.label) },
+                                        onClick = {
+                                            showHistoryOptions = false
+                                            onHistoryDurationChange(choice.durationMs)
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                    }
+                )
                 Text(
                     "Default is session only. If enabled, only this phone stores " +
                         "new messages, for at most 30 days. The other phone chooses " +
@@ -462,6 +481,7 @@ internal fun DebugConversationPanel(
                 }
                 OutlinedButton(
                     onClick = { confirmHistoryErase = true },
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                 ) { Text("DELETE SAVED HISTORY FOR THIS PERSON") }
             }
@@ -489,21 +509,43 @@ internal fun DebugConversationPanel(
                 }
             )
         }
-        Text(
-            "This development chat ends after 30 minutes from test-link readiness. " +
-                "The link also closes if the peer stops responding.",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Text(
-            "Session-only is the default. The live screen clears when you " +
+        FieldHelp(
+            question = "Session duration and privacy",
+            answer = "This development chat ends after 30 minutes from test-link readiness. " +
+                "The link also closes if the peer stops responding. " +
+                "Session-only is the default. The live screen clears when you " +
                 "disconnect. Saved local history exists only if explicitly enabled. " +
                 "Clear my screen doesn't delete saved history. " +
                 "Your keyboard or screenshots may still retain text; " +
-                "the other person may keep copies.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+                "the other person may keep copies."
         )
+    }
+}
+
+@Composable
+private fun PrivacyChoiceLayout(
+    label: @Composable () -> Unit,
+    choice: @Composable (Modifier) -> Unit
+) {
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val stacked = PairingTestUiCopy.useStackedActions(
+            maxWidth.value, LocalDensity.current.fontScale
+        )
+        if (stacked) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column { label() }
+                choice(Modifier.fillMaxWidth())
+            }
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Column(Modifier.weight(1f)) { label() }
+                choice(Modifier)
+            }
+        }
     }
 }
 

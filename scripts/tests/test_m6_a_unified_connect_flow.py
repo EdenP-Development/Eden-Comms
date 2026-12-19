@@ -35,13 +35,13 @@ class M6AUnifiedConnectFlow(unittest.TestCase):
         chooser = self.root.split("private fun NearbyScreen(", 1)[1].split(
             "private fun PushToTalkScreen()", 1
         )[0]
-        self.assertIn('FieldSectionHeader("CONNECTION METHODS", "Choose how the phones connect")', chooser)
+        self.assertIn('FieldSectionHeader("CONNECTION METHODS", "Choose a connection")', chooser)
         self.assertIn('method = NearbyMethodCatalog.current(ConnectionMethod.LAN)', chooser)
         self.assertIn('method = NearbyMethodCatalog.current(ConnectionMethod.BLUETOOTH)', chooser)
         self.assertIn('method = NearbyMethodCatalog.current(ConnectionMethod.WIFI_DIRECT)', chooser)
-        self.assertIn('Text("USE SAME WI-FI")' if False else 'actionLabel = "USE SAME WI-FI"', chooser)
-        self.assertIn('actionLabel = "USE BLUETOOTH"', chooser)
-        self.assertIn('actionLabel = "USE WI-FI DIRECT"', chooser)
+        self.assertIn('Text("Use same Wi-Fi")' if False else 'actionLabel = "Use same Wi-Fi"', chooser)
+        self.assertIn('actionLabel = "Use Bluetooth"', chooser)
+        self.assertIn('actionLabel = "Use Wi-Fi Direct"', chooser)
         self.assertIn("No saved peer record can skip", chooser)
         self.assertNotIn('current = true', chooser)
         self.assertNotIn('approveForTest()', chooser)
@@ -128,9 +128,9 @@ class M6AUnifiedConnectFlow(unittest.TestCase):
             "DebugWifiDirectReadinessPolicy.State.PREREQUISITES_OBSERVED",
             "DebugWifiDirectDiscoveryActivity::class.java",
             "DebugWifiDirectGroupHostActivity::class.java",
-            "JOIN • FIND NEARBY HOST PHONE",
-            "HOST • CREATE A TEMPORARY GROUP",
-            "This setup check does not scan or connect",
+            "Join • Find host device",
+            "Host • Start setup",
+            "Ready for setup — not connected.",
         ):
             self.assertIn(required, self.p2p_setup, required)
         for blocked in ("discoverPeers(", "createGroup(", "connect(",
